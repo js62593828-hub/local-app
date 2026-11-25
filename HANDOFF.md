@@ -1,7 +1,7 @@
 ## 완료 (2026-11-25, 지시문 ⑦): 대기열 제목 3개 + 원고 4편 수정 + 원고 16편
 - 대기열 제목 3개 바꿈(11/30 B6 필립스, 12/4 A5 USB 허브, 12/4 B2 노르잇). 백업: content_queue_radar_naver.backup_before_title3_20261125.json, pipeline/stage_plan1130_run/20261123/plan.backup_before_title3_20261125.md. plan.md 표 제목·글자 수도 같이 바꿈.
 - 원고 20편(pipeline/radar_drafts/2026-11-30/) radar_check 위반 0·경고 0. 1201_2 데스커 받침대만 보류(원고 없음).
-- 사용자 메모: 데스커 받침대 깊이 220mm(어느 옵션 것인지 확인 필요 — research 에는 서랍 폭 220mm 만 있음). 보류 풀면 이 값으로 1201_2 를 쓴다.
+- 사용자 확정(11/25): 데스커 받침대 깊이(앞뒤 폭) 220mm, 서랍 폭과 같고 전체 옵션 공통. 1201_2 는 아직 보류 — 사용자가 풀라고 하면 이 값으로 쓴다(research 파일은 안 고침).
 - 안 한 것: --apply(radar_import·push_plan), 링크 발급, 블로그 글쓰기, push.
 
 ## 최신 (2026-11-25 집 PC): origin HANDOFF 합치기 — 남은 일만 (출처: docs/archive/2026-11/HANDOFF_origin_20261125.md, 1,099줄 통째로 보관)
