@@ -1,3 +1,13 @@
+## 이어갈 것 (2026-11-25, 지시문 ⑨ 완료): 링크 읽기 고침 + 제목 2개 + 11/30 주 21편 앱 넣기(--apply) 끝
+- radar_screen.py: list_runs 가 _radar_naver_plan 폴더도 읽음(폴더 날짜 최신 우선), load_naver_links 는 상태 '실패' 건너뜀. 11/30 주 상품카드 60개 모두 링크 있음(plan links.json 과 같음), 11/23 주 38개 전후 같음. 커밋 34ae50a.
+- 제목 바꿈: 1205_3 → '니케 헤드폰 거치대 원목, 회전 걸이형과 다른 점', 1206_1 → '탁상시계 추천, 표시 방식·전원 방식 기준으로 고른 3가지'(세 제품 research 에 모두 표시 방식·전원 방식 근거). 원고 3편 고침(니케·탁상시계·USB허브 1204_1 옵션 문장). plan.md 도 같이 고침, plan.json·plan_push.json 은 안 고침(옛 제목 남음).
+- radar_import --apply 21편 넣음(articles_radar_naver.json 89→110, 다른 항목 변화 없음, 대기열 JSON 변화 없음). 백업: *.backup_before_radar_import_apply_20261125, *.backup_before_title2_20261125, pipeline/radar_drafts/_backup/before_title2_20261125/
+- 남은 일: 앱 화면에서 21편 최종본 만들기·확인 → 사용자가 네이버 예약 발행. 링크 발급·push 는 안 함.
+
+## 완료 (2026-11-25, 지시문 ⑧): 11/30 주 21편 독립 검수 + radar_import 미리보기
+- 서브에이전트 6개로 17편 숫자 대조(값 불일치 0, 표현·근거 없는 문장 수정). radar_check 위반 0(경고 5: 사진 6장·글자 수 4편, 노르잇 1569자). 미리보기 21편 모두 대기열 짝지음.
+- 앱(radar_screen.py)은 이름이 _radar_naver 로 끝나는 폴더의 links.json 만 읽음 → 20261130_radar_naver_plan 은 안 읽힘(사용자 결정 필요). 안 한 것: apply, 링크 발급, push, 커밋.
+
 ## 완료 (2026-11-25, 지시문 ⑦): 대기열 제목 3개 + 원고 4편 수정 + 원고 16편
 - 대기열 제목 3개 바꿈(11/30 B6 필립스, 12/4 A5 USB 허브, 12/4 B2 노르잇). 백업: content_queue_radar_naver.backup_before_title3_20261125.json, pipeline/stage_plan1130_run/20261123/plan.backup_before_title3_20261125.md. plan.md 표 제목·글자 수도 같이 바꿈.
 - 원고 21편(pipeline/radar_drafts/2026-11-30/) radar_check 위반 0·경고 0. 1201_2 데스커 받침대도 사용자 요청으로 11/25 작성(깊이 220mm 사용자 확인값).
