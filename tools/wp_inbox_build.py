@@ -37,6 +37,11 @@ except Exception:  # noqa: BLE001
     pass
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import wp_used_products  # noqa: E402  (이미 쓴 상품 목록 _쓴상품.json)
+
+MIN_WEEK_PRODUCTS = 28  # 주 상품 수가 이보다 적으면 경고(상품 하나 = 글 하나)
+SLOT_LABEL_RX = re.compile(r"쓸 글\s*[:：]")  # 제품표의 목록 줄 표시(후기 안의 '#' 줄과 구분)
 SECTIONS = ["상품", "파트너스 링크", "파트너스 HTML", "상품 정보", "필수 표기정보", "최신순 후기", "낮은 별점 후기", "메모"]
 POST_TYPES = ["비교", "심층", "단독"]
 ALLOWED_HOSTS = ["link.coupang.com", "coupa.ng", "coupang.com", "coupangcdn.com"]
@@ -423,7 +428,15 @@ def tsv_read(path):
     start = next((i for i, r in enumerate(rows) if r and r[0].strip() == "리스트"), None)
     if start is None:
         raise SystemExit("제품표 머리글(리스트 / 제품명 …)을 못 찾음: " + path)
-    return [r + [""] * (6 - len(r)) for r in rows[start + 1:] if any(c.strip() for c in r)]
+    out = []
+    for r in rows[start + 1:]:
+        if not any(c.strip() for c in r):
+            continue
+        if not SLOT_LABEL_RX.search(r[0]):  # 목록 줄은 첫 칸에 '쓸 글:' 이 있는 줄만(후기 안의 '#' 줄은 목록이 아님)
+            print("경고: 제품표에서 '쓸 글:' 이 없는 줄은 건너뜀 — %s" % r[0].strip()[:40].replace("\n", " "))
+            continue
+        out.append(r + [""] * (6 - len(r)))
+    return out
 
 
 def tsv_date(path):
@@ -901,6 +914,25 @@ def brand_excepted(x, exc):
     return False
 
 
+def mark_used(prods, week, used=None):
+    """이미 쓴 상품(상품id 가 같거나 상품명을 정리한 글자가 같음)에 '다른 상품 필요' 문제를 붙인다."""
+    used = wp_used_products.load_used() if used is None else used
+    by_id, by_name = {}, {}
+    for e in used:
+        if not wp_used_products.used_before(e, week):
+            continue
+        by_id[e["id"]] = e
+        if e.get("상품명"):
+            by_name[wp_used_products.norm_name(e["상품명"])] = e
+    n = 0
+    for p in prods:
+        name = p["info"]["name"]
+        if p["pid"] in by_id or (name and wp_used_products.norm_name(name) in by_name):
+            p["problems"].append("다른 상품 필요: (%s)" % (name or p["pid"]))
+            n += 1
+    return n
+
+
 def plan_table(plan, prods, exc=None):
     """주간계획 줄 순서대로 글별 준비 상태 표(마크다운 줄 목록)."""
     L = ["## 글별 준비표", ""]
@@ -941,7 +973,7 @@ def plan_table(plan, prods, exc=None):
     return L + [""]
 
 
-def write_outputs(week_dir, prods, plan=(), exc=None):
+def write_outputs(week_dir, prods, plan=(), exc=None, notes=()):
     rdir = os.path.join(week_dir, "research")
     os.makedirs(rdir, exist_ok=True)
     olds = glob.glob(os.path.join(rdir, "*.md"))
@@ -961,7 +993,7 @@ def write_outputs(week_dir, prods, plan=(), exc=None):
             links[p["pid"]] = {"link": p["link"].strip(), "html": p["html"]}
     with open(os.path.join(week_dir, "links.json"), "w", encoding="utf-8") as f:
         json.dump(links, f, ensure_ascii=False, indent=1)
-    L = ["# 받은편지함 변환 결과", ""] + plan_table(plan, prods, exc)
+    L = ["# 받은편지함 변환 결과", ""] + ["- %s" % x for x in notes] + ([""] if notes else []) + plan_table(plan, prods, exc)
     L += ["## 상품별 점검표", "", "상품 %d개 · 문제(경고 포함) 있는 상품 %d개" % (len(prods), sum(1 for p in prods if p["problems"])), "",
           "| 상품id | 쓸 글 | 상품명 | 브랜드 | 별점 | 리뷰 수 | 모은 후기 수 | 링크 정상 | 문제·경고 |",
           "|---|---|---|---|---|---|---|---|---|"]
@@ -991,7 +1023,18 @@ def main():
     extra = read_extra(week_dir)
     print("추가 자료: 칸이 채워진 블록 %d개 · 비어 있어 건너뜀 %d개" % (extra["filled"], extra["empty"]))
     prods = build(week_dir, plan, exc, extra)
-    links = write_outputs(week_dir, prods, plan, exc)
+    week = a.week if re.fullmatch(r"\d{4}-\d{2}-\d{2}", a.week) else ""
+    notes = []
+    if not os.path.isfile(wp_used_products.USED_PATH):
+        notes.append("경고: 이미 쓴 상품 목록(_쓴상품.json)이 없어 재사용을 확인하지 못함 — python tools/wp_used_products.py --before %s" % week)
+    n_used = mark_used(prods, week)
+    notes.append("이미 쓴 상품('다른 상품 필요'): %d개" % n_used)
+    n_main = sum(1 for p in prods if p["pid"] and (p["slots"] or p["types"]))
+    if n_main < MIN_WEEK_PRODUCTS:
+        notes.append("경고: 주 상품 수 %d개 — %d개 미만(상품 하나는 글 하나에만)" % (n_main, MIN_WEEK_PRODUCTS))
+    for x in notes:
+        print(x)
+    links = write_outputs(week_dir, prods, plan, exc, notes)
     bad = [p for p in prods if p["problems"]]
     print("상품 %d개 → research %d개, links.json %d개, 문제(경고 포함) 있는 상품 %d개" % (len(prods), sum(1 for p in prods if p["pid"]), len(links), len(bad)))
     for p in bad:
