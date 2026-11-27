@@ -691,6 +691,11 @@ def render_official(off):
     return L + [""]
 
 
+def render_kc(off):
+    """공공 인증(세이프티코리아 KC) 칸. _공식사양.json 의 "kc" 문장을 그대로 적는다."""
+    return ["## 공공 인증 정보 (KC)", "", (off or {}).get("kc") or "확인한 자료 없음", ""]
+
+
 def render_research(p, plan=(), official=None):
     i = p["info"]
     L = ["# 상품 자료 %s" % (p["pid"] or "(상품id 없음)"), ""]
@@ -733,9 +738,10 @@ def render_research(p, plan=(), official=None):
     if p["must"]:
         L += ["| 항목 | 값 |", "|---|---|"] + ["| %s | %s |" % (k, v.replace("|", "/")) for k, v in p["must"]]
     else:
-        L += ["(제품표에 없음)" if p.get("tsv") else "(원문에 없음)"]
+        L += ["필수 표기정보: 사용자 제공 없음" if p.get("tsv") else "(원문에 없음)"]
     if p.get("tsv"):
         L += render_official(official)
+        L += render_kc(official)
         rv = p["collected"]
         L += ["## 모은 후기 (%d개)" % len(rv), "", "(제품표에 붙은 순서 그대로 · 닉네임 뺌 · 정렬 확인 안 됨 · 괄호는 날짜·옵션)", ""]
         if not rv:
