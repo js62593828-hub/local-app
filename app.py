@@ -1461,6 +1461,8 @@ def edit_article(article_id):
     # body_images를 안 채우고 건너뜀). 그래서 채널별로 다른 필드를 봐야 합니다.
     # 상품 이미지는 선택사항입니다 — shop_formatter.py는 상품 섹션에 이미지가 없어도
     # 텍스트 카드로 정상 렌더링하므로, 표지 이미지 1장만 확정되면 발행 가능해야 합니다.
+    # N데스크피커 ② 화면 값 — 여는 순간 표지가 자동으로 만들어질 수 있어 '최종본 만들기' 버튼 판단보다 먼저 부릅니다.
+    desk = _radar_desk_view(article_id) if get_active_channel_id() in RADAR_CHANNELS else None
     if get_channel_config().get("queue_builder") == "shopping":
         can_generate_final = any(e.get("selected") for e in article["shop_image_pool"]["cover"])
     elif get_active_channel_id() in RADAR_CHANNELS:
@@ -1501,7 +1503,7 @@ def edit_article(article_id):
         show_image_pool=get_channel_config().get("queue_builder") == "shopping" or is_ai_info_channel(),
         lt_cover=_lt_cover_context(item) if get_active_channel_id() == "longterm_wp" else None,
         radar=_radar_info(article) if get_active_channel_id() in RADAR_CHANNELS else None,
-        desk=_radar_desk_view(article_id) if get_active_channel_id() in RADAR_CHANNELS else None,  # N데스크피커 ② 새 화면 값
+        desk=desk,  # N데스크피커 ② 새 화면 값
         desk_msg=request.args.get("desk_msg", ""),
         # 네이버(naver_tips) 본문 사진 칸: 미리보기는 원본 사진(네이버용 75% 파일 기능은 radar169_nv75off_20261027에 꺼짐)
         naver_body=_naver_body_info(article) if get_active_channel_id() in NV75_CHANNELS else None,
@@ -4968,6 +4970,14 @@ def _radar_related_for(article_id: str, item: dict):
     )
 
 
+def _radar_autofill_ok(article: dict, item: dict) -> bool:
+    """자동 채우기 대상: config.RADAR_AUTOFILL_SINCE 이후 계획 글 중 아직 발행(예약) 표시가 없는 글."""
+    date = str((item.get("plan") or {}).get("publish_date") or "")
+    if date < str(getattr(config, "RADAR_AUTOFILL_SINCE", "2026-11-30")):
+        return False
+    return not ((article.get("platform_published_url") or {}).get("naver") or (article.get("platform_published_at") or {}).get("naver"))
+
+
 def _radar_desk_view(article_id: str):
     ctx = _radar_desk_context(article_id)
     if not ctx:
@@ -4975,7 +4985,12 @@ def _radar_desk_view(article_id: str):
     article, item, pdir = ctx
     radar_screen.auto_table_images(article["platform_raw"].get("naver") or "", article["platform_metadata"].get("naver") or "", pdir)  # 표 칸에 그림이 없으면 자동으로 만듦(글 사진 폴더에만 씀)
     radar_screen.auto_badge_images(article["platform_raw"].get("naver") or "", pdir)  # ### 아래 별점 띠 그림 만들기(글 사진 폴더에만 씀)
-    return radar_screen.build_screen(article["platform_raw"].get("naver") or "", article["platform_metadata"].get("naver") or "", item, pdir)
+    notes = []
+    if _radar_autofill_ok(article, item):  # 빈 GIF·사진 칸·표지 자동 채우기(0원, 글 사진 폴더와 상품 GIF 파일에만 씀)
+        notes = radar_screen.auto_fill_media(article["platform_raw"].get("naver") or "", article["platform_metadata"].get("naver") or "", item, pdir)
+    view = radar_screen.build_screen(article["platform_raw"].get("naver") or "", article["platform_metadata"].get("naver") or "", item, pdir)
+    view["auto_notes"] = notes
+    return view
 
 
 def _radar_upload_view(article_id: str, final_html: str):
@@ -5151,6 +5166,20 @@ def radar_desk_gifmake(article_id):
     article, _item, pdir = ctx
     ok, msg = radar_screen.make_product_gif(pdir, request.form.get("name", ""), article["platform_raw"].get("naver") or "", article["platform_metadata"].get("naver") or "")
     return _radar_desk_back(article_id, ok, msg)
+
+
+@app.route("/article/<article_id>/radar/publish-time", methods=["POST"])
+def radar_publish_time(article_id):
+    """③ 화면의 발행 시각 저장(앱에 적어 두기만 함, 네이버 예약은 사람이). 빈 값·[기본 시각으로]는 저장값을 지웁니다."""
+    ctx = _radar_desk_context(article_id)
+    if not ctx:
+        return redirect(url_for("index"))
+    article = ctx[0]
+    value = "" if request.form.get("reset") else (request.form.get("time") or "").strip()[:5]
+    if not value or re.fullmatch(r"([01]\d|2[0-3]):[0-5]\d", value):
+        article["platform_scheduled_time"]["naver"] = value or None
+        set_article(article_id, article)
+    return redirect(url_for("view_final", article_id=article_id, platform="naver"))
 
 
 @app.route("/article/<article_id>/radar/desk/product", methods=["POST"])
@@ -5814,6 +5843,9 @@ def get_stale_articles() -> list[dict]:
     return stale
 
 
+RADAR_URL_EMPTY_MSG = "글 주소가 비어 있어요. 예약한 글은 블로그 첫 화면 주소(https://blog.naver.com/guardradar)를, 발행된 글은 글 주소(…/글번호)를 넣어 주세요."
+
+
 @app.route("/article/<article_id>/set-published-date/<platform>", methods=["POST"])
 def set_published_date(article_id, platform):
     """
@@ -5832,14 +5864,20 @@ def set_published_date(article_id, platform):
         if get_active_channel_id() in RADAR_CHANNELS and platform == "naver":
             stored_url = (article["platform_published_url"].get(platform) or "").strip()
             stored_date = article["platform_published_at"].get(platform)
-            if url_value != stored_url:
+            # 블로그 첫 화면 주소(글 번호 없음)는 그대로 받음: 예약 글은 살림노트처럼 이 주소 + 날짜로 저장하고, 글 주소는 공개 뒤 [글 주소 자동 채우기]로 바꿈
+            probe = url_value if "://" in url_value else "https://" + url_value
+            if url_value and _radar_url_is_fillable(probe):
+                url_value = f"https://blog.naver.com/{radar_screen.RADAR_BLOG_ID}"
+            elif url_value != stored_url:
                 fixed, err = radar_screen.normalize_post_url(url_value)
                 if err and not (not url_value and not date_value):  # 날짜도 주소도 비우는 것(발행 표시 취소)만 허용
+                    if not url_value:
+                        err = RADAR_URL_EMPTY_MSG
                     session["radar_pub_err"] = "발행 표시를 저장하지 않았어요 — " + err
                     return redirect(request.referrer or url_for("edit_article", article_id=article_id))
                 url_value = fixed
             elif date_value and not url_value and not stored_date:
-                session["radar_pub_err"] = "발행 표시를 저장하지 않았어요 — 글 주소가 비어 있어요. 발행한 글의 주소(https://blog.naver.com/guardradar/글번호)를 넣어 주세요."
+                session["radar_pub_err"] = "발행 표시를 저장하지 않았어요 — " + RADAR_URL_EMPTY_MSG
                 return redirect(request.referrer or url_for("edit_article", article_id=article_id))
         article["platform_published_at"][platform] = date_value or None
         article["platform_published_url"][platform] = url_value or None
@@ -7452,6 +7490,7 @@ def view_final(article_id, platform):
         wp_sched_view=wp_sched_view,
         wp_meta_view=wp_meta_view,
         radar_meta=radar_meta,
+        radar_when=radar_screen.publish_info(article, item, queue) if (get_active_channel_id() in RADAR_CHANNELS and platform == "naver") else None,
         radar_screen_content=radar_screen_content,
         radar_banner_missing=radar_banner_missing,
         radar_badge_missing=radar_badge_missing,

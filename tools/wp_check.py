@@ -18,6 +18,8 @@ import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import wp_used_products  # noqa: E402  (이미 쓴 상품 목록)
 BANNED_JSON = os.path.join(os.path.dirname(os.path.abspath(__file__)), "wp_banned.json")
 
 NAME_RX = re.compile(r"^(?:_test_)?(\d{4})_(\d+)_([CDS])_(.+)\.md$")
@@ -33,7 +35,9 @@ PRICE_RX = re.compile(r"(\d[\d,]*)\s*원")
 LINK_LINE_RX = re.compile(r"^[ \t]*링크[ \t]*[:：]")
 PLACEHOLDER_RX = re.compile(r"\[쿠팡링크:([A-Za-z0-9]+)\]")
 HTML_LINK_RX = re.compile(r"<a\b[^\n]*</a>\s*$", re.I)
-BASE_LINE_RX = re.compile(r"^\(\d{1,2}월 \d{1,2}일 쿠팡 기준 · 상품 정보와 (?:(구매 후기 [\d,]+개)|필수 표기정보)를 바탕으로 정리\)$")
+# 기준일 줄 4형식(v1.9 5장): 후기 / 필수 표기정보 / 제조사 공식 자료 / 상품 정보
+BASE_LINE_RX = re.compile(r"^\(\d{1,2}월 \d{1,2}일 쿠팡 기준 · 상품 정보"
+                          r"(?:와 (?:(?P<rv>구매 후기 [\d,]+개)|(?P<must>필수 표기정보)|(?P<off>제조사 공식 자료)))?를 바탕으로 정리\)$")
 SEP_ROW_RX = re.compile(r"^\s*\|?[\s:|-]*-{3,}[\s:|-]*\|?\s*$")
 
 
@@ -53,7 +57,7 @@ def round_reviews(n):
 
 def parse_research(path):
     d = {"id": os.path.splitext(os.path.basename(path))[0], "prices": set(), "rating": None, "reviews": None, "reviews_text": [],
-         "name": "", "brand": "", "model": "", "review_lines": []}
+         "name": "", "brand": "", "model": "", "review_lines": [], "must": 0, "official": 0}
     text = open(path, encoding="utf-8").read()
     sec = ""
     d["slots"] = set()
@@ -69,7 +73,13 @@ def parse_research(path):
         h = re.match(r"^##\s+(.+)", ln)
         if h:
             sec = h.group(1).strip()
+            mc = re.match(r"^필수 표기정보 \((\d+)개 항목\)", sec)
+            if mc:
+                d["must"] = int(mc.group(1))
             continue
+        if sec.startswith("제조사 공식 사양") and ln.strip().startswith("|") and not SEP_ROW_RX.match(ln):
+            if "항목" not in [c.strip() for c in ln.strip().strip("|").split("|")][:2]:  # 표 머리글 줄은 세지 않음
+                d["official"] += 1
         m = re.match(r"^-\s*(상품명|브랜드|모델명|별점|리뷰 수)\s*[:：]\s*(.+)", ln)
         if m and not sec.startswith(REVIEW_SECS):
             k, v = m.group(1), m.group(2).strip()
@@ -434,14 +444,26 @@ def check_text(text, name, frame, research=None, final=False, keyword="", rules=
         bno, btxt = base_hit[-1]
         bm = BASE_LINE_RX.match(btxt)
         if not bm:
-            v("기준일 줄", bno, f"기준일 줄 문구가 v1.4 5장 형식이 아니에요: {btxt[:40]}")
+            v("기준일 줄", bno, f"기준일 줄 문구가 v1.9 5장 형식이 아니에요: {btxt[:40]}")
         else:
-            kind = "후기" if bm.group(1) else "표기"
+            kind = "후기" if bm.group("rv") else "표기" if bm.group("must") else "공식" if bm.group("off") else "상품"
             if base_lines and base_lines[-1][0] != bno:
                 w("기준일 줄", bno, "기준일 줄이 도입의 마지막 줄이 아니에요(도입 바로 다음 줄이어야 해요)")
-            if kind == "표기" and frame in ("D", "S"):
-                v("기준일 줄", bno, f"{frame} 틀은 '구매 후기 N개' 문구만 허용돼요('필수 표기정보' 문구 위반)")
-            if kind == "표기" and frame == "C":
+            if kind != "후기" and frame in ("D", "S"):
+                v("기준일 줄", bno, f"{frame} 틀은 '구매 후기 N개' 문구만 허용돼요(후기 없는 문구 위반)")
+            if kind != "후기" and frame == "C":
+                cand_b = [research[i] for i in wp_used_products.draft_link_ids("\n".join(body)) if i in research]
+                if cand_b:  # v1.9: 실제로 쓴 자료만
+                    n_must = sum(r.get("must", 0) for r in cand_b)
+                    n_off = sum(r.get("official", 0) for r in cand_b)
+                    if kind == "표기" and not n_must:
+                        v("기준일 줄", bno, "research 에 필수 표기정보가 하나도 없는데 '필수 표기정보' 문구를 썼어요(제조사 공식 자료 또는 상품 정보 문구)")
+                    if kind in ("공식", "상품") and n_must:
+                        v("기준일 줄", bno, "research 에 필수 표기정보가 있으면 '필수 표기정보' 문구를 써요")
+                    if kind == "공식" and not n_off:
+                        v("기준일 줄", bno, "research 에 제조사 공식 자료가 없는데 '제조사 공식 자료' 문구를 썼어요('상품 정보' 문구)")
+                    if kind == "상품" and n_off and not n_must:
+                        w("기준일 줄", bno, "research 에 제조사 공식 자료가 있어요 — 본문에 썼다면 '제조사 공식 자료' 문구")
                 for no, ln in body_scan:
                     for m in re.finditer(r"후기에서|불만", ln):
                         v("기준일 줄", no, f"후기를 쓰지 않은 C 글인데 본문에 '{m.group(0)}' 이(가) 있어요 · {ln.strip()[:30]}")
@@ -618,6 +640,74 @@ def read_keyword(path):
     return ""
 
 
+def week_of(path):
+    """원고가 든 폴더(또는 그 위)의 주 이름 YYYY-MM-DD. 시험 폴더면 ''."""
+    d = os.path.dirname(os.path.abspath(path))
+    for _ in range(3):
+        if re.fullmatch(r"\d{4}-\d{2}-\d{2}", os.path.basename(d)):
+            return os.path.basename(d)
+        d = os.path.dirname(d)
+    return ""
+
+
+def check_reuse(path, text, research, used=None):
+    """v1.8 11장: 상품 하나 = 글 하나. ① 링크 상품이 같은 주 다른 원고·지난 주에 이미 쓰였으면 위반
+    ② 본문에 다른 글 상품의 브랜드+모델명(또는 상품명 전체)이 있으면 위반."""
+    used = wp_used_products.load_used() if used is None else used
+    week = week_of(path)
+    name = os.path.basename(path)
+    nn = wp_used_products.norm_name
+    V = []
+    mine = wp_used_products.draft_link_ids(text)
+    folder = os.path.dirname(os.path.abspath(path))
+    if os.path.basename(folder) == "_converted":  # 넣기 전 검사: 짝 원고는 위 폴더에 있음
+        folder = os.path.dirname(folder)
+    for fn in sorted(os.listdir(folder)):
+        if fn == name or fn.endswith(".facts.md") or not NAME_RX.match(fn):
+            continue
+        with open(os.path.join(folder, fn), encoding="utf-8") as f:
+            both = set(mine) & set(wp_used_products.draft_link_ids(f.read()))
+        for pid in sorted(both):
+            V.append(("상품 재사용", "-", f"상품 {pid} 를 같은 주 다른 원고({fn})에도 써요(상품 하나 = 글 하나)"))
+    old = [(e, [u for u in wp_used_products.used_before(e, week) if u.get("글") != name]) for e in used]
+    old = [(e, us) for e, us in old if us]
+    old_ids = {e["id"]: us for e, us in old}
+    old_names = {nn(e["상품명"]): e["id"] for e, _ in old if e.get("상품명")}
+    for pid in mine:
+        n = nn((research.get(pid) or {}).get("name"))
+        if pid in old_ids:
+            V.append(("상품 재사용", "-", f"상품 {pid} 는 이미 쓴 상품이에요({old_ids[pid][0].get('주')} 주)"))
+        elif n and n in old_names:
+            V.append(("상품 재사용", "-", f"상품 {pid} 의 상품명이 이미 쓴 상품({old_names[n]})과 같아요"))
+    # ② 다른 글 상품 이름
+    others = {i: (r.get("brand", ""), r.get("model", ""), r.get("name", "")) for i, r in research.items() if i not in mine}
+    for e, _ in old:
+        if e["id"] not in mine:
+            others.setdefault(e["id"], (e.get("브랜드", ""), e.get("모델명", ""), e.get("상품명", "")))
+    own = [nn(x) for i in mine if i in research for x in (research[i].get("model"), research[i].get("name")) if x]
+    for no, ln in enumerate(text.replace("\r\n", "\n").split("\n"), 1):
+        if ln.strip() == MEMO_MARK:
+            break
+        if LINK_LINE_RX.match(ln):
+            continue
+        body = nn(ln)
+        for pid, (brand, model, pname) in others.items():
+            b, m, p = nn(brand), nn(model), nn(pname)
+            hit = ""
+            if len(m) >= 3 and not any(m in o for o in own):
+                if b and b + m in body:
+                    hit = f"{brand} {model}"
+                elif b and len(m) >= 4 and b in body and m in body:
+                    hit = f"{brand} … {model}"
+                elif len(m) >= 5 and re.search(r"\d", m) and re.search(r"[a-z]", m) and m in body:
+                    hit = model
+            if not hit and len(p) >= 10 and p in body and not any(p in o for o in own):
+                hit = pname
+            if hit:
+                V.append(("다른 글 상품 이름", no, f"다른 글 상품({pid}) 이름 '{hit}' 이 본문에 있어요"))
+    return V
+
+
 def check_file(path, research_dir="", final=False, keyword=""):
     name = os.path.basename(path)
     m = NAME_RX.match(name)
@@ -626,6 +716,8 @@ def check_file(path, research_dir="", final=False, keyword=""):
     research = load_research_dir(research_dir) if research_dir else {}
     kw = keyword or read_keyword(path)
     V, W, info = check_text(text, name, frame, research, final, kw)
+    if m:
+        V += check_reuse(path, text, research)
     if not os.path.isfile(re.sub(r"\.md$", ".facts.md", path)):
         W.append(("대조표", "-", f"{name[:-3]}.facts.md 가 없어요"))
     info.update({"name": name, "keyword": kw, "research": bool(research)})
@@ -665,7 +757,8 @@ def main():
             pass
     t = os.path.abspath(a.target)
     files = [t] if os.path.isfile(t) else sorted(os.path.join(t, f) for f in os.listdir(t)
-                                                  if f.lower().endswith(".md") and not f.lower().endswith(".facts.md"))
+                                                  if f.lower().endswith(".md") and not f.lower().endswith(".facts.md")
+                                                  and not (f.startswith("_") and not f.startswith("_test_")))
     if not files:
         raise SystemExit("검사할 .md 원고가 없어요")
     parts, total = [], 0

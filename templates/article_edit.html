@@ -445,6 +445,7 @@ function fillAllPromoDates(datetimeValue) {
     {% endfor %}
     {% endif %}
 
+    {% if desk.auto_notes %}<div id="desk-auto-notes" style="background:#10291f; border:1px solid #1f6f4f; color:#6ee7b7; border-radius:8px; padding:8px 12px; margin:14px 0 0; font-size:13px;">{% for n in desk.auto_notes %}<div>· {{ n }}</div>{% endfor %}</div>{% endif %}
     <h3 style="font-size:14px; margin:18px 0 6px;">본문 사진 칸 ({{ sm.slots }}칸, 원고 순서대로)</h3>
     {% for s in desk.slots %}
     <div style="border:1px solid #444; border-radius:8px; padding:10px 12px; margin:8px 0;">
@@ -457,7 +458,7 @@ function fillAllPromoDates(datetimeValue) {
       {% if s.chosen %}
       <div style="display:flex; gap:10px; align-items:center; margin:8px 0;">
         <img src="/radar/file?p={{ s.chosen_url|urlencode }}" alt="고른 사진" style="width:96px; height:96px; object-fit:contain; background:#222; border-radius:6px;">
-        <div class="sub">고른 사진: <strong>{{ s.chosen }}</strong>{% if s.chosen_label %}<br>상품: <strong>{{ s.chosen_label }}</strong>{% endif %}{% if s.chosen_src %}<br>원본: {{ s.chosen_src }}{% endif %}</div>
+        <div class="sub">{{ '자동으로 넣은 사진' if s.auto else '고른 사진' }}: <strong>{{ s.chosen }}</strong>{% if s.chosen_label %}<br>상품: <strong>{{ s.chosen_label }}</strong>{% endif %}{% if s.chosen_src %}<br>원본: {{ s.chosen_src }}{% endif %}</div>
         <form method="POST" action="/article/{{ idx }}/radar/desk/slot"><input type="hidden" name="slot" value="{{ s.number }}"><input type="hidden" name="src" value=""><button class="btn secondary" type="submit" style="font-size:12px; padding:4px 10px;">선택 취소</button></form>
       </div>
       {% if s.mismatch %}<div style="background:#3a2f0d; color:#fbbf24; border-radius:6px; padding:6px 10px; font-size:13px; margin:4px 0;">⚠ 이 칸 상품과 다른 사진 — 이 칸은 <strong>{{ s.want_label }}</strong> 칸인데 <strong>{{ s.chosen_label }}</strong> 사진을 골랐어요</div>{% endif %}
@@ -522,7 +523,7 @@ function fillAllPromoDates(datetimeValue) {
       </div>
       {% elif g.prod %}
       <div style="display:flex; gap:10px; align-items:center; margin-top:8px;">
-        <div class="sub" style="color:#999;">GIF 없음</div>
+        <div class="sub" style="color:#999;">GIF 없음{% if g.auto_fail %} — {{ g.auto_fail }}{% endif %}</div>
         <form method="POST" action="/article/{{ idx }}/radar/desk/gifmake"><input type="hidden" name="name" value="{{ g.name }}"><button class="btn secondary" type="submit" style="font-size:12px; padding:4px 10px;">GIF 만들기(0원)</button></form>
       </div>
       {% endif %}
