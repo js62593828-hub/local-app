@@ -5843,6 +5843,9 @@ def get_stale_articles() -> list[dict]:
     return stale
 
 
+RADAR_URL_EMPTY_MSG = "글 주소가 비어 있어요. 예약한 글은 블로그 첫 화면 주소(https://blog.naver.com/guardradar)를, 발행된 글은 글 주소(…/글번호)를 넣어 주세요."
+
+
 @app.route("/article/<article_id>/set-published-date/<platform>", methods=["POST"])
 def set_published_date(article_id, platform):
     """
@@ -5861,14 +5864,20 @@ def set_published_date(article_id, platform):
         if get_active_channel_id() in RADAR_CHANNELS and platform == "naver":
             stored_url = (article["platform_published_url"].get(platform) or "").strip()
             stored_date = article["platform_published_at"].get(platform)
-            if url_value != stored_url:
+            # 블로그 첫 화면 주소(글 번호 없음)는 그대로 받음: 예약 글은 살림노트처럼 이 주소 + 날짜로 저장하고, 글 주소는 공개 뒤 [글 주소 자동 채우기]로 바꿈
+            probe = url_value if "://" in url_value else "https://" + url_value
+            if url_value and _radar_url_is_fillable(probe):
+                url_value = f"https://blog.naver.com/{radar_screen.RADAR_BLOG_ID}"
+            elif url_value != stored_url:
                 fixed, err = radar_screen.normalize_post_url(url_value)
                 if err and not (not url_value and not date_value):  # 날짜도 주소도 비우는 것(발행 표시 취소)만 허용
+                    if not url_value:
+                        err = RADAR_URL_EMPTY_MSG
                     session["radar_pub_err"] = "발행 표시를 저장하지 않았어요 — " + err
                     return redirect(request.referrer or url_for("edit_article", article_id=article_id))
                 url_value = fixed
             elif date_value and not url_value and not stored_date:
-                session["radar_pub_err"] = "발행 표시를 저장하지 않았어요 — 글 주소가 비어 있어요. 발행한 글의 주소(https://blog.naver.com/guardradar/글번호)를 넣어 주세요."
+                session["radar_pub_err"] = "발행 표시를 저장하지 않았어요 — " + RADAR_URL_EMPTY_MSG
                 return redirect(request.referrer or url_for("edit_article", article_id=article_id))
         article["platform_published_at"][platform] = date_value or None
         article["platform_published_url"][platform] = url_value or None

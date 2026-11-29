@@ -431,8 +431,8 @@
 
   {% if bad_naver_url %}
   <div class="price-warning-bar">⚠️ 실제 글 주소를 넣어 주세요 — 발행 주소가 글 번호 없는 블로그 첫 화면({{ bad_naver_url }})으로 저장돼 있어요. (이 글은 "같이 보면 좋은 글" 후보에서 빠집니다) 예약 글은 공개된 뒤 이 버튼을 누르면 자동으로 채워져요
-    <form method="POST" action="/article/{{ idx }}/naver-url-autofill" style="margin-top:8px;">
-      <button type="submit" style="background:#262626; color:#ddd; border:1px solid #3a3a3a; padding:6px 14px; border-radius:6px; cursor:pointer; font-family:inherit;">🔗 네이버 글 주소 자동 채우기 (이 글만)</button>
+    <form method="POST" action="{% if radar_when %}/radar-url-autofill{% else %}/article/{{ idx }}/naver-url-autofill{% endif %}" style="margin-top:8px;">
+      <button type="submit" style="background:#262626; color:#ddd; border:1px solid #3a3a3a; padding:6px 14px; border-radius:6px; cursor:pointer; font-family:inherit;">{% if radar_when %}🔗 글 주소 자동 채우기 (목록 확인 후 저장){% else %}🔗 네이버 글 주소 자동 채우기 (이 글만){% endif %}</button>
     </form>
   </div>
   {% endif %}
