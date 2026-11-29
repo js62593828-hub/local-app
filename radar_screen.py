@@ -6,10 +6,12 @@
 import io
 import json
 import os
+import random
 import re
 import shutil
 import subprocess
 import sys
+import threading
 from datetime import datetime
 import html as _html
 from urllib.parse import urlparse, parse_qs
@@ -219,6 +221,9 @@ def load_state(pdir):
     st.setdefault("skip_gifs", [])  # 사람이 '안 넣음'으로 뺀 상품카드 이름(GIF). GIF 파일은 안 지우고 최종본·업로드 폴더에서만 뺀다
     st.setdefault("skip_sign", False)  # 사람이 '안 넣음'으로 뺀 글 끝 서명(기본 넣음). 서명 파일은 안 지움
     st.setdefault("cover_pick", [])  # 사람이 고른 표지 사진(후보 폴더 안 경로). 비면 자동으로 고름
+    st.setdefault("auto_slots", [])  # 앱이 자동(랜덤)으로 사진을 넣은 칸 번호(문자열). 사람이 고르면 빠짐
+    st.setdefault("auto_off", [])  # 사람이 '선택 취소'한 칸 번호(문자열) — 자동으로 다시 채우지 않음
+    st.setdefault("gif_auto_fail", {})  # 상품카드 이름 → {"pid", "msg"}: 자동 GIF 만들기에 실패한 상품(화면 열 때마다 다시 시도하지 않음)
     return st
 
 
@@ -382,6 +387,7 @@ def build_screen(raw, memo, item, pdir):
             "chosen": chosen if ok else "", "chosen_missing": bool(chosen) and not ok,
             "chosen_url": _rel(os.path.join(pdir, chosen)) if ok else "",
             "chosen_src": st["slot_sources"].get(str(n), ""),
+            "auto": bool(ok and str(n) in st["auto_slots"]),
         })
 
     gif_views = []
@@ -394,6 +400,7 @@ def build_screen(raw, memo, item, pdir):
             **cp, "gif_src": _rel(src) if src else "", "gif_copied": gf if copied else "",
             "gif_copied_url": _rel(os.path.join(pdir, gf)) if copied else "",
             "gif_skipped": cp["name"] in st["skip_gifs"],
+            "auto_fail": (st["gif_auto_fail"].get(cp["name"]) or {}).get("msg", "") if not src else "",
             "role": ("본상품" if k == 0 else "대안") if frame_now == "B" else "",  # 틀 B: 첫 상품카드가 본상품(맨 위에 보여 줌)
         })
 
@@ -635,7 +642,10 @@ def choose_slot(pdir, number, src):
     if src and key in st["skip_slots"]:
         st["skip_slots"] = [x for x in st["skip_slots"] if x != key]
     old = st["slots"].get(key)
+    st["auto_slots"] = [x for x in st["auto_slots"] if x != key]
+    st["auto_off"] = [x for x in st["auto_off"] if x != key]
     if not src:
+        st["auto_off"].append(key)
         if old and _exists(pdir, old):
             os.remove(os.path.join(pdir, old))
         st["slots"].pop(key, None)
@@ -682,6 +692,181 @@ def make_product_gif(pdir, name, raw, memo):
         return True, "GIF 를 만들었어요. [GIF 가져오기]를 눌러 글 사진 폴더로 가져오세요"
     last = (r.stdout.strip().splitlines() or [r.stderr.strip()[-200:]])[-1]
     return False, "GIF 를 만들지 못했어요: " + (last or "알 수 없는 이유")
+
+
+# ── 자동 채우기 (② 화면을 열 때, 0원) ─────────────────────────
+_AUTO_LOCK = threading.Lock()  # 화면을 두 번 겹쳐 열어도 photos.json 을 동시에 쓰지 않게
+
+
+def auto_fill_media(raw, memo, item, pdir):
+    """비어 있는 상품 GIF·사진 칸·표지를 자동으로 채운다(Pillow 만, 이미지 생성 API 안 부름).
+    사람이 고른 것, '안 넣음', '선택 취소'한 칸은 그대로 둔다. 반환: 화면에 보여 줄 안내 문장 목록."""
+    notes = []
+    with _AUTO_LOCK:
+        for step, label in ((_auto_gifs, "GIF"), (_auto_slots, "사진 칸"), (_auto_cover, "표지")):
+            try:
+                notes += step(raw, memo, item, pdir)
+            except Exception as e:  # noqa: BLE001 — 자동 채우기가 실패해도 화면은 열려야 함
+                print("[자동 채우기 실패]", label, e)
+                notes.append(f"{label} 자동 채우기에 실패했어요: {e}")
+    return notes
+
+
+def _auto_context(raw, memo, pdir):
+    markers = read_markers(raw, memo)["markers"]
+    st = load_state(pdir)
+    by_name, by_id = load_products()
+    cps = resolve_cards([m for m in markers if m["kind"] == "상품카드"], st, by_name, by_id)
+    return markers, st, cps
+
+
+def _auto_gifs(raw, memo, item, pdir):
+    """상품카드마다 GIF 를 (없으면 만들어) 글 사진 폴더로 가져온다. '안 넣음'인 상품은 건드리지 않는다."""
+    _markers, st, cps = _auto_context(raw, memo, pdir)
+    made, done = 0, set()
+    for cp in cps:
+        name = cp["name"]
+        if not cp["prod"] or name in done or name in st["skip_gifs"]:
+            continue
+        done.add(name)
+        pid, run = cp["prod"]["id"], cp["prod"]["run"]
+        cur = st["gifs"].get(name, "")
+        if cur == pid + ".gif" and _exists(pdir, cur):
+            continue
+        if not product_gif(pid, run):
+            if (st["gif_auto_fail"].get(name) or {}).get("pid") == pid:
+                continue
+            _ok, msg = make_product_gif(pdir, name, raw, memo)
+            if not product_gif(pid, run):
+                s2 = load_state(pdir)
+                s2["gif_auto_fail"][name] = {"pid": pid, "msg": msg}
+                os.makedirs(pdir, exist_ok=True)
+                save_state(pdir, s2)
+                continue
+        if copy_gif(pdir, name, raw, memo)[0]:
+            made += 1
+    return [f"GIF {made}개를 자동으로 가져왔어요"] if made else []
+
+
+def _pick_auto_photo(kind, want, groups, main_pid, used):
+    """칸 하나에 넣을 후보 사진 하나(랜덤). want 가 있으면 그 상품 사진만(다른 상품 사진은 안 넣음).
+    '캡처' 칸은 상세 캡처를, 나머지는 대표·캐러셀을 먼저 쓴다. 덜 쓴 사진 > 본상품 사진 순. 없으면 None."""
+    items = [it for g in groups if not want or g["id"] == want for it in g["items"] if is_allowed_file(it["path"])]
+    detail = [it for it in items if it["kind"] == "상세"]
+    plain = [it for it in items if it["kind"] != "상세"]
+    pool = (detail or plain) if kind == "캡처" else (plain or detail)
+    if not pool:
+        return None
+
+    def rank(it):
+        return (used.get(it["path"], 0), 0 if not main_pid or it["pid"] == main_pid else 1)
+
+    best = min(rank(it) for it in pool)
+    return random.choice([it for it in pool if rank(it) == best])
+
+
+def _auto_slots(raw, memo, item, pdir):
+    """비어 있는 [사진: 번호] 칸에 상품 사진을 랜덤으로 넣는다. 표 칸은 auto_table_images 가 맡는다."""
+    markers, st, cps = _auto_context(raw, memo, pdir)
+    groups = []
+    for cp in cps:
+        if cp["prod"] and cp["prod"]["id"] not in {g["id"] for g in groups}:
+            pid, run = cp["prod"]["id"], cp["prod"]["run"]
+            groups.append({"name": cp["name"], "id": pid, "label": product_label(pid, run, cp["name"]), "items": product_candidates(pid, run)["items"]})
+    hints = slot_hints(memo)
+    used = {}
+    for k, src in st["slot_sources"].items():
+        if _exists(pdir, st["slots"].get(k, "")):
+            used[src] = used.get(src, 0) + 1
+    cover_src = _cover_inputs(cps, item, st)["pick"]["path"]
+    if cover_src:  # 표지 사진은 본문에서 되도록 다시 안 씀
+        used[_rel(cover_src)] = used.get(_rel(cover_src), 0) + 1
+    main_pid = groups[0]["id"] if groups and cover_frame(item) == "B" else ""
+
+    filled, empty, repeated = [], [], []
+    for m in markers:
+        if m["kind"] != "사진":
+            continue
+        n, key = m["number"], str(m["number"])
+        h = hints.get(n) or {}
+        if h.get("kind") == "표" or key in st["skip_slots"] or key in st["auto_off"] or key in filled:
+            continue
+        if _exists(pdir, st["slots"].get(key, "")):
+            continue
+        want = slot_product_id(h.get("note", ""), groups) or slot_product_id(m.get("h2") or "", groups)
+        it = _pick_auto_photo(h.get("kind", ""), want, groups, main_pid, used)
+        if not it or not choose_slot(pdir, n, it["path"])[0]:
+            empty.append(n)
+            continue
+        if used.get(it["path"]):
+            repeated.append(n)
+        used[it["path"]] = used.get(it["path"], 0) + 1
+        filled.append(key)
+    if filled:
+        s2 = load_state(pdir)
+        s2["auto_slots"] = sorted(set(s2["auto_slots"]) | set(filled), key=int)
+        save_state(pdir, s2)
+    notes = []
+    if filled:
+        notes.append(f"사진 칸 {len(filled)}개를 자동으로 채웠어요({', '.join(filled)}번). 바꾸려면 그 칸의 '후보 사진 보기'에서 누르세요")
+    if repeated:
+        notes.append(f"사진이 모자라 {', '.join(map(str, repeated))}번 칸은 이미 쓴 사진(표지 포함)을 한 번 더 넣었어요")
+    if empty:
+        notes.append(f"{', '.join(map(str, empty))}번 칸은 쓸 수 있는 상품 사진이 없어 비워 뒀어요")
+    return notes
+
+
+def _auto_cover(raw, memo, item, pdir):
+    """표지가 없으면 만든다. 쓸 상품 사진이 없으면 만들지 않는다(사진 없는 표지를 몰래 넣지 않음)."""
+    markers, st, cps = _auto_context(raw, memo, pdir)
+    if _exists(pdir, st["cover"]) or not any(m["kind"] in ("표지", "사진", "상품카드") for m in markers):
+        return []
+    ci = _cover_inputs(cps, item, st)
+    if not ci["title"] or not ci["pick"]["path"]:
+        return []
+    os.makedirs(pdir, exist_ok=True)
+    ok, msg = make_cover_file(raw, memo, item, pdir)
+    return [msg + "(자동)"] if ok else [msg]
+
+
+# ── 발행 날짜·시각 (③ 화면 맨 위, 보여 주기만) ──────────────────
+# 살림노트와 같은 시간표: 그날 1·2·3번째 글. 열쇠는 '주말인가'.
+PUBLISH_TIMES = {False: ("07:00", "12:00", "20:00"), True: ("09:30", "14:00", "20:30")}
+
+
+def day_order(item, queue):
+    """그 글이 계획 날짜의 몇 번째 글인지(1부터). 그 주 plan 파일 순서, 없으면 대기열 순서. 모르면 0."""
+    plan = (item or {}).get("plan") or {}
+    date, kw = plan.get("publish_date"), (item or {}).get("keyword")
+    if not date:
+        return 0
+    data = _read_json(plan["plan_file"]) if plan.get("plan_file") else None
+    names = [p.get("keyword") for p in (data or {}).get("plans") or [] if p.get("publish_date") == date]
+    if kw not in names:
+        names = [q.get("keyword") for q in queue or [] if (q.get("plan") or {}).get("publish_date") == date]
+    return names.index(kw) + 1 if kw in names else 0
+
+
+def publish_info(article, item, queue):
+    """{"when": "11/30(월) 07:00", "time", "saved", "note"}. 날짜는 저장한 발행일 > 계획 날짜, 시각은 저장한 값 > 시간표."""
+    stored_date = (article.get("platform_published_at") or {}).get("naver")
+    date = str(stored_date or ((item or {}).get("plan") or {}).get("publish_date") or "").strip()[:10]
+    saved = (article.get("platform_scheduled_time") or {}).get("naver") or ""
+    try:
+        d = datetime.strptime(date, "%Y-%m-%d")
+    except ValueError:
+        return {"when": "", "time": saved, "saved": bool(saved), "note": "발행 날짜가 없어요 — 날짜 칸에 넣고 저장하세요"}
+    order = day_order(item, queue)
+    table = PUBLISH_TIMES[d.weekday() >= 5]
+    time = saved or (table[order - 1] if 1 <= order <= len(table) else "")
+    when = f"{d.month}/{d.day}({'월화수목금토일'[d.weekday()]}) {time or '시각 미정'}"
+    if saved:
+        note = "직접 저장한 시각이에요"
+    elif time:
+        note = f"그날 {order}번째 글 · 기본 시간표(살림노트와 같음)의 시각이에요. 네이버 예약은 직접 걸어 주세요"
+    else:
+        note = "기본 시각을 정할 수 없어요 — 아래 칸에 직접 넣고 저장하세요"
+    return {"when": when, "time": time, "saved": bool(saved), "note": note}
 
 
 def main_gif_warning(raw, memo, item, pdir):

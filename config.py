@@ -173,6 +173,10 @@ HIDDEN_FEATURES = ["plan_export", "weekly_final_export", "manual_promo"]
 # 이 날짜(포함) 이후에 발행 표시된 글만 "함께 보면 좋은 글" 후보가 됩니다.
 RADAR_RELATED_SINCE = "2026-11-23"
 
+# ---------- N데스크피커(radar_naver) 사진·GIF 자동 채우기 기준 날짜 ----------
+# 계획 발행일이 이 날짜(포함) 이후이고 아직 발행(예약) 표시가 없는 글만, ② 화면을 열 때 빈 표지·사진 칸·GIF 를 자동으로 채웁니다.
+RADAR_AUTOFILL_SINCE = "2026-11-30"
+
 # ---------- N데스크피커(radar_naver) 최종본 줄 띄움 · 블로그 카테고리 ----------
 # 일반 문단을 어떻게 줄바꿈할지: "paragraph"(원고 문단 그대로, 문단 안 줄바꿈 없음·150자 넘으면 문장 끝에서 둘로, 기본) / "sentence"(문장마다) / "two_sentences"(두 문장마다) / "off"(그대로).
 RADAR_LINE_BREAK = "paragraph"
