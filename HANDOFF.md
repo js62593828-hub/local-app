@@ -1,7 +1,8 @@
-## 진행 중 (2026-11-30, PC: 설성목장): 12/7 배정안 ★ 12칸 + 틀 E 1칸 키워드·제품·제목 후보 만들기 (읽기 전용)
-- 만드는 것: tools/assign_candidates.py(새 도구, 다음 주에도 씀) → 결과 pipeline/keyword_run/2026-12-07_radar_naver/assign_run_<날짜시각>/ (report.md, plan_28.json 새 파일). push_plan·plan.json 덮어쓰기·대기열·장부·링크 발급·블로그 쓰기·git push 안 함.
-- 예상 호출: 검색광고 키워드 조회 약 20회(한도 150) / 블로그 문서 수 조회 약 14회 / 에고라이트 페이지 약 37개(한도 40, 페이지 사이 3~5초) / 서브에이전트 0회(한도 20).
-- 다음 명령: python tools/assign_candidates.py collect → keywords → report (같은 명령으로 이어 받기 가능).
+## 이어갈 것 (2026-11-30, PC: 설성목장): 12/7 ★13칸 후보 보고서 완료, 사용자 확인 대기
+- 결과: pipeline/keyword_run/2026-12-07_radar_naver/assign_run_20261130_115434/ (report.md, plan_28.json 새 파일, 13칸 모두 채움. 스마트 스피커만 모델 2개).
+- 실제 사용: 검색광고 15회 / 블로그 문서 수 25회 / 에고라이트 페이지 39개 / 서브에이전트 0회. push_plan·plan.json·대기열·장부·링크 발급·git push 안 함.
+- 사용자에게 확인받을 것: 틀 E "트랜지션 라이트 87"이 스웨그키 트랜지션87(984678590697568)인지 · 경험 메모 필요 · 네스트 미니 병행수입 가능 여부 · 이름만 확인한 모델 10개 상품 페이지 확인.
+- 다음 주 쓰기: tools/assign_cells_<날짜>.json 을 복사해 칸만 바꾸고 init → akw → search → pick → cat → (selection.json·titles.json 직접 작성) → mvol → report.
 
 ## 완료 (2026-11-30, PC: 설성목장): radar_check 항목 s 적용 범위 + 배정안 제목 4칸
 - 항목 s 는 원고 폴더 이름(주 시작일)이 2026-12-07 이후일 때만 검사. 11/30 주 원고 폴더는 s 위반 0, 12/7 이름으로 복사한 시험 파일 4개 중 위반 3개 걸림(정상 1개 통과).
