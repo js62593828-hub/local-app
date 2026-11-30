@@ -1,3 +1,8 @@
+## 진행 중 (2026-11-30, PC: 설성목장): 12/7 주 28칸 확정값 반영 + 식물등 후보 + 대기열 교체 미리보기(dry-run만)
+- 하는 것: 12/11 스마트 스피커 → 식물등(assign_candidates 다시 돌림, 에고라이트 페이지 10개 이하) → assign_run_20261130_115434/plan_28_final.json 새로 만듦(plan_28.json 그대로) → push_plan dry-run 두 번(옛 21편 되돌리기·새 28편 넣기). 적용(--apply)·대기열·장부·링크 발급·git push 안 함.
+- 예상 호출: 검색광고 키워드 조회 약 2회 / 블로그 0회 / 에고라이트 페이지 8~10개(검색 1 + 카테고리 확인 2개×3) / 서브에이전트 0회.
+- 다음 명령: python tools/assign_candidates.py search → pick → cat --ids ... → mvol → 보고(plan_28_final.json 만들기).
+
 ## 이어갈 것 (2026-11-30, PC: 설성목장): 12/7 ★13칸 후보 보고서 완료, 사용자 확인 대기
 - 결과: pipeline/keyword_run/2026-12-07_radar_naver/assign_run_20261130_115434/ (report.md, plan_28.json 새 파일, 13칸 모두 채움. 스마트 스피커만 모델 2개).
 - 실제 사용: 검색광고 15회 / 블로그 문서 수 25회 / 에고라이트 페이지 39개 / 서브에이전트 0회. push_plan·plan.json·대기열·장부·링크 발급·git push 안 함.
