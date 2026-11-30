@@ -169,8 +169,8 @@ def _ego_guard(r: Run, need: int) -> bool:
 
 def search_queries(r: Run) -> list[str]:
     qs = [q for c in r.cfg["b_cells"] for q in c["queries"]]
-    qs.append(r.cfg["e_cell"]["query"])
-    return qs
+    qs.extend(r.cfg["e_cell"].get("queries") or [r.cfg["e_cell"]["query"]])
+    return list(dict.fromkeys(qs))
 
 
 def cmd_search(a) -> None:
@@ -222,10 +222,13 @@ def _brand_label(name: str, store: str, kw: str) -> str:
     return re.sub(r"(공식\s?(몰|스토어|샵|판매처)?|스토어|샵|몰|코리아)\s*$", "", store or "").strip() or pc.UNKNOWN_BRAND
 
 
+_NOT_MODEL = re.compile(r"^(gu\d{2}|e\d{2}|mr16|[48]k|uhd|fhd|qhd|led|usb|wifi|\d+(ml|mm|cm|w|v|hz|k|mah|l|kg|g)(x\d+)?|\d+x\d+)$", re.I)
+
+
 def _model_label(name: str) -> str:
-    m = pc.model_of(name)
-    if m:
-        return m
+    cands = [m for m in pc._MODEL_RE.findall(name or "") if re.search(r"\d", m) and not _NOT_MODEL.match(m)]
+    if cands:
+        return cands[0]
     k = ru.model_key(name)
     tail = k.split("|", 1)[1] if "|" in k else ""
     return tail or "(모델명 미상)"
@@ -286,7 +289,12 @@ def cmd_pick(a) -> None:
         for x in ranked[:6]:
             print(f"   {x['pid']} {x['brand_label']} | {x['model']} | {x['name'][:40]} | ★{x['rating']} 리뷰 {x['reviews']} | {x.get('category','')[-30:]}")
     e = r.cfg["e_cell"]
-    ex = [x for x in load_search(r, e["query"]) if re.search(e["name_must"], x["name"], re.I)]
+    seen_e, ex = set(), []
+    for q in e.get("queries") or [e["query"]]:
+        for x in load_search(r, q):
+            if x["pid"] not in seen_e and re.search(e["name_must"], x["name"], re.I):
+                seen_e.add(x["pid"])
+                ex.append(x)
     out["e_cell"] = [slim(x) for x in ex[:8]]
     print("== 틀 E 검색 결과 중 이름 일치:", len(ex))
     for x in ex[:6]:
@@ -380,6 +388,7 @@ def cmd_mvol(a) -> None:
             qs.append(q)
     if sel.get("e_query"):
         qs.append(sel["e_query"])
+    qs.extend(sel.get("extra_queries", []))
     v = searchad_volumes(r, qs, "model_volume.json")
     for q in qs:
         print(" ", q, v.get(q, {}).get("total"), v.get(q, {}).get("note", ""))
