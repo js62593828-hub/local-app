@@ -3,7 +3,8 @@
 - 쓴 것: 씨앗 pipeline/final/seeds_20261207.txt(15개) · skip_20261207.txt(11/30 것 복사) · 명령 weekly_plan --week 2026-12-07 --seeds ... --skip ... --theme-cap 2 --today 2026-11-30 --out pipeline/stage_w1207_run1. 사용량 검색광고 14·데이터랩 33·블로그 25·Claude 6회($0.38).
 - 2차(run2 씨앗 seeds_20261207b.txt 5편 약함)·3차(run3, must_20261207.txt 호기심형 7개 중 4개 채택: 세탁기 고무패킹·세탁기통세척·행주삶기·욕실화, 나머지 이불빨래주기·수건냄새·샤워기호스 3개는 중복/무관으로 빠짐). run1(어그세탁 뺌 12편)+run3 9편=21편, 예비 5편은 아직 0. 어그 skip 추가(skip_20261207.txt, 이전본 backup).
 - 4차 run4(theme-cap 4)에서 일정5·예비5 가져옴, 호기심형 제목 5편 직접 작성, 어그세탁·물때클리너 뺌, 도어락·손잡이·40평공기청정기·여행용샤워기 안 가져옴. 확정 완료: pipeline/final/plan_20261207.json(일정 21·예비 5, 12/7~12/13 하루 3편), categories_20261207.json 채움, edits_20261207.json.
-- 다음: 사용자 [확인] → push_plan --plan pipeline/final/plan_20261207.json --categories pipeline/final/categories_20261207.json (미리 보기, 승인 뒤 --apply) → 제품 후보(4단계). 카테고리 치우침(공기·냉난방·집수리·차량 0편)은 사용자에게 알림.
+- 완료: 사용자 승인 → 앱 대기열에 26편 넣음(승인 21·예비 5, 링크 글 C 7편: 그릇정리대·슬림신발장·수저정리함·청소솔·행거수납장·욕실화·실내슬리퍼). 백업 backup/content_queue_naver_tips.backup_before_push_plan_20261130_152235.json, 되돌리기 push_plan --undo.
+- 다음: 4단계 제품 후보(검색어 시트 → product_candidates.py, 앱 '제품 체크'에서 사용자가 고를 때까지 멈춤). 욕실화 제목은 관리 글 쪽이라 원고 때 '보관 쉬운 욕실화 고르기' 함께 다룸.
 
 ## 이어갈 것 (2026-11-30, PC: 설성목장): 12/7 주 대기열 28편 교체 + 제품 후보 28칸 완료, 사용자가 앱 🧾 제품 체크에서 [확정 저장]
 - 결과: 대기열 옛 21편 뺌·새 28편 넣음(다른 주 115편 그대로, 백업 content_queue_radar_naver.backup_before_1207주교체_20261130_1330.json). 후보: pipeline/candidates_run/20261207_radar_naver/ (candidates.json 은 손으로 보정, 원본 candidates.backup_before_보정_20261130.json).
