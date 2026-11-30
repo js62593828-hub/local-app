@@ -1,7 +1,8 @@
 ## 진행 중 (2026-11-30, PC: 설성목장): 살림주간 12/7, 2단계 기획표 1차(13편) — 사용자 [확인] 대기
 - 끝낸 것: 주간 수집 11/23 주(조회 1269 일치·클릭 110 일치, 데이터 해시 그대로) · 성적표 주간기획/살림_20261207/01_성적표.md · 기획 1차 pipeline/stage_w1207_run1/report.md (13편, 목표 21+예비 5라 8편·5편 부족, 원인 '같은 갈래 2편 한도').
 - 쓴 것: 씨앗 pipeline/final/seeds_20261207.txt(15개) · skip_20261207.txt(11/30 것 복사) · 명령 weekly_plan --week 2026-12-07 --seeds ... --skip ... --theme-cap 2 --today 2026-11-30 --out pipeline/stage_w1207_run1. 사용량 검색광고 14·데이터랩 33·블로그 25·Claude 6회($0.38).
-- 다음: 부족분 채울 씨앗 2차(--cache-from 로 재사용) → 확정(--finalize) → push_plan 미리보기.
+- 2차(run2 씨앗 seeds_20261207b.txt 5편 약함)·3차(run3, must_20261207.txt 호기심형 7개 중 4개 채택: 세탁기 고무패킹·세탁기통세척·행주삶기·욕실화, 나머지 이불빨래주기·수건냄새·샤워기호스 3개는 중복/무관으로 빠짐). run1(어그세탁 뺌 12편)+run3 9편=21편, 예비 5편은 아직 0. 어그 skip 추가(skip_20261207.txt, 이전본 backup).
+- 다음: 사용자가 제목 흥미도·예비 5편 방향 확인 → 확정(--finalize, edits 에 run1+run3 합침) → push_plan 미리보기.
 
 ## 이어갈 것 (2026-11-30, PC: 설성목장): 12/7 주 대기열 28편 교체 + 제품 후보 28칸 완료, 사용자가 앱 🧾 제품 체크에서 [확정 저장]
 - 결과: 대기열 옛 21편 뺌·새 28편 넣음(다른 주 115편 그대로, 백업 content_queue_radar_naver.backup_before_1207주교체_20261130_1330.json). 후보: pipeline/candidates_run/20261207_radar_naver/ (candidates.json 은 손으로 보정, 원본 candidates.backup_before_보정_20261130.json).
