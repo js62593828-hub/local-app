@@ -236,7 +236,7 @@ ITEM_NAMES = {
     "d": "d 상품카드 이름 = approved.json", "e": "e 사진 번호·장수", "f": "f 옛 표시·안내 문구", "g": "g 제목 길이·금지 단어",
     "h": "h 카테고리·태그", "i": "i 표지 글자 수", "j": "j 사진자리 = 본문 사진",
     "k": "k 표 칸 '없음'(→ 표시 없음)", "l": "l 못 찾았다·적혀 있지 않다 류 말투",
-    "m": "m 제품 한 번만(장부·같은 폴더, v3.4)", "n": "n 틀 B 본상품 카드 2개(v3.4)", "o": "o 태그 띄어쓰기 금지(v3.4)",
+    "m": "m 제품 한 번만(장부·같은 폴더, v3.4)", "n": "n 틀 B 본상품 카드 2개(v3.4)", "o": "o 태그 띄어쓰기 금지(v3.4)", "s": "s 틀 B·E 한 제품만(상품카드 종류·### 제품 소제목·제목 비교어, v4.0)",
     "p": "p 전하는 말 3번 이상·~더라고요(v3.5)",
     "q": "q 본문 금지 단어·경험 낱말(v3.6)", "r": "r 글자 수 범위(경고만, v3.6)",
 }
@@ -476,6 +476,27 @@ def b_card_problems(plain):
     return out
 
 
+def single_product_problems(title, plain):
+    """틀 B·E 원고: ① 상품카드 상품명 2종류 이상 ② ### 제품 소제목 2개 이상 ③ 제목에 비교 표현. 문제 목록."""
+    out = []
+    names = []
+    for l in plain.split("\n"):
+        m = re.match(r"^\[상품카드: (.+)\]$", l.strip())
+        if m and m.group(1).strip() not in names:
+            names.append(m.group(1).strip())
+    if len(names) >= 2:
+        out.append("상품카드 상품명 %d종류(한 제품만) · %s" % (len(names), " / ".join(n[:20] for n in names)))
+    h3 = [l.strip() for l in plain.split("\n") if l.startswith("### ")]
+    if len(h3) >= 2:
+        out.append("### 제품 소제목 %d개(1개만) · %s" % (len(h3), " / ".join(h[4:24] for h in h3)))
+    t = title or ""
+    for w in ("vs", "VS", "비슷한 제품", "다른 점", "와 차이", "과 차이"):
+        if w in t:
+            out.append("제목에 비교 표현 '%s' · %s" % (w, t[:40]))
+            break
+    return out
+
+
 def check_draft(text, run_arg="", frame="", fname=""):
     """원고 파일 하나 검사. 돌려주는 값: {"title","format_errors","items":{키:{"viol":[...],"warn":[...]}},"violations","warnings"}"""
     body, memo, ferr = split_draft(text)
@@ -650,7 +671,9 @@ def check_draft(text, run_arg="", frame="", fname=""):
     res["frame"] = fr
     if fr == "B":
         it["n"]["viol"] += b_card_problems(plain)
-    elif not fr:
+    if fr in ("B", "E"):
+        it["s"]["viol"] += single_product_problems(title, plain)
+    if not fr:
         it["n"]["warn"].append("틀(A/B/E)을 몰라서 본상품 카드 2개 검사를 못 했어요 → --frame A|B 를 주세요")
     # o. 태그 띄어쓰기 금지(v3.4)
     if tag:
