@@ -1,4 +1,4 @@
-{
+﻿{
   "candidates_timeout_min": 30,
   "_candidates_timeout": "제품 후보 도구(product_candidates.py): 에고라이트 한 번 실행의 제한 시간(분). 0 이면 제한 없음. 걸리면 그 묶음까지 저장하고 같은 명령으로 이어 감.",
 
@@ -531,15 +531,15 @@
    "당근",
    "중고나라"
   ],
-  "per_day": 3,
-  "per_week": 21,
+  "per_day": 4,
+  "per_week": 28,
   "ab_day": {
    "A": 1,
-   "B": 2
+   "B": 3
   },
   "ab_week": {
    "A": 7,
-   "B": 14
+   "B": 21
   },
   "theme_cap": 4,
   "_theme_cap_note": "같은 갈래 주 4편 이하(theme_cap). 큰 카테고리 비중(category_range)은 강제하지 않고 report.md 에 범위 밖이면 경고만 한다.",

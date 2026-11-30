@@ -871,7 +871,8 @@ def _main() -> int:
                 x["image"] = download_image(x["image_url"], run / "img" / f"k{ki}_r{x['rank']}.jpg")
             entry["pick"] = n
             entry["next_candidates"] = nxt
-        if not a.no_alt and r["kw"] in alt_kws:
+        # N데스크피커(radar_naver): 틀 B·E 는 본상품 하나만(11/30 결정) → 대안 후보를 만들지 않는다
+        if not a.no_alt and not is_radar and r["kw"] in alt_kws:
             if is_radar:
                 pending_alt.append((entry, r["kw"], items, rec))
             else:

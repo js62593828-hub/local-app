@@ -1,3 +1,8 @@
+## 이어갈 것 (2026-11-30, PC: 설성목장): 데스크피커 12/7 주 — 새 지침(하루 4편·틀 B 단독)으로 재기획 중
+- 배정안(승인 대기): pipeline/keyword_run/2026-12-07_radar_naver/배정안_28편_20261130.md (기존 21편 중 17편 재사용, ★ 새 칸 11개는 제품군만 정함). 12/12 틀 B 는 발난로 대신 소형 제습기.
+- 도구 수정 끝(커밋): filter.json radar_kw 하루 4편·주 28편(A1+B3), radar_import 파일 이름 순번 1~4·틀 E, product_candidates 는 radar 일 때 대안 후보 안 만듦. 아직 안 한 것: keyword_pipeline 방꾸미기 60/40·묶음(theme_off 에 방꾸미기), radar_check '틀 B·E 상품카드 본상품만' 검사, radar_rules.md 를 원고지침 v4.0 으로 덮기(v4.0 파일이 로컬에 없음), 제품군풀.md(로컬에 없음).
+- 앱 대기열에는 옛 21편이 그대로 있음(되돌리기 `python tools/push_plan.py --undo`). 새 28편 확정 뒤 다시 넣기(미리보기 먼저). 4주 쉼 위반 후보: 12/11 보조배터리 A, 12/9 SPM 키보드 A(키보드 예외?), 12/10 RT3(노트북 거치대).
+
 ## 이어갈 것 (2026-11-30, PC: 설성목장): 데스크피커 12/7 주 — 기획 승인·대기열 21편 넣음, 다음은 제품 후보
 - 다음 명령: `python tools/product_candidates.py --channel radar_naver --from-queue --week 2026-12-07` (ego lite 쇼핑커넥트 로그인 필요) → 사용자가 앱 "🧾 제품 체크"에서 고를 때까지 멈춤.
 - 그 뒤: radar_issue_links 미리 보기(승인 뒤 실행, 한 번에 20개) → collect_research → shrink_detail → spec-reader·review-summarizer → radar-writer(원고지침 v3.8, 길이 150%) → radar_check → radar_import 미리 보기(승인 뒤) → 최종본, 발행은 사용자.
