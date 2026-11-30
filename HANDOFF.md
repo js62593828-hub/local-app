@@ -1,7 +1,10 @@
-## 진행 중 (2026-11-30, PC: 설성목장): 데스크피커 12/7 주
-- 완료: 블로그 통계·쇼핑커넥트 수집(perf_inbox/_radar/), 원고지침 v3.8(길이 150%), TK-X1E 작업분 커밋 4489ece(push 안 함).
-- 지금: 사용자 요청 새 제품 6편(스트림덱 네오·타공판·카멜마운트 RT3 거치대·일렉싱크 S15A·연필꽂이·유리 마우스패드, 나머지 15편은 그대로)으로 plan.json 교체 완료(백업 있음), 수정 기획표 승인 대기. 승인 뒤 `push_plan.py --channel radar_naver --plan <plan.json> --apply` (keyword_pipeline 다시 돌리지 말 것). 씨앗 파일은 새 갈래 이름으로 다시 만듦(백업 있음).
-- 주의: 작업 시작 절차의 git reset origin/main 은 안 올린 커밋이 있으면 쓰지 말 것.
+## 이어갈 것 (2026-11-30, PC: 설성목장): 데스크피커 12/7 주 — 기획 승인·대기열 21편 넣음, 다음은 제품 후보
+- 다음 명령: `python tools/product_candidates.py --channel radar_naver --from-queue --week 2026-12-07` (ego lite 쇼핑커넥트 로그인 필요) → 사용자가 앱 "🧾 제품 체크"에서 고를 때까지 멈춤.
+- 그 뒤: radar_issue_links 미리 보기(승인 뒤 실행, 한 번에 20개) → collect_research → shrink_detail → spec-reader·review-summarizer → radar-writer(원고지침 v3.8, 길이 150%) → radar_check → radar_import 미리 보기(승인 뒤) → 최종본, 발행은 사용자.
+- 제품 고를 때 확인: 타공판·연필꽂이는 모델명이 없어 정확한 상품 확인 / 스트림덱 네오는 목록에 가격 표시 없음 / 카멜마운트 RT3 는 모니터암에 다는 노트북 받침 단품(원고에 모니터암 필요를 밝힐 것, 검색 결과 2개뿐). 12/7 새 6편 사전 검색: pipeline/candidates_run/20261130_radar_naver_6종검색, _카멜RT3(탐색용, 실행 폴더 아님).
+- 기획: pipeline/keyword_run/2026-12-07_radar_naver/plan.json (손으로 고침 → keyword_pipeline 다시 돌리지 말 것). 대기열 되돌리기: `python tools/push_plan.py --undo`, 백업 content_queue_radar_naver.backup_before_1207주넣기_20261130.json.
+- 사용자 결정: 겹치는 나머지 15편과 키보드·마우스 5편(상한 4)은 그대로 승인. 다음 주 기획 때는 지난 2주와 제품 종류 겹침을 먼저 줄일 것.
+- GitHub: 이 메모까지 push. 다른 PC 는 시작 절차(fetch → reset origin/main → status 확인)로 맞추면 됨. 아래 11/29·11/28 TK-X1E 메모의 파일 변경은 커밋 4489ece 에 들어 있음.
 
 ## 이어갈 것 (2026-11-29, PC: TK-X1E): 데스크피커 GIF·사진 자동 채우기 + 발행 시각 표시 — 코드 완료, 앱 다시 켜고 확인
 - 추가(같은 날): 최종본 날짜 칸 저장이 블로그 첫 화면 주소(https://blog.naver.com/guardradar)도 받음(예약 글, 살림노트와 같은 방식). 공개 뒤 [글 주소 자동 채우기]가 글 주소로 바꿈. 데이터 저장 없이 시험 통과.
