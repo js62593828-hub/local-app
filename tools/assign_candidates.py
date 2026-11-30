@@ -169,7 +169,9 @@ def _ego_guard(r: Run, need: int) -> bool:
 
 def search_queries(r: Run) -> list[str]:
     qs = [q for c in r.cfg["b_cells"] for q in c["queries"]]
-    qs.extend(r.cfg["e_cell"].get("queries") or [r.cfg["e_cell"]["query"]])
+    ec = r.cfg.get("e_cell")
+    if ec:
+        qs.extend(ec.get("queries") or [ec["query"]])
     return list(dict.fromkeys(qs))
 
 
@@ -288,9 +290,9 @@ def cmd_pick(a) -> None:
         print(f"== {c['cell']} · 통과 {len(ok)} · 브랜드 다른 순위 {len(ranked)} · 제외 {why}")
         for x in ranked[:6]:
             print(f"   {x['pid']} {x['brand_label']} | {x['model']} | {x['name'][:40]} | ★{x['rating']} 리뷰 {x['reviews']} | {x.get('category','')[-30:]}")
-    e = r.cfg["e_cell"]
+    e = r.cfg.get("e_cell") or {"queries": [], "query": ""}
     seen_e, ex = set(), []
-    for q in e.get("queries") or [e["query"]]:
+    for q in e.get("queries") or ([e["query"]] if e["query"] else []):
         for x in load_search(r, q):
             if x["pid"] not in seen_e and re.search(e["name_must"], x["name"], re.I):
                 seen_e.add(x["pid"])
