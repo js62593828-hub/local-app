@@ -1,7 +1,8 @@
-## 진행 중 (2026-11-30, PC: 설성목장): 12/7 주 28칸 확정값 반영 + 식물등 후보 + 대기열 교체 미리보기(dry-run만)
-- 하는 것: 12/11 스마트 스피커 → 식물등(assign_candidates 다시 돌림, 에고라이트 페이지 10개 이하) → assign_run_20261130_115434/plan_28_final.json 새로 만듦(plan_28.json 그대로) → push_plan dry-run 두 번(옛 21편 되돌리기·새 28편 넣기). 적용(--apply)·대기열·장부·링크 발급·git push 안 함.
-- 예상 호출: 검색광고 키워드 조회 약 2회 / 블로그 0회 / 에고라이트 페이지 8~10개(검색 1 + 카테고리 확인 2개×3) / 서브에이전트 0회.
-- 다음 명령: python tools/assign_candidates.py search → pick → cat --ids ... → mvol → 보고(plan_28_final.json 만들기).
+## 이어갈 것 (2026-11-30, PC: 설성목장): 12/7 주 28칸 확정 + 대기열 교체 미리보기 완료, 적용은 사용자 확인 대기
+- 결과: assign_run_20261130_115434/plan_28_final.json(28칸, 새 run_id kw_radar_naver_20261207_v2) · plan_28_final_check.md · 식물등 후보는 assign_run_20261130_123446/. 확정값 파일 tools/assign_confirm_20261207.json, 만드는 도구 tools/finalize_assign.py.
+- 실제 사용(이번 작업): 검색광고 1회 / 블로그 0 / 에고라이트 페이지 10개 / 서브에이전트 0. push_plan --apply·--undo 실제 실행·앱 대기열·장부·링크·git push 안 함(대기열 해시 그대로).
+- 미리보기: 옛 21편 제거(push_plan --channel radar_naver --undo-run-id kw_radar_naver_20261207, 발행·작성된 것 0) 후 plan_28_final.json 28편 추가. 적용하려면 같은 명령에 --apply(순서: 먼저 undo, 다음 plan_28_final.json push).
+- 비어 있는 것: 12/11 식물등 제목(후보 2개는 plan_28_final.json) · 12/11 트랜지션87 제목(사용자가 글 올릴 때 pipeline/radar_experience/984678590697568.md 에 경험 추가). 확인: 굿즈랩스튜디오 CORE 350 제목은 키워드가 앞 15자를 넘음 · 필립스 위즈 가격 미표시(예비 헤이홈) · 디퓨저 구성 500ml×3 vs 5개입.
 
 ## 이어갈 것 (2026-11-30, PC: 설성목장): 12/7 ★13칸 후보 보고서 완료, 사용자 확인 대기
 - 결과: pipeline/keyword_run/2026-12-07_radar_naver/assign_run_20261130_115434/ (report.md, plan_28.json 새 파일, 13칸 모두 채움. 스마트 스피커만 모델 2개).
