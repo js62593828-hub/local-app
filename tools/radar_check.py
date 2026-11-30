@@ -671,7 +671,9 @@ def check_draft(text, run_arg="", frame="", fname=""):
     res["frame"] = fr
     if fr == "B":
         it["n"]["viol"] += b_card_problems(plain)
-    if fr in ("B", "E"):
+    # 항목 s 는 원고 폴더 이름(주 시작일)이 2026-12-07 이후일 때만(11/30 주는 옛 규칙, 사용자 결정 11/30)
+    _wk = re.search(r"(\d{4})-?(\d{2})-?(\d{2})", os.path.basename(os.path.dirname(os.path.abspath(fname)))) if fname else None
+    if fr in ("B", "E") and _wk and "".join(_wk.groups()) >= "20261207":
         it["s"]["viol"] += single_product_problems(title, plain)
     if not fr:
         it["n"]["warn"].append("틀(A/B/E)을 몰라서 본상품 카드 2개 검사를 못 했어요 → --frame A|B 를 주세요")
