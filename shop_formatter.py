@@ -219,6 +219,10 @@ def _split_heading_lines(text: str) -> list[str]:
     text = text.strip()
     if len(text) <= NAVER_HEADING_SPLIT_LEN:
         return [text]
+    if " : " in text:  # N살림노트 제품 소제목 '포지션 : 제품명' — 콜론 자리에서 나눔(앞 줄 끝에 콜론 남김)
+        first, second = text.split(" : ", 1)
+        if first.strip() and second.strip():
+            return [first.strip() + " :", second.strip()]
     mid = len(text) / 2
     for pattern in (r"[,，?？]", r"\s"):
         cuts = [m.end() for m in re.finditer(pattern, text) if 0 < m.end() < len(text) and text[m.end():].strip()]
