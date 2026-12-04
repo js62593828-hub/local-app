@@ -20,6 +20,8 @@ BANNER_ORIG = os.path.join("static", "radar", "banner_naver_price.png")   # 데�
 BANNER_COPY = os.path.join("static", "salim", "banner_naver_price.png")   # 살림노트가 쓰는 복사본
 PRODUCT_PHOTO_SIZE = 800
 TIME_DOC = os.path.join("docs", "살림노트", "원고작업지시_Claude-Code.md")  # 3장 표: 번호·발행 날짜·시각·키워드
+DISCLOSURE_COLOR = "#555555"  # 표지 아래 필수 표기 글자색(진한 회색)
+STAR_SCALE = 0.7  # 별점 상자 그림 크기(가로 400 의 70%)
 OVERRIDE_DIR = None  # 시험용: 지정하면 업로드 폴더·별점 그림을 이 폴더에만 만든다(글 사진 폴더는 안 건드림)
 
 _MARK_STYLE = "text-align:center; color:#1565C0; font-weight:bold; font-size:18px;"
@@ -141,20 +143,19 @@ def plan_products(raw):
     return out
 
 
-def blocks_for(plan, banner_ok):
-    """shop_formatter(salim_blocks) 에 넘길 상품별 HTML: [📷 대표 사진] [📷 별점 상자] [📷 배너] 링크 줄 + 빈 줄. 번호는 finalize 가 매긴다."""
+def blocks_for(plan, banner_ok=False):
+    """shop_formatter(salim_blocks) 에 넘길 상품별 HTML: [📷 별점 상자(70%)] [📷 대표 사진] 링크 줄 + 빈 줄. 추천 배너는 넣지 않는다(12/4 사용자 요청).
+    번호는 finalize 가 매긴다. banner_ok 는 예전 호출 호환용으로만 받고 쓰지 않는다."""
     gap = shop_formatter.NAVER_GAP
     blocks = []
     for row in plan:
         n = row["n"] - 1
         html = ""
-        if row["photo"]:
-            html += "<p>{{SMP:%d}}</p>" % n
         if row["stats"]:
             html += "<p>{{SMS:%d}}</p>" % n
+        if row["photo"]:
+            html += "<p>{{SMP:%d}}</p>" % n
         if row["link"] and shop_formatter.classify_link_value(row["link"]) != "empty":
-            if banner_ok:
-                html += "<p>{{SMB:%d}}</p>" % n
             html += f'<p style="text-align:left;">{_html.escape(row["link"], quote=True)}</p>'
         else:
             row["warns"].append(f"{row['n']}번째 상품: 링크 값이 비어 있어요")
@@ -213,6 +214,7 @@ def finalize(final, article, plan, banner_ok=True):
             return nm
         return _mark(add("banner", BANNER_COPY, f"배너{i + 1}"))
 
+    final = final.replace('<p style="text-align:center;">이 포스팅은', '<p style="text-align:center; color:%s;">이 포스팅은' % DISCLOSURE_COLOR, 1)
     final = _TOKEN_RE.sub(sub, final)  # 번호만 먼저 매기고, 별점 그림 등 파일은 아래 _write_folder 에서 만든다
     info = {"uploads": uploads, "warns": warns, "folder": base, "error": ""}
     for row in plan:
@@ -242,7 +244,7 @@ def _write_folder(uploads, base, plan, article, warns):
             row = plan[u["plan"]]
             s = row["stats"]
             png = os.path.join(base, f"salim_star_{row['pid']}.png")  # 별점 상자 그림은 글 사진 폴더에만 저장
-            salim_images.star_box_image(s["rating"], s["reviews"], s["date"], png, accent)
+            salim_images.star_box_image(s["rating"], s["reviews"], s["date"], png, accent, scale=STAR_SCALE)
             src = png
             shutil.copyfile(png, dst)
         elif kind == "banner":

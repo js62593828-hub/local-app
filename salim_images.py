@@ -54,7 +54,7 @@ def star_box_texts(rating, reviews, date):
     return line1, line2
 
 
-def star_box_image(rating, reviews, date, out_path, accent=(230, 170, 40)):
+def star_box_image(rating, reviews, date, out_path, accent=(230, 170, 40), scale=1.0):
     """별점 상자 그림을 out_path(PNG) 에 저장. 가로 400. 윗줄 '★ 평점 · 리뷰 n개'(별은 강조색), 아랫줄 작은 회색 '날짜 기준'.
     연한 배경 둥근 상자(바깥은 흰색). 반환 out_path."""
     from PIL import Image, ImageDraw
@@ -75,7 +75,7 @@ def star_box_image(rating, reviews, date, out_path, accent=(230, 170, 40)):
     d.polygon(_star_points(x0 + star_r, y1, star_r), fill=accent)
     d.text((x0 + star_r * 2 + gap, y1), line1, font=f1, fill=TEXT_MAIN, anchor="lm")
     d.text((W / 2, 84 * _SS), line2, font=f2, fill=TEXT_SUB, anchor="mm")
-    im = im.resize((BOX_W, BOX_H), Image.LANCZOS)
+    im = im.resize((round(BOX_W * scale), round(BOX_H * scale)), Image.LANCZOS)
     os.makedirs(os.path.dirname(os.path.abspath(out_path)), exist_ok=True)
     im.save(out_path, "PNG")
     return out_path
