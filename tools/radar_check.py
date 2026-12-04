@@ -235,7 +235,7 @@ ITEM_NAMES = {
     "avoid": "피할 표현(radar_banned.json)", "a": "a 리뷰·후기 개수 숫자", "b": "b 형광펜 2~3곳", "c": "c 소제목 다음 [사진]",
     "d": "d 상품카드 이름 = approved.json", "e": "e 사진 번호·장수", "f": "f 옛 표시·안내 문구", "g": "g 제목 길이·금지 단어",
     "h": "h 카테고리·태그", "i": "i 표지 글자 수", "j": "j 사진자리 = 본문 사진",
-    "k": "k 표 칸 '없음'(→ 표시 없음)", "l": "l 못 찾았다·적혀 있지 않다 류 말투",
+    "k": "k 표 칸 '없음'(→ 행 빼기)", "l": "l 못 찾았다·적혀 있지 않다 류 말투",
     "m": "m 제품 한 번만(장부·같은 폴더, v3.4)", "n": "n 틀 B 본상품 카드 2개(v3.4)", "o": "o 태그 띄어쓰기 금지(v3.4)", "s": "s 틀 B·E 한 제품만(상품카드 종류·### 제품 소제목·제목 비교어, v4.0)",
     "p": "p 전하는 말 3번 이상·~더라고요(v3.5)",
     "q": "q 본문 금지 단어·경험 낱말(v3.6)", "r": "r 글자 수 범위(경고만, v3.6)",
@@ -656,7 +656,7 @@ def check_draft(text, run_arg="", frame="", fname=""):
         if s.startswith("|") and not re.fullmatch(r"\|[\s:\-|]+\|?", s):
             for c in s.strip("|").split("|"):
                 if c.strip() == "없음":
-                    it["k"]["viol"].append(f'{no}줄 · 표 칸이 "없음" — "없음" 대신 "표시 없음"으로')
+                    it["k"]["viol"].append(f'{no}줄 · 표 칸이 "없음" — 값이 없는 행은 빼세요')
     # l. 단정 못 하는 말투
     for no, ln in enumerate(pl, 3):
         for w in NOT_FOUND_WORDS:

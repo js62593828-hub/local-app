@@ -105,7 +105,7 @@ for (const it of JOB.items) {
     await page.goto(bc.store_url, { timeout: 45000 });
     await wait(5000);
     const url2 = await page.url();
-    if (/nidlogin|captcha|login/.test(url2)) { rec.error = "LOGIN OR CAPTCHA NEEDED: " + url2; results.push(rec); break; }
+    if (/nid\.naver\.com|nidlogin|captcha/.test(url2)) { rec.error = "LOGIN OR CAPTCHA NEEDED: " + url2; results.push(rec); break; }
     rec.final_url = url2;
     rec.collected_at = new Date(Date.now() + 9 * 3600e3).toISOString().replace("T", " ").slice(0, 19);
     const top = await page.evaluate(() => {
