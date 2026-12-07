@@ -3,6 +3,7 @@
 하는 일: 원고(본문+메모)의 표시를 읽어 화면에 보여 줄 값 만들기 / 후보 사진 찾기 / 고른 사진·GIF 를 글 사진 폴더로 복사 /
 표지 만들기 / 고른 결과를 글 사진 폴더 안 photos.json 하나에 저장. 대기열·장부 json 에는 아무것도 쓰지 않는다.
 """
+import hashlib
 import io
 import json
 import os
@@ -1526,12 +1527,35 @@ def load_naver_links():
     return out
 
 
-def pick_related(cur_id, cur_genre, queue, articles, since, genre_of=None, limit=2, today=None):
+_RELATED_URL_RE = re.compile(r"https://blog\.naver\.com/guardradar/\d+")
+
+
+def related_exposure(articles, cur_id):
+    """다른 글 최종본(platform_final.naver)에 각 주소가 '함께 보면 좋은 글'로 몇 번 들어갔는지. 이 글 자신은 세지 않음(읽기만)."""
+    out = {}
+    for aid, art in (articles or {}).items():
+        if aid == cur_id:
+            continue
+        final = ((art or {}).get("platform_final") or {}).get("naver") or ""
+        for u in set(_RELATED_URL_RE.findall(final)):
+            out[u] = out.get(u, 0) + 1
+    return out
+
+
+def _related_mix(cur_id, cand_id):
+    """같은 노출 횟수일 때 쓰는 섞기 순서: 이 글 id 로 정해져서 다시 눌러도 같고, 글마다는 다르다."""
+    return hashlib.md5(f"{cur_id}|{cand_id}".encode("utf-8")).hexdigest()
+
+
+def pick_related(cur_id, cur_genre, queue, articles, since, genre_of=None, limit=2, today=None, exposure=None):
     """"함께 보면 좋은 글" 고르기. 반환 (뽑은 목록 [{id,url,date,genre,same}], 메모 목록).
-    고를 수 있는 글: 대기열 id 날짜 >= since + 주소가 guardradar/<숫자>(글 번호 있음=이미 공개) + 자기 자신 아님. 발행일 칸은 보지 않음(미리 발행한 글도 포함). 같은 갈래 최근 1 + 다른 갈래 최근 1,
-    한쪽이 없으면 남은 글 중 최근 순으로 채움. 갈래를 못 찾은 글은 "다른 갈래"로 취급하고 메모에 적는다."""
+    고를 수 있는 글: 대기열 id 날짜 >= since + 주소가 guardradar/<숫자>(글 번호 있음=이미 공개) + 자기 자신 아님. 발행일 칸은 보지 않음.
+    고르는 순서(2026-12-07 바뀜, 예전엔 '가장 최근 글'이라 모든 글에 같은 글이 붙었음):
+    같은 갈래 1 + 다른 갈래 1. 각 칸 안에서 ① 다른 글 최종본에 덜 나온 글 ② 같으면 이 글 id 로 섞은 순서.
+    한쪽이 없으면 아직 안 쓴 갈래 먼저, 그다음 남은 글로 채움. 갈래를 못 찾은 글은 "다른 갈래"로 취급하고 메모에 적는다."""
     genre_of = genre_of or plan_genre
-    # today 인자는 옛 호출부 호환용(지금은 안 씀): 글 번호 주소가 있으면 이미 공개된 글로 본다
+    # today 인자는 옛 호출부 호환용(지금은 안 씀)
+    exposure = exposure if exposure is not None else related_exposure(articles, cur_id)
     cands, notes = [], []
     for it in queue or []:
         aid = it.get("id")
@@ -1546,11 +1570,19 @@ def pick_related(cur_id, cur_genre, queue, articles, since, genre_of=None, limit
         g = genre_of(it) or ""
         if not g:
             notes.append(f"갈래를 못 찾아 '다른 갈래'로 취급: {it.get('keyword')} ({aid})")
-        cands.append({"id": aid, "url": url, "date": d, "genre": g, "same": bool(g) and g == (cur_genre or ""), "keyword": it.get("keyword")})
-    cands.sort(key=lambda c: (c["date"], c["id"]), reverse=True)
+        cands.append({"id": aid, "url": url, "date": d, "genre": g, "same": bool(g) and g == (cur_genre or ""),
+                      "keyword": it.get("keyword"), "seen": exposure.get(url, 0)})
+    cands.sort(key=lambda c: (c["seen"], _related_mix(cur_id, c["id"])))
     same = next((c for c in cands if c["same"]), None)
     other = next((c for c in cands if not c["same"]), None)
     picks = [c for c in (same, other) if c]
+    used_genres = {c["genre"] for c in picks if c["genre"]}
+    for c in cands:  # 남은 칸: 아직 안 쓴 갈래 먼저
+        if len(picks) >= limit:
+            break
+        if c not in picks and c["genre"] not in used_genres:
+            picks.append(c)
+            used_genres.add(c["genre"])
     for c in cands:
         if len(picks) >= limit:
             break

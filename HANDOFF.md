@@ -1,3 +1,20 @@
+**완료: 12/14 주 push_plan --apply (데스크피커, 12/8)** — 대기열 +28(143→171), 제목 07_제목확정.md 와 일치, 12/7 주 28개 변화 0. run id: `kw_radar_naver_20261214`
+되돌리기: `python tools/push_plan.py --channel radar_naver --undo-run-id kw_radar_naver_20261214` (미리보기, --apply 로 실행). 백업 pipeline/stage_desk1214_run/_backup/content_queue_radar_naver.backup_before_push1214_20261208_001049.json
+이어갈 것(다른 PC): 드라이브 동기화 확인 → git fetch → git reset origin/main → git status 확인. 데스크피커 12/14 주 다음 단계(3 제품 후보)는 지시 받은 뒤에.
+필립스 휴 플레이 갈래는 `조명`으로 바꿈(대기열·plan_28_final.json, 12/8). git: TK-X1E 의 갈라진 옛 기록은 그 PC 의 backup/local-1208 가지에 보관, main 은 origin 에 맞춰 커밋·push 함.
+radar_screen.py(함께 보면 좋은 글 고르는 순서 변경, 12/7)도 이번에 커밋 — 문법만 확인, 검수는 안 함.
+
+**완료: 12/14 주 지시문 ③ (데스크피커, 12/8)** — 06 값확인·07 제목확정(pipeline/stage_desk1214_run/), assign_run_20261207_232832/plan_28_final.json, push_plan 미리보기 28편(겹침 0). --apply 안 함.
+이어갈 것: 채팅 확인 뒤 지시가 오면 `python tools/push_plan.py --channel radar_naver --plan pipeline/keyword_run/2026-12-14_radar_naver/assign_run_20261207_232832/plan_28_final.json --apply`. 확인할 것: 필립스 휴 플레이 갈래(방꾸미기/조명).
+커밋 안 함(git 갈라짐). 새 파일 tools/assign_confirm_20261214.json. 상세 조각은 stage_desk1214_run/research/_detail/ (원고 끝나면 비울지 묻기).
+
+**완료: 12/14 주 지시문 ② (데스크피커, 12/7 밤)** — 28칸 키워드·제목 후보. pipeline/keyword_run/2026-12-14_radar_naver/report.md, 요약 pipeline/stage_desk1214_run/05_report_요약.md.
+이어갈 것: 채팅 검수 + MX Keys S 대표 상품 결정(일반판 단품 없음, for Mac 만) → 그 뒤 지시로 계획 파일 만들고 push_plan(지금은 안 함). 확인 필요 값 4칸(가습기·히터 소비전력, Master 4 배터리, 톨로메오 높이). 커밋 안 함(git 갈라짐), 새 파일 tools/assign_cells_20261214.json.
+
+**완료: 12/14 주 기획 지시문 ① (데스크피커, 12/7 밤)** — 결과 pipeline/stage_desk1214_run/ 00~04.
+이어갈 것: 사용자가 04_배정표_제안.md(교체 5칸) 확인 → 지시문 ②(keyword_pipeline). 장부 radar_used_products.json 은 12/7 주 반영해 다시 만듦(백업 _backup/).
+주의: 이 PC git 기록이 origin 과 갈라져 있어 커밋·push·reset 안 함. radar_screen.py 에 기록에 없는 변경('함께 보면 좋은 글') 있음 — 확인 필요.
+
 **완료(살림노트 12/14 주 보충2 run3, 12/7, PC: TK-X1E)**: must 9개(pipeline/final/must_20261214c.txt, 씨앗 seeds_20261214c.txt)가 시기 조건에 안 걸리고 모두 계획에 들어감(must 는 풀 필터를 거치지 않음). 결과 pipeline/stage_w1214_run3/ (report.md, plan_20261214.json 9편, reserve_candidates.md). 첫 계획 14 + run2 2 + run3 9 = 25편이라 목표 21 초과(4편 줄여야 함). 날짜가 12/14·12/15·12/16 에 몰림(합치면 12/14 8편). 예비 후보는 기준 통과가 4개뿐. 확정·앱 넣기·코드 수정 안 함. 이번 주 기획 호출 4번째(이상 금지).
 실행: python tools/weekly_plan.py --week 2026-12-14 --seeds pipeline/final/seeds_20261214c.txt --skip pipeline/final/skip_20261214.txt --must pipeline/final/must_20261214c.txt --theme-cap 2 --out pipeline/stage_w1214_run3 --cache-from pipeline/stage_w1214_run2
 
