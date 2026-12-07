@@ -67,6 +67,10 @@ PROBLEM_SEEDS = {
              "난방비절약", "외풍차단", "보일러외출", "온수매트세척", "전기장판세탁", "뽁뽁이"],
     "집 수리·안전": ["수도꼭지누수", "변기물샘", "실리콘교체", "방충망", "문고리", "콘센트", "화재예방"],
     "차량 관리": ["차량냄새", "김서림", "배터리방전", "성에제거", "겨울차량점검"],
+    # 12/7 추가 3개 (N살림노트 전용 — 시드는 처음 값이라 쓰면서 고치세요)
+    "식재료 보관·손질": ["채소보관", "대파보관", "양파보관", "냉동보관", "쌀보관", "과일보관", "생선손질", "냉동실정리"],
+    "집 꾸미기·셀프 인테리어": ["셀프인테리어", "벽지셀프", "시트지", "커튼설치", "조명교체", "러그깔기", "포인트벽지"],
+    "반려동물·식물 있는 집": ["고양이털", "강아지냄새", "반려동물냄새", "식물키우기", "화분분갈이", "식물물주기", "고양이모래", "반려식물"],
 }
 PROBLEM_SEED_BATCH = 5                # 문제 시드는 검색광고 연관 키워드를 이만큼씩 묶어 한 번에 조회 (호출 수 절약)
 
@@ -811,33 +815,60 @@ def render_posts(blog_posts: dict, categories: list, since: datetime = None) -> 
     return lines
 
 
-def clean_search_terms(text: str) -> list:
-    """붙여넣은 검색어(줄마다 하나) → 정리한 목록. 끝의 % 숫자(탭으로 나뉜 칸·괄호 포함)는 지우고, 빈 줄·중복은 뺍니다(처음 나온 것만 남김)."""
-    out, seen = [], set()
-    pct = re.compile(r"^\(?\s*[\d.,]+\s*%\s*\)?$")
-    for raw in (text or "").replace("\r", "\n").split("\n"):
-        cells = [c.strip() for c in raw.split("\t")]
-        line = " ".join(c for c in cells if c and not pct.match(c))
-        line = re.sub(r"\s*\(?\s*[\d.,]+\s*%\s*\)?\s*$", "", line).strip()
-        key = re.sub(r"\s+", "", line).lower()
-        if line and key not in seen:
-            seen.add(key)
-            out.append(line)
-    return out
-
-
-def render_search_terms_md(terms: dict) -> list:
-    """## ⑦ 실제 검색어 섹션 (파일 맨 끝). 입력이 없으면 "(이번 주 입력 없음)"."""
-    terms = terms or {}
-    lines = ["## ⑦ 실제 검색어", ""]
-    for title, key in (("⑦-1 크리에이터 어드바이저 주제별 인기 유입 검색어", "creator"), ("⑦-2 내 블로그 지난주 유입 검색어", "myblog")):
-        items = terms.get(key) or []
-        lines += [f"### {title}", ""]
-        lines += [f"- {t}" for t in items] if items else ["(이번 주 입력 없음)"]
-        lines.append("")
-    return lines
-
-
+def clean_search_terms(text: str) -> list:
+
+    """붙여넣은 검색어(줄마다 하나) → 정리한 목록. 끝의 % 숫자(탭으로 나뉜 칸·괄호 포함)는 지우고, 빈 줄·중복은 뺍니다(처음 나온 것만 남김)."""
+
+    out, seen = [], set()
+
+    pct = re.compile(r"^\(?\s*[\d.,]+\s*%\s*\)?$")
+
+    for raw in (text or "").replace("\r", "\n").split("\n"):
+
+        cells = [c.strip() for c in raw.split("\t")]
+
+        line = " ".join(c for c in cells if c and not pct.match(c))
+
+        line = re.sub(r"\s*\(?\s*[\d.,]+\s*%\s*\)?\s*$", "", line).strip()
+
+        key = re.sub(r"\s+", "", line).lower()
+
+        if line and key not in seen:
+
+            seen.add(key)
+
+            out.append(line)
+
+    return out
+
+
+
+
+
+def render_search_terms_md(terms: dict) -> list:
+
+    """## ⑦ 실제 검색어 섹션 (파일 맨 끝). 입력이 없으면 "(이번 주 입력 없음)"."""
+
+    terms = terms or {}
+
+    lines = ["## ⑦ 실제 검색어", ""]
+
+    for title, key in (("⑦-1 크리에이터 어드바이저 주제별 인기 유입 검색어", "creator"), ("⑦-2 내 블로그 지난주 유입 검색어", "myblog")):
+
+        items = terms.get(key) or []
+
+        lines += [f"### {title}", ""]
+
+        lines += [f"- {t}" for t in items] if items else ["(이번 주 입력 없음)"]
+
+        lines.append("")
+
+    return lines
+
+
+
+
+
 def build_salim_md(ctx: dict) -> tuple:
     """살림 기획 자료 마크다운을 만들어 (글자, 요약 dict)로 돌려줍니다. 파일은 쓰지 않습니다.
     ctx: week, now, categories, calendar, seed_cats, approved_rows(③ 승인된 키워드), shop_candidates(③-2 숍글 후보), cand(collect_candidates+붙임 결과의 picked), boards, blog_posts, api_summary, notes"""
@@ -861,7 +892,7 @@ def build_salim_md(ctx: dict) -> tuple:
             f"- 대상 주차: {week_range_label(week)} (월요일 {week})",
             f"- 이번 주 목표 편수: 네이버 블로그 {t['naver']}편 (A {sp['A']} · B {sp['B']} · C {sp['C']}) · 싼세계 {t['ssansegae']}편",
             f"- 기획 개수 기준: 목표의 {int(PLAN_RATIO * 100)}% — 네이버 {t['naver_plan']}편 (A {t['naver_plan_split']['A']} · B {t['naver_plan_split']['B']} · C {t['naver_plan_split']['C']}), 싼세계 {t['ssansegae_plan']}편",
-            "- 카테고리 10개: " + " · ".join(categories),
+            f"- 카테고리 {len(categories)}개: " + " · ".join(categories),
         ]
         head.append("- " + origin_summary(ctx["picked"]))
         head += [f"- {n}" for n in ctx.get("notes", [])]

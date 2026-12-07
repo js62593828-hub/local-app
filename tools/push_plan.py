@@ -42,9 +42,10 @@ ARTICLES = {"naver": "articles_naver_tips.json", "wordpress": "articles_wp_tips.
 LABEL = {"naver": "네이버(naver_tips)", "wordpress": "싼세계(wp_tips)"}
 SOURCE = "weekly_plan"
 DEFAULT_CATEGORIES = os.path.join("pipeline", "final", "categories_20261116.json")
-# main.SHOP_CATEGORIES 와 같은 값 (app 을 import 하지 않으려고 복사. 달라지면 여기만 고칩니다)
+# main.SALIM_CATEGORIES(N살림노트 전용 13개)와 같은 값 (app 을 import 하지 않으려고 복사. 달라지면 여기만 고칩니다)
 APP_CATEGORIES = ["냉난방·계절 대비", "습기·곰팡이·해충", "세탁·의류관리", "욕실·청소", "주방 살림",
-                  "수납·정리", "침구·패브릭", "공기·생활가전", "집 수리·안전", "차량 관리"]
+                  "수납·정리", "침구·패브릭", "공기·생활가전", "집 수리·안전", "차량 관리",
+                  "식재료 보관·손질", "집 꾸미기·셀프 인테리어", "반려동물·식물 있는 집"]
 # 채널 지정(--channel) 때만 쓰는 값. 기본(미지정) 동작은 위 QUEUES·ARTICLES·LABEL·SOURCE·LOG_PATH 그대로.
 CHANNELS = {
     "radar_naver": {"queues": {"naver": "content_queue_radar_naver.json"}, "articles": {"naver": "articles_radar_naver.json"},

@@ -675,6 +675,16 @@ def _v4_categories() -> list[str]:
     return list(engine.SHOP_CATEGORIES)
 
 
+def _v4_channel_categories() -> dict:
+    """채널 전용 카테고리 목록 — 지금은 N살림노트(naver_tips) 13개만. 다른 채널(싼세계·옛 숍·롱텀·데스크피커)은 여기 없어서 _v4_categories()(10개) 그대로."""
+    return {"naver_tips": list(engine.SALIM_CATEGORIES)}
+
+
+def _v4_categories_for(channel_id: str) -> list[str]:
+    """그 채널이 쓰는 카테고리 목록: naver_tips 만 13개, 나머지는 _v4_categories()(10개) 그대로."""
+    return list(_v4_channel_categories().get(channel_id) or _v4_categories())
+
+
 def _v4_aliases() -> dict:
     """예전 카테고리 이름 → 새 이름 (표시·집계 전용; 저장된 글 메모는 안 고칩니다)."""
     return dict(engine.CATEGORY_ALIASES)
@@ -696,6 +706,7 @@ def _v4_tag(article: dict, channel_id: str, item_id: str, excluded: dict) -> dic
     info = v4_board.classify(
         v4_board.memo_text_for(article, CHANNELS[channel_id]["platforms"]), channel_id, _v4_categories(), _v4_aliases(),
         is_shop=shop_judge.is_shop_article(article, channel_id),  # 목록·현황판과 같은 숍글 판정 ("유형 없는 숍글 = C(추정)")
+        channel_categories=_v4_channel_categories(),  # naver_tips 일 때만 13개
     )
     info["excluded"] = item_id in (excluded.get(channel_id) or [])
     return info
@@ -721,7 +732,7 @@ def toggle_v4_excluded(article_id):
 def v4_board_view():
     board = v4_board.build_board(
         v4_board.week_monday(request.args.get("week")), _v4_channel_info(), _v4_categories(),
-        _load_v4_excluded(), _read_text_retry, _v4_aliases(),
+        _load_v4_excluded(), _read_text_retry, _v4_aliases(), _v4_channel_categories(),
     )
     radar = None
     try:  # 생활레이더 섹션은 별도 계산(기존 카드 계산과 섞이지 않음). 실패해도 기존 현황판은 그대로 보입니다.
@@ -2906,8 +2917,9 @@ def _naver_related_ranked(
     excluded = _load_v4_excluded()
     categories = _v4_categories()
     aliases = _v4_aliases()
-    my_cat = v4_board.classify(memo_text, current_channel, categories, aliases)["category_key"]
-    my_cat = my_cat if my_cat in categories else ""
+    ch_cats = _v4_channel_categories()  # naver_tips 일 때만 13개, 나머지 채널은 categories 그대로
+    my_cat = v4_board.classify(memo_text, current_channel, categories, aliases, channel_categories=ch_cats)["category_key"]
+    my_cat = my_cat if my_cat in ch_cats.get(current_channel, categories) else ""
     overlap: dict = {}
     try:
         items = blog_overlap.load_items("naver", _blog_channels(), _read_text_retry, excluded)
@@ -2936,7 +2948,7 @@ def _naver_related_ranked(
                 continue  # 아직 공개 전(예약)이거나 글 주소가 아닌 글은 후보에서 뺍니다
             seen_urls.add(url)
             cand_cat = v4_board.classify(
-                v4_board.memo_text_for(art, CHANNELS[channel_id]["platforms"]), channel_id, categories, aliases
+                v4_board.memo_text_for(art, CHANNELS[channel_id]["platforms"]), channel_id, categories, aliases, channel_categories=ch_cats
             )["category_key"]
             same_category = bool(my_cat) and cand_cat == my_cat
             ov = overlap.get((channel_id, it.get("id")))
@@ -3340,11 +3352,14 @@ def _export_blog_posts(now: datetime) -> dict:
     첨부해서 중복 확인·내부 링크(A·B → C)에 쓰는 용도. 카테고리 목록 순서대로 묶고 그 안에서 발행일 최신순, "기타 리뷰" 글은 맨 아래 별도 표.
     json은 읽기만 합니다. 반환: {블로그: 글 수}
     """
-    categories = _v4_categories()
+    shop_categories = _v4_categories()
+    ch_cats = _v4_channel_categories()
     aliases = _v4_aliases()
     excluded = _load_v4_excluded()
     totals = {}
     for key, spec in BLOG_POSTS_EXPORTS.items():
+        # 목록 순서·요약은 그 블로그 채널 중 전용 목록이 있으면(naver_tips → 13개) 그것, 없으면 10개 그대로
+        categories = next((ch_cats[c] for c, _p in spec["channels"] if c in ch_cats), shop_categories)
         rows, ex_rows = [], []
         for channel_id, platform in spec["channels"]:
             ch_queue, ch_articles = _read_channel_data(channel_id)
@@ -3368,7 +3383,7 @@ def _export_blog_posts(now: datetime) -> dict:
                 else:
                     continue  # 원고도 발행 정보도 없는 빈 키워드
                 is_shop = _is_shop_article(art, channel_id, platform)
-                info = v4_board.classify(v4_board.memo_text_for(art, [platform]), channel_id, categories, aliases, is_shop=is_shop)
+                info = v4_board.classify(v4_board.memo_text_for(art, [platform]), channel_id, categories, aliases, is_shop=is_shop, channel_categories=ch_cats)
                 type_cell = "C(추정)" if info["estimated"] else (info["type_key"] or "미기재")
                 if info["category_key"] == "__out__":
                     cat_key, cat_cell = ("out", info["category_label"].split(": ", 1)[-1]), "⚠ " + info["category_label"].split(": ", 1)[-1]
@@ -3799,7 +3814,7 @@ def _plan_approved_rows(week: str, now: datetime) -> list[dict]:
     return rows
 
 
-def _plan_blog_posts(now: datetime, categories: list, aliases: dict) -> dict:
+def _plan_blog_posts(now: datetime, categories: list, aliases: dict, channel_categories: dict | None = None) -> dict:
     """⑥ 블로그별 기존 글 목록(간단판)용 행. 글을 고르는 규칙은 _export_blog_posts와 같고(발행·예약·작성 중, 기타 리뷰는 개수만), 주소 칸만 뺍니다."""
     excluded = _load_v4_excluded()
     out = {}
@@ -3830,7 +3845,7 @@ def _plan_blog_posts(now: datetime, categories: list, aliases: dict) -> dict:
                     ex_n += 1
                     continue
                 is_shop = _is_shop_article(art, channel_id, platform)
-                info = v4_board.classify(v4_board.memo_text_for(art, [platform]), channel_id, categories, aliases, is_shop=is_shop)
+                info = v4_board.classify(v4_board.memo_text_for(art, [platform]), channel_id, categories, aliases, is_shop=is_shop, channel_categories=channel_categories)
                 type_cell = "C(추정)" if info["estimated"] else (info["type_key"] or "미기재")
                 cat = {"__none__": "미기재"}.get(info["category_key"]) or (
                     "⚠ " + info["category_label"].split(": ", 1)[-1] if info["category_key"] == "__out__" else info["category_key"])
@@ -3866,6 +3881,8 @@ def _build_weekly_plan(week: str, now: datetime, *, persist: bool = True,
     started = time.time()
     week = v4_board.week_monday(week)
     categories, aliases = _v4_categories(), _v4_aliases()
+    ch_cats = _v4_channel_categories()
+    salim_categories = ch_cats["naver_tips"]  # 살림 기획 자료(salim_plan_input.md)는 naver_tips 용이라 13개
     calendar = engine.load_seasonal_calendar("shopping_calendar.json")
     seed_cats = engine.seed_category_map(calendar)
     warnings: list[str] = []
@@ -3904,13 +3921,13 @@ def _build_weekly_plan(week: str, now: datetime, *, persist: bool = True,
             weekly_plan_export.attach_shop_overlaps(shop_cands["items"], blog_items)
         boards = []
         for w in [v4_board.shift_week(week, -n) for n in range(weekly_plan_export.RECENT_WEEKS, 0, -1)]:
-            boards.append((w, v4_board.build_board(w, _v4_channel_info(), categories, excluded, _read_text_retry, aliases)))
+            boards.append((w, v4_board.build_board(w, _v4_channel_info(), categories, excluded, _read_text_retry, aliases, ch_cats)))
         approved_rows = _plan_approved_rows(week, now)
         notes = [f"숍글 후보: {shop_cands['status']}", f"외부 호출: {counter.summary()}"]
         text, meta = weekly_plan_export.build_salim_md({
-            "week": week, "now": now, "categories": categories, "calendar": calendar, "seed_cats": seed_cats,
+            "week": week, "now": now, "categories": salim_categories, "calendar": calendar, "seed_cats": seed_cats,
             "approved_rows": approved_rows, "shop_candidates": shop_cands, "picked": picked,
-            "boards": boards, "blog_posts": _plan_blog_posts(now, categories, aliases), "notes": notes,
+            "boards": boards, "blog_posts": _plan_blog_posts(now, categories, aliases, ch_cats), "notes": notes,
             "search_terms": search_terms or {},
         })
         if persist and search_terms is not None:  # 이번에 붙여넣은 내용을 새 파일에 저장 (다음에 칸에 미리 채움)
@@ -3924,7 +3941,7 @@ def _build_weekly_plan(week: str, now: datetime, *, persist: bool = True,
         signal_enricher.CACHE_FILE = original_cache_file
     if meta["post_cutoff"]:
         warnings.append(f"파일이 {weekly_plan_export.MAX_FILE_BYTES // 1024}KB를 넘어 기존 글 목록을 최근 {weekly_plan_export.FALLBACK_POST_WEEKS}주로 줄였습니다.")
-    stats = weekly_plan_export.candidate_stats(picked, categories)
+    stats = weekly_plan_export.candidate_stats(picked, salim_categories)
     return {
         "week": week, "range": weekly_plan_export.week_range_label(week), "salim_path": salim_path, "longterm_path": longterm_path,
         "salim_bytes": meta["bytes"], "longterm_bytes": os.path.getsize(longterm_path), "post_cutoff": meta["post_cutoff"],
@@ -4130,7 +4147,7 @@ def _build_weekly_final_md(week: str, now: datetime) -> str:
         lines.append("")
 
     lines += ["## 부록: 블로그별 기존 글 목록 (내부 링크·중복 확인용)", ""]
-    posts = _plan_blog_posts(now, _v4_categories(), _v4_aliases())
+    posts = _plan_blog_posts(now, _v4_categories(), _v4_aliases(), _v4_channel_categories())
     for key, spec in posts.items():
         rows = sorted(spec["rows"], key=lambda r: r["dt"] or datetime.max, reverse=True)
         lines += [f"### {spec['title']}", "", "| 숍/일반 | 유형 | 키워드 | 제목 | 발행일 |", "|---|---|---|---|---|"]
@@ -7859,6 +7876,7 @@ def _target_annotate(rows: list[dict], week_info: dict, week: str | None = None)
     import serp_check
     return tkf.annotate(rows, used_index=tkf.load_used_index(), week_info=week_info,
                         categories=_v4_categories(), aliases=_v4_aliases(), week=week,
+                        blog_categories={"naver": list(engine.SALIM_CATEGORIES)},  # 블로그 naver(살림노트)만 13개
                         serp_lookup=serp_check.cached_lookup())  # 옛 이력은 serp_cache.json(7일)에서 읽기만 함
 
 

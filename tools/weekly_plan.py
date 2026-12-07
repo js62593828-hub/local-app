@@ -964,7 +964,7 @@ EXTRA_GUIDE = """
 [추가 요청 — 모든 plan 항목에 아래 두 칸도 넣어라]
 - product_need: {{"need": true 또는 false, "count": 글에서 소개·링크할 제품 수(0~5 정수), "condition": "찾을 조건 한 줄(예: 세탁기에 돌려도 되는 2만 원 이하 제품)"}}.
   제품이 필요 없는 글(순수 방법·정보)은 need false, count 0, condition 은 빈 문자열. 제품명·가격·링크는 절대 만들지 마라.
-- category: 다음 10개 중 이 글에 맞는 것 하나(맞는 것이 없으면 빈 문자열): {cats}
+- category: 다음 {n}개 중 이 글에 맞는 것 하나(맞는 것이 없으면 빈 문자열): {cats}
 """
 
 
@@ -1023,7 +1023,7 @@ def stage_plan(args=None):
     guide = pp.title_guide(title_rules["forbidden_words"], pp.ttl.style_samples(pp.ttl.own_titles()))
     title_rules["r1_wp"] = w["r1"]["wordpress"]
     guide += pp.R1_WP_TITLE_GUIDE.format(words=", ".join(w["r1"]["wordpress"]["title_search_words"][:12]))
-    guide += EXTRA_GUIDE.format(cats=", ".join(push_plan.APP_CATEGORIES))
+    guide += EXTRA_GUIDE.format(n=len(push_plan.APP_CATEGORIES), cats=", ".join(push_plan.APP_CATEGORIES))
     half = (len(items) + 1) // 2
     chunks = [items[:half], items[half:]]
     problems, batches, claude_by_kw = [], [], {}

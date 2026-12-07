@@ -416,7 +416,8 @@ def _used_text(blog: str, st: dict | None) -> tuple[str, str]:
 
 
 def annotate(rows: list[dict], *, used_index: dict | None = None, week_info: dict | None = None,
-             categories=(), aliases: dict | None = None, week: str | None = None, serp_lookup=None) -> dict:
+             categories=(), aliases: dict | None = None, week: str | None = None, serp_lookup=None,
+             blog_categories: dict | None = None) -> dict:
     """저장된 행(rows)으로 추천 점수·상태·이유를 계산합니다 (저장하지 않음, 원본 행은 건드리지 않음).
     week_info = {블로그: {"approved", "types": {유형: 수}, "cats": {카테고리: 수}}} — 이미 승인된 항목은 칸에서 먼저 뺍니다.
     반환: {"rows": [... 점수순 정렬 ...], "config": {블로그: 칸·상한 정보}}"""
@@ -444,7 +445,7 @@ def annotate(rows: list[dict], *, used_index: dict | None = None, week_info: dic
                 cat = aliases.get(t.get("category") or "", t.get("category") or "")
                 a_ = assigns.setdefault(t["blog"], {"blog": t["blog"], "type": "", "category": ""})
                 a_["type"] = a_["type"] or t.get("type", "")
-                a_["category"] = a_["category"] or (cat if cat in categories else "")
+                a_["category"] = a_["category"] or (cat if cat in (blog_categories or {}).get(t["blog"], categories) else "")  # blog_categories = {블로그: 전용 목록}, 없으면 categories
         # 11/16 주부터: 싼세계에서 리뷰 분석 단어가 있는 키워드는 결정이 아니라 해결 칸으로 (유형 칸이 비어 있으면 그대로 미정)
         if solve_on and "ssansegae" in assigns and is_review_keyword(r.get("keyword", "")) and assigns["ssansegae"]["type"] in ("결정", "해결"):
             assigns["ssansegae"]["type"] = "해결"

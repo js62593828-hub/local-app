@@ -172,10 +172,13 @@ def is_shop_article(article: dict, channel_id: str) -> bool:
     return shop_judge.is_shop_article(article, channel_id)
 
 
-def classify(memo_text: str, channel_id: str, categories: list, aliases: dict = None, is_shop: bool = None) -> dict:
+def classify(memo_text: str, channel_id: str, categories: list, aliases: dict = None, is_shop: bool = None,
+             channel_categories: dict = None) -> dict:
     """{type_key("A"/"B"/"C"/""), type_label, estimated, category_key(목록의 이름 / "__out__" / "__none__"), category_label}
     aliases = {예전 이름: 새 이름} — 메모가 예전 이름이면 새 이름으로 간주 (읽기만, 메모는 안 바꿈).
-    is_shop: 숍글 여부. None이면 채널로 판단(옛 숍 채널이면 숍글) — 유형이 안 적힌 숍글은 "C(추정)"."""
+    is_shop: 숍글 여부. None이면 채널로 판단(옛 숍 채널이면 숍글) — 유형이 안 적힌 숍글은 "C(추정)".
+    channel_categories = {채널 id: 그 채널 전용 카테고리 목록} — 있는 채널만 그 목록을 쓰고, 없으면(기본 None 포함) categories 그대로."""
+    categories = (channel_categories or {}).get(channel_id, categories)
     parsed = metadata_parser.parse_metadata_memo(memo_text or "")
     ctype = parsed.get("content_type") or ""
     estimated = False
@@ -233,7 +236,8 @@ def shift_week(monday: str, delta: int) -> str:
     return (datetime.strptime(monday, "%Y-%m-%d") + timedelta(weeks=delta)).strftime("%Y-%m-%d")
 
 
-def _channel_articles(cfg: dict, read_text, excluded_ids: set, categories: list, channel_id: str, mon: str, sun: str, today: str, aliases: dict = None):
+def _channel_articles(cfg: dict, read_text, excluded_ids: set, categories: list, channel_id: str, mon: str, sun: str, today: str, aliases: dict = None,
+                      channel_categories: dict = None):
     """한 채널의 글을 (이번 주 발행·예약 행, 작성 중 개수, 제외된 개수)로."""
     queue = _read_json(cfg["queue_file"], read_text, [])
     articles = _read_json(cfg["articles_file"], read_text, {})
@@ -255,7 +259,7 @@ def _channel_articles(cfg: dict, read_text, excluded_ids: set, categories: list,
         if date:
             if mon <= date <= sun:
                 shop = is_shop_article(art, channel_id)
-                info = classify(memo_text_for(art, platforms), channel_id, categories, aliases, is_shop=shop)
+                info = classify(memo_text_for(art, platforms), channel_id, categories, aliases, is_shop=shop, channel_categories=channel_categories)
                 # 싼세계 리뷰 분석 글 표시용 (보여 주기만 — 집계·경고에는 쓰지 않음). 순환 import를 피하려고 여기서 불러옵니다.
                 review = False
                 if channel_id == "wp_tips":
@@ -305,8 +309,11 @@ def _warnings(rows: list, blog: str = "naver") -> list:
     return out
 
 
-def build_board(week: str, channels: dict, categories: list, excluded: dict = None, read_text=None, aliases: dict = None) -> dict:
-    """week = 월요일 날짜. 반환: {"week","sunday","blogs":[...],"longterm":{...}}"""
+def build_board(week: str, channels: dict, categories: list, excluded: dict = None, read_text=None, aliases: dict = None,
+                channel_categories: dict = None) -> dict:
+    """week = 월요일 날짜. 반환: {"week","sunday","blogs":[...],"longterm":{...}}
+    channel_categories = {채널 id: 전용 카테고리 목록} (예: naver_tips → 13개). 없으면(기본) 모든 채널이 categories 를 씁니다.
+    블로그 표의 카테고리 줄은 그 블로그 채널 중 전용 목록이 있는 채널의 목록을 씁니다(전용 목록은 categories 를 포함해야 함)."""
     excluded = excluded or {}
     mon = week_monday(week)
     sun = _sunday(mon)
@@ -317,7 +324,7 @@ def build_board(week: str, channels: dict, categories: list, excluded: dict = No
         for cid in spec["channels"]:
             if cid not in channels:
                 continue
-            r, d, e = _channel_articles(channels[cid], read_text, set(excluded.get(cid) or []), categories, cid, mon, sun, today, aliases)
+            r, d, e = _channel_articles(channels[cid], read_text, set(excluded.get(cid) or []), categories, cid, mon, sun, today, aliases, channel_categories)
             rows += r
             drafting += d
             excluded_n += e
@@ -342,7 +349,8 @@ def build_board(week: str, channels: dict, categories: list, excluded: dict = No
         warnings = _warnings(rows, key)
         if shop_over:
             warnings.insert(0, f"숍글 {shop_count}/{total}편({shop_pct}%) — {shop_warn}% 초과 (목표 {shop_target}%)")
-        cat_rows = [{"label": c, "count": sum(1 for r in rows if r["category_key"] == c)} for c in categories]
+        blog_cats = next((channel_categories[c] for c in spec["channels"] if c in (channel_categories or {})), categories)
+        cat_rows = [{"label": c, "count": sum(1 for r in rows if r["category_key"] == c)} for c in blog_cats]
         cat_rows.append({"label": "미기재", "count": sum(1 for r in rows if r["category_key"] == "__none__")})
         cat_rows.append({"label": "카테고리 목록 밖", "count": sum(1 for r in rows if r["category_key"] == "__out__")})
         blogs.append({
