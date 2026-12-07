@@ -1,3 +1,6 @@
+**완료(살림노트 규칙 문서 3개 V5.3·V2.3 교체 + 검사 도구 요약 배정 인식, 12/7, PC: TK-X1E)**: docs/살림노트 원고지침_네이버_AB·C(V5.3)·글뼈대규칙(V2.3) 교체, 옛 것은 docs/archive/2026-12/N살림노트/ 에 _V5.2·_V2.2 사본. 이름표(salim_check.py·에이전트 2개) 맞춤. salim_check.py: ⓪ '요약: K·다·3' 배정이면 도입 다음 첫 ## 를 요약 블록으로 빼고 '요약: 생략'이면 안 뺌. 11/30 주 19편 소제목 수 전후 동일, 임시 원고 2개 4·5 맞음. 결과 pipeline/salim_rules_1207b_run/report.md.
+실행: python -X utf8 tools/salim_check.py --week 2026-11-30 > pipeline/salim_rules_1207b_run/check_raw.txt (임시 원고는 --file 로)
+
 **완료(살림노트 원고 규칙 숫자 바꾸기, 12/7, PC: TK-X1E)**: tools/salim_check.py 기준표(분량 3,000~3,450·홈판 1,900~2,400, FAQ 2~3쌍, 굵게 6~9, 인용구 1~2, 소제목 A·B 4~6·C 4~7·홈판 3)·요약 이름 11개, 에이전트 2개·원고작업지시 문구 바꿈. 11/30 주 19편 검사 시험만(원고 안 고침). 결과 pipeline/salim_rules_1207_run/report.md.
 남은 일: 원고지침_네이버_AB·C·글뼈대규칙.md 에 옛 숫자가 남아 있음(사용자 결정 필요). ###·체크리스트·요약 줄 수 검사는 도구에 없음.
 실행: python -X utf8 tools/salim_check.py --week 2026-11-30 > pipeline/salim_rules_1207_run/check_raw.txt

@@ -4,7 +4,7 @@
 
 사용: python tools/salim_check.py --week 2026-11-23
       python tools/salim_check.py --file pipeline/salim_drafts/2026-11-23/01_....md
-기준 문서: docs/살림노트/ (원고지침_네이버_AB·C V5.2·글뼈대규칙 V2.2·태그규칙). 기준 숫자는 아래 STD·HOME 표 한 곳.
+기준 문서: docs/살림노트/ (원고지침_네이버_AB·C V5.3·글뼈대규칙 V2.3·태그규칙). 기준 숫자는 아래 STD·HOME 표 한 곳.
 홈판 글인지는 원고 ⓪ 의 '홈판 글: 예/아니오' 줄을 읽는다(없으면 ✖).
 """
 import argparse
@@ -55,7 +55,7 @@ SUMMARY_NAMES = ["먼저 답부터 드릴게요", "급하신 분은 이것만 �
                  "우리 집은 어디에 해당할까요", "헷갈리는 것만 먼저 풀게요", "체크할 건 이것뿐이에요", "고르기 전에 이것부터요"]
 
 # ===== 기준 숫자: 여기 한 곳에서만 고친다 =====
-# 원고지침_네이버_AB·C V5.2 + 글뼈대규칙 V2.2 (2026-11-23) → 2026-12-07 사용자 요청으로 숫자 변경. 문서가 바뀌면 이 표만 맞춘다.
+# 원고지침_네이버_AB·C V5.3 + 글뼈대규칙 V2.3 (2026-12-07) → 2026-12-07 사용자 요청으로 숫자 변경. 문서가 바뀌면 이 표만 맞춘다.
 STD = {  # 일반 글 (A·B·C)
     "chars": (3000, 3450), "bold": (6, 9), "quote": (1, 2), "faq": (2, 3),
     "heads": {"A": (4, 6), "B": (4, 6), "C": (4, 7)},
@@ -107,6 +107,15 @@ def home_flag(text):
     outside = re.sub(r"```[^\n]*\n.*?```", "", text, flags=re.S)
     m = re.search(r"^\s*[-*]?\s*홈판 글:\s*(예|아니오)", outside, flags=re.M)
     return None if not m else (m.group(1) == "예")
+
+
+def summary_assigned(text):
+    """⓪ 구역(코드 블록 밖)의 '요약: …' 배정을 읽는다. 배정이면 True, '요약: 생략'이면 False, 줄이 없으면 None."""
+    outside = re.sub(r"```[^\n]*\n.*?```", "", text, flags=re.S)
+    m = re.search(r"요약:\s*([^\s·,|)]+)", outside)
+    if not m:
+        return None
+    return m.group(1) != "생략"
 
 
 def long_paragraphs(lines):
@@ -270,17 +279,21 @@ def check_file(path, links_by_kw, info=None):
 
     # 2) 소제목 수
     main_heads = []
+    sum_assigned = bool(summary_assigned(text))  # ⓪ 에 '요약: K·다·3' 배정이 있으면 첫 ## 는 요약 블록
+    seen_first = False  # 도입 다음 첫 ## (FAQ 제외) 인지 보는 표시
     for i, ln in enumerate(content):
         if not ln.startswith("## "):
             continue
         if "자주 묻는 질문" in ln:
             continue
+        is_first = not seen_first
+        seen_first = True
         nxt = ""
         for j in range(i + 1, len(content)):
             if content[j].strip():
                 nxt = content[j].strip()
                 break
-        if not main_heads and (nxt.startswith("- ✅") or ln[3:].strip() in SUMMARY_NAMES):
+        if not main_heads and (nxt.startswith("- ✅") or ln[3:].strip() in SUMMARY_NAMES or (sum_assigned and is_first)):
             continue  # 요약 블록 소제목
         main_heads.append(ln.strip())
     hlo, hhi = crit["heads"] if home else crit["heads"].get(eff, (4, 6))
