@@ -53,8 +53,8 @@ def norm_url(url):
 def load_articles_queue(app=None):
     app = app or C.load_app()
     cfg = app.CHANNELS[C.CHANNEL]
-    articles = C.read_json(cfg["articles_file"], {})
-    queue = C.read_json(cfg["queue_file"], [])
+    articles = C.read_json_strict(cfg["articles_file"], {})
+    queue = C.read_json_strict(cfg["queue_file"], [])
     return articles, {q.get("id"): q for q in queue if isinstance(q, dict)}
 
 

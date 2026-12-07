@@ -24,6 +24,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 import content_parser  # noqa: E402
+import data_guard  # noqa: E402
 import metadata_parser  # noqa: E402
 import radar_check as rc  # noqa: E402
 
@@ -123,8 +124,8 @@ def main():
         week_start = None
         print("⚠ 폴더 이름이 주 시작일(YYYY-MM-DD)이 아니라서 날짜 범위 검사를 건너뛰어요")
     files = sorted(f for f in os.listdir(folder) if f.lower().endswith(".md"))
-    queue = json.load(open(a.queue, encoding="utf-8"))
-    articles = json.load(open(a.articles, encoding="utf-8")) if os.path.exists(a.articles) else {}
+    queue = data_guard.load_json_strict(a.queue, [])  # 파일이 없거나 비었으면 빈 값으로 시작하지 않고 멈춤
+    articles = data_guard.load_json_strict(a.articles, {})
     by_title = {}
     for it in queue:
         t = ((it.get("plan") or {}).get("final_title") or it.get("title") or "").strip()
@@ -207,13 +208,7 @@ def main():
         art = articles.get(aid) or {}
         apply_to_article(art, body, memo)
         articles[aid] = art
-    text = json.dumps(articles, ensure_ascii=False, indent=2)
-    tmp = a.articles + ".tmp"
-    with open(tmp, "w", encoding="utf-8") as f:
-        f.write(text)
-        f.flush()
-        os.fsync(f.fileno())
-    os.replace(tmp, a.articles)
+    data_guard.save_json_guarded(a.articles, articles)  # 항목 급감 거부 + 날짜별 사본
     print(f"넣었어요: {len(put)}개 → {a.articles}\n  SHA-256 후: {sha(a.articles)}")
 
 

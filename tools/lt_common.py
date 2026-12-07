@@ -60,6 +60,12 @@ def read_json(path, default=None):
         return default
 
 
+def read_json_strict(path, empty):
+    """큐·글 데이터용: 없음·빈 파일·깨짐이면 빈 값 대신 RuntimeError(동기화 중 빈 값으로 덮어쓰는 사고 방지)."""
+    import data_guard
+    return data_guard.load_json_strict(path, empty)
+
+
 def write_json(path, data):
     tmp = path + ".tmp"
     with open(tmp, "w", encoding="utf-8") as f:

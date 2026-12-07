@@ -31,6 +31,7 @@ import re
 from datetime import datetime
 
 import lt_common as C
+import data_guard
 
 CATEGORIES = ["정부지원금·복지", "서민금융·정책자금", "보험·연금", "세금·절세", "자격증·국비교육", "생활요금·해지환불"]
 COST_COVER_WON = 20  # 표지 1장 어림(원)
@@ -126,8 +127,8 @@ def main():
         os.makedirs(safe_root, exist_ok=True)
     cfg = app.CHANNELS[C.CHANNEL]
     qpath, apath = cfg["queue_file"], cfg["articles_file"]
-    queue = C.read_json(qpath, [])
-    articles = C.read_json(apath, {})
+    queue = C.read_json_strict(qpath, [])
+    articles = C.read_json_strict(apath, {})
     mode = "적용" if a.apply else "미리보기(아무것도 쓰지 않음)"
     print(f"[{mode}] 주차 {week} · 글 {len(posts)}편 · 큐 {qpath} · 글 {apath}")
     if a.data_dir:
@@ -246,19 +247,19 @@ def main():
                 row["steps"][s_] = "이미"
         else:
             # 1 키워드
-            queue = C.read_json(qpath, [])
+            queue = C.read_json_strict(qpath, [])
             q = next((x for x in queue if x.get("id") == p.get("queue_id")), None) if p["action"] == "approve" else find_queue(queue, week, p["keyword"])
             if not q:
                 r = client.post("/add-custom-keyword", data={"week": week, "keyword": p["keyword"], "cluster_seed": p["cluster_seed"],
                                                               "role": p["role"], "confirm_dup": "1"})
-                queue = C.read_json(qpath, [])
+                queue = C.read_json_strict(qpath, [])
                 q = find_queue(queue, week, p["keyword"])
                 if not q:
                     fail("키워드", f"직접 추가 실패(응답 {r.status_code})")
                     continue
             if not q.get("approved"):
                 client.post(f"/toggle-approved/{q['id']}", headers={"X-Requested-With": "fetch"})
-                queue = C.read_json(qpath, [])
+                queue = C.read_json_strict(qpath, [])
                 q = next((x for x in queue if x.get("id") == q["id"]), None)
                 if not (q and q.get("approved")):
                     fail("키워드", "승인으로 바꾸지 못함")
@@ -268,13 +269,13 @@ def main():
             row["steps"]["키워드"] = "성공"
             # 2 붙여넣기 + 메타
             r = client.post(f"/article/{aid}/paste", data={"raw_paste": it["A"]})
-            art = C.read_json(apath, {}).get(aid) or {}
+            art = C.read_json_strict(apath, {}).get(aid) or {}
             if not art.get("parse_ok") or not (art.get("platform_raw") or {}).get("wordpress"):
                 fail("붙여넣기", f"parse_ok 아님(응답 {r.status_code}) — 본문 앞 '[플랫폼:워드프레스]' '제목:' 줄 확인")
                 continue
             row["steps"]["붙여넣기"] = "성공"
             r = client.post(f"/article/{aid}/save-metadata/wordpress", data={"metadata_text": it["B"]})
-            art = C.read_json(apath, {}).get(aid) or {}
+            art = C.read_json_strict(apath, {}).get(aid) or {}
             if not ((art.get("platform_metadata") or {}).get("wordpress") or "").strip():
                 fail("메타", f"메타데이터가 저장되지 않음(응답 {r.status_code})")
                 continue
@@ -288,22 +289,22 @@ def main():
             except Exception as e:  # noqa: BLE001
                 fail("이미지", f"{type(e).__name__}: {e}"[:150])
                 continue
-            art = C.read_json(apath, {}).get(aid) or {}
+            art = C.read_json_strict(apath, {}).get(aid) or {}
             if not (art.get("covers") or {}).get("wordpress") or not art.get("body_images"):
                 fail("이미지", f"표지 또는 본문 이미지가 안 만들어짐(응답 {r.status_code})")
                 continue
             row["steps"]["이미지"] = f"성공(본문 {len(art['body_images'])}장)"
         # 4 최종본
         r = client.post(f"/article/{aid}/generate-final")
-        art = C.read_json(apath, {}).get(aid) or {}
+        art = C.read_json_strict(apath, {}).get(aid) or {}
         if not (art.get("platform_final") or {}).get("wordpress"):
             fail("최종본", f"최종본이 비어 있음(응답 {r.status_code})")
             continue
         row["steps"]["최종본"] = "성공"
         # 5 예약 정보 저장(새 칸 lt_plan 만 추가)
-        articles = C.read_json(apath, {})
+        articles = C.read_json_strict(apath, {})
         articles[aid]["lt_plan"] = {"scheduled_at": p["slot"], "category": p["category"], "tag": p["cluster_seed"]}
-        app._write_json_atomic(apath, articles)
+        data_guard.save_json_guarded(apath, articles)
         row["steps"]["예약저장"] = "성공"
         row["final_url"] = f"{BASE_URL}/article/{aid}/final/wordpress"
 

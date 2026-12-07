@@ -28,6 +28,7 @@ from werkzeug.exceptions import HTTPException
 import blog_overlap
 import config
 import content_parser
+import data_guard
 import image_gen
 import link_check
 import lt_cleanup
@@ -404,47 +405,33 @@ def _write_json_atomic(path: str, data) -> None:
         raise
 
 
-def load_queue() -> list[dict]:
-    queue_file = get_channel_config()["queue_file"]
-    try:
-        content = _read_text_retry(queue_file)
-    except FileNotFoundError:
-        return []
-
-    if not content.strip():
-        raise RuntimeError(
-            f"{queue_file} 파일이 비어있습니다. 구글드라이브 동기화가 아직 끝나지 않았을 수 있습니다. "
-            "몇 초 기다렸다가 새로고침해보세요."
-        )
-    try:
-        return json.loads(content)
-    except json.JSONDecodeError:
-        raise RuntimeError(
-            f"{queue_file} 파일을 읽는 중 오류가 발생했습니다. 구글드라이브 동기화가 아직 끝나지 않았을 수 있습니다. "
-            "몇 초 기다렸다가 새로고침해보세요."
-        )
+def _load_data_json(path: str, empty, allow_missing: bool = False):
+    return data_guard.load_json_strict(path, empty, allow_missing, _FILE_RETRY_DELAYS)
 
 
-def save_queue(queue: list[dict]) -> None:
-    queue_file = get_channel_config()["queue_file"]
-    _write_json_atomic(queue_file, queue)
+def _save_data_guarded(path: str, data, force: bool = False) -> None:
+    """저장 안전장치(급감 거부 + 날짜별 사본 최근 5개). 실제 일은 data_guard.py."""
+    data_guard.save_json_guarded(path, data, force, _FILE_RETRY_DELAYS)
+
+
+def load_queue(allow_missing: bool = False) -> list[dict]:
+    return _load_data_json(get_channel_config()["queue_file"], [], allow_missing)
+
+
+def save_queue(queue: list[dict], force: bool = False) -> None:
+    _save_data_guarded(get_channel_config()["queue_file"], queue, force)
 
 
 def find_queue_item(queue: list[dict], article_id: str) -> dict | None:
     return next((item for item in queue if item.get("id") == article_id), None)
 
 
-def load_articles() -> dict:
-    articles_file = get_channel_config()["articles_file"]
-    try:
-        return json.loads(_read_text_retry(articles_file))
-    except FileNotFoundError:
-        return {}
+def load_articles(allow_missing: bool = False) -> dict:
+    return _load_data_json(get_channel_config()["articles_file"], {}, allow_missing)
 
 
-def save_articles(articles: dict) -> None:
-    articles_file = get_channel_config()["articles_file"]
-    _write_json_atomic(articles_file, articles)
+def save_articles(articles: dict, force: bool = False) -> None:
+    _save_data_guarded(get_channel_config()["articles_file"], articles, force)
 
 
 def group_by_cluster(items: list[dict]) -> list[dict]:
@@ -2629,7 +2616,7 @@ def _apply_naver_autofill(rows: list[dict]) -> int:
                 continue  # 그 사이 올바른 주소가 들어갔다면 덮어쓰지 않음
             urls["naver"] = r["found"]
             count += 1
-        _write_json_atomic(path, data)
+        _save_data_guarded(path, data)
     return count
 
 
@@ -2833,7 +2820,7 @@ def _radar_apply_autofill(rows: list[dict], path: str | None = None) -> tuple[in
             continue
         urls["naver"] = r["found"]
         count += 1
-    _write_json_atomic(path, data)
+    _save_data_guarded(path, data)
     return count, backup
 
 
@@ -3704,18 +3691,8 @@ PLAN_APPROVED_BLOGS = (  # (블로그 이름, 새 채널, 새 채널 이름, 옛
 
 
 def _strict_channel_queue(channel_id: str) -> list[dict]:
-    """채널 대기열을 저장 전에 안전하게 읽습니다 — 파일이 없으면 [], 비었거나 깨졌으면 오류(그 상태로 저장해 덮어쓰지 않으려고)."""
-    path = CHANNELS[channel_id]["queue_file"]
-    try:
-        content = _read_text_retry(path)
-    except FileNotFoundError:
-        return []
-    if not content.strip():
-        raise RuntimeError(f"{path} 파일이 비어있습니다. 구글드라이브 동기화가 끝나지 않았을 수 있어요. 잠시 후 다시 눌러보세요.")
-    try:
-        return json.loads(content)
-    except json.JSONDecodeError:
-        raise RuntimeError(f"{path} 파일을 읽는 중 오류가 났습니다. 구글드라이브 동기화가 끝나지 않았을 수 있어요. 잠시 후 다시 눌러보세요.")
+    """채널 대기열을 저장 전에 안전하게 읽습니다 — 파일이 없거나 비었거나 깨졌으면 오류(그 상태로 저장해 덮어쓰지 않으려고)."""
+    return _load_data_json(CHANNELS[channel_id]["queue_file"], [])
 
 
 def _prepare_week_queue(channel_id: str, week: str, persist: bool) -> tuple[list[dict], str]:
@@ -3752,7 +3729,7 @@ def _prepare_week_queue(channel_id: str, week: str, persist: bool) -> tuple[list
     fresh = _strict_channel_queue(channel_id)  # 계산하는 동안 대기열이 바뀌었을 수 있어 저장 직전에 다시 읽어 합칩니다
     if any(i.get("week") == week for i in fresh):
         return [i for i in fresh if i.get("week") == week], "저장된 대기열 사용 (계산 중 다른 곳에서 만들어짐)"
-    _write_json_atomic(cfg["queue_file"], fresh + new_items)
+    _save_data_guarded(cfg["queue_file"], fresh + new_items)
     return new_items, "대기열이 없어 새로 불러와 저장함"
 
 
@@ -5079,7 +5056,7 @@ def salim_url_save():
     for r in rows:
         if r["result"] == "채움" and f"{r['id']}|{r['found']}" not in approved:
             r["result"], r["ref"], r["found"] = "못 찾음", "미리 보기와 달라져 채우지 않음(다시 눌러 확인해 주세요)", ""
-    count, backup = salim_urlfill.apply(rows, CHANNELS["naver_tips"]["articles_file"], _read_text_retry, _write_json_atomic)
+    count, backup = salim_urlfill.apply(rows, CHANNELS["naver_tips"]["articles_file"], _read_text_retry, _save_data_guarded)
     return render_template("salim_url_autofill.html", rss_failed=False, rows=rows, saved={"count": count, "backup": os.path.basename(backup)}, back_url=back)
 
 
@@ -8320,7 +8297,7 @@ def _target_approve(hid: str, week: str, selected: dict[str, list[str]], skip_re
                 _insert_custom_item(fresh, item)
                 res["added"].append({"keyword": item["keyword"], "id": item["id"], "angle": bool(item.get("angle_note"))})
             if res["added"]:
-                _write_json_atomic(CHANNELS[ch]["queue_file"], fresh)
+                _save_data_guarded(CHANNELS[ch]["queue_file"], fresh)
     return results
 
 

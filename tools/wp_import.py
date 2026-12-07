@@ -38,6 +38,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 import wp_check  # noqa: E402
+import data_guard  # noqa: E402
 
 CHANNEL = "wp_tips"
 COST_COVER_WON = 20
@@ -118,6 +119,11 @@ def write_sched_file(path, week, rows):
 
 
 LINK_LINE_RX = re.compile(r"^([ \t]*링크[ \t]*[:：][ \t]*)\[쿠팡링크:([A-Za-z0-9]+)\][ \t]*$", re.M)
+
+
+def rj_data(path, empty):
+    """대기열·글 파일용 strict 읽기(없음·빈 파일·깨짐이면 멈춤)."""
+    return data_guard.load_json_strict(path, empty)
 
 
 def rj(path, default=None):
@@ -305,8 +311,8 @@ def main():
         app.image_gen.USE_MOCK = True
     cfg = app.CHANNELS[CHANNEL]
     qpath, apath = cfg["queue_file"], cfg["articles_file"]
-    queue = rj(qpath, [])
-    articles = rj(apath, {})
+    queue = rj_data(qpath, [])
+    articles = rj_data(apath, {})
     print(f"[{'적용' if a.apply else '미리보기(아무것도 쓰지 않음)'}] 주차 {week} · 원고 {len(files)}편 · 큐 {qpath} · 글 {apath}")
     if a.data_dir:
         print("※ 시험용 데이터 폴더를 쓰는 중:", a.data_dir)
@@ -498,18 +504,18 @@ def main():
             row["steps"][step] = "실패"
             row["note"] = f"{step}: {msg}"
 
-        queue = rj(qpath, [])
+        queue = rj_data(qpath, [])
         q = (find_by_title(queue, it["title"]) or [None])[0]
         if not q:
             if same_keyword_items(queue, week, it["keyword"]):  # 같은 키워드 항목이 있으면 옛 항목을 쓰지 않고 새로 만든다
                 new_id = create_item_direct(app, week, it["keyword"])
-                queue = rj(qpath, [])
+                queue = rj_data(qpath, [])
                 q = next((x for x in queue if x.get("id") == new_id), None)
                 r = None
             else:
                 r = client.post("/add-custom-keyword", data={"week": week, "keyword": it["keyword"], "cluster_seed": it["keyword"],
                                                               "role": "대표", "confirm_dup": "1"})
-                queue = rj(qpath, [])
+                queue = rj_data(qpath, [])
                 q = next((x for x in queue if x.get("week") == week and x.get("keyword") == it["keyword"]), None)
             if not q:
                 fail("키워드", f"직접 추가 실패(응답 {getattr(r, 'status_code', '-')})")
@@ -519,22 +525,22 @@ def main():
         # 제목 = 원고 제목: (대기열 확정 제목)
         q.setdefault("plan", {})["final_title"] = it["title"]
         q["planned_category"] = it["category"] or q.get("planned_category")
-        write_json_atomic(qpath, queue)
+        data_guard.save_json_guarded(qpath, queue)
         if not q.get("approved"):
             client.post(f"/toggle-approved/{aid}", headers={"X-Requested-With": "fetch"})
-            q = next((x for x in rj(qpath, []) if x.get("id") == aid), None)
+            q = next((x for x in rj_data(qpath, []) if x.get("id") == aid), None)
             if not (q and q.get("approved")):
                 fail("키워드", "승인으로 바꾸지 못함")
                 continue
         row["steps"]["키워드"] = "성공"
         r = client.post(f"/article/{aid}/paste", data={"raw_paste": it["body"]})
-        art = rj(apath, {}).get(aid) or {}
+        art = rj_data(apath, {}).get(aid) or {}
         if not art.get("parse_ok") or not (art.get("platform_raw") or {}).get("wordpress"):
             fail("붙여넣기", f"parse_ok 아님(응답 {r.status_code})")
             continue
         row["steps"]["붙여넣기"] = "성공"
         r = client.post(f"/article/{aid}/save-metadata/wordpress", data={"metadata_text": it["memo"]})
-        art = rj(apath, {}).get(aid) or {}
+        art = rj_data(apath, {}).get(aid) or {}
         if not ((art.get("platform_metadata") or {}).get("wordpress") or "").strip():
             fail("메타", f"메타데이터가 저장되지 않음(응답 {r.status_code})")
             continue
@@ -544,14 +550,14 @@ def main():
         except Exception as e:  # noqa: BLE001
             fail("이미지", f"{type(e).__name__}: {e}"[:150])
             continue
-        art = rj(apath, {}).get(aid) or {}
+        art = rj_data(apath, {}).get(aid) or {}
         bi = (art.get("platform_body_images") or {}).get("wordpress") or art.get("body_images") or []
         if not (art.get("covers") or {}).get("wordpress") or not bi:
             fail("이미지", f"표지 또는 본문 이미지가 안 만들어짐(응답 {r.status_code})")
             continue
         row["steps"]["이미지"] = f"성공(본문 {len(bi)}장)"
         r = client.post(f"/article/{aid}/generate-final")
-        art = rj(apath, {}).get(aid) or {}
+        art = rj_data(apath, {}).get(aid) or {}
         if not (art.get("platform_final") or {}).get("wordpress"):
             fail("최종본", f"최종본이 비어 있음(응답 {r.status_code})")
             continue
@@ -561,8 +567,8 @@ def main():
     lines = ["| 파일 | 대기열·글 id | " + " | ".join(STEPS) + " | 최종본 주소 / 메모 |", "|" + "---|" * (len(STEPS) + 3)]
     for r in results:
         lines.append(f"| {r['fn']} | {r['id']} | " + " | ".join(r["steps"][s] for s in STEPS) + f" | {r['note'] or r['url']} |")
-    after_q = {q["id"]: q for q in rj(qpath, [])}
-    after_a = rj(apath, {})
+    after_q = {q["id"]: q for q in rj_data(qpath, [])}
+    after_a = rj_data(apath, {})
     cmp_lines = ["| 구분 | 백업(전) | 적용 후 |", "|---|---|---|",
                  f"| 대기열 항목 수 | {len(before_q)} | {len(after_q)} |", f"| 글 수 | {len(before_a)} | {len(after_a)} |",
                  f"| 새로 생긴 대기열 id | - | {', '.join(sorted(set(after_q) - set(before_q))) or '없음'} |",

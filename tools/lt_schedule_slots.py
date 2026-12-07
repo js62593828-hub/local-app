@@ -41,8 +41,8 @@ def used_times(app, week: str) -> dict:
     monday = date.fromisoformat(week)
     days = {(monday + timedelta(days=i)).isoformat() for i in range(7)}
     out = {}
-    articles = C.read_json(app.CHANNELS[C.CHANNEL]["articles_file"], {})
-    queue = {q.get("id"): q for q in C.read_json(app.CHANNELS[C.CHANNEL]["queue_file"], []) if isinstance(q, dict)}
+    articles = C.read_json_strict(app.CHANNELS[C.CHANNEL]["articles_file"], {})
+    queue = {q.get("id"): q for q in C.read_json_strict(app.CHANNELS[C.CHANNEL]["queue_file"], []) if isinstance(q, dict)}
     for aid, art in articles.items():
         d = ((art.get("platform_published_at") or {}).get("wordpress") or "")[:10]
         t = ((art.get("platform_scheduled_time") or {}).get("wordpress") or "")[:5]

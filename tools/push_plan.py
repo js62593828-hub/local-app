@@ -32,6 +32,9 @@ import uuid
 from datetime import datetime, timedelta
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
+import data_guard  # noqa: E402
+
 LOG_PATH = os.path.join("pipeline", "final", "push_log.json")
 # 플랫폼 → 대기열 파일 (앱 TARGET_APPROVE_BLOGS: 네이버=naver_tips, 싼세계=wp_tips)
 QUEUES = {"naver": "content_queue_naver_tips.json", "wordpress": "content_queue_wp_tips.json"}
@@ -95,6 +98,16 @@ def read_json(path, default=None):
     if not txt.strip():
         raise RuntimeError(f"{path} 파일이 비어 있습니다(드라이브 동기화 중일 수 있음). 잠시 뒤 다시 하세요.")
     return json.loads(txt)
+
+
+def read_data(path, empty):
+    """대기열·글 파일용: 없음·빈 파일·깨짐이면 빈 값 대신 멈춤(동기화 중 빈 값으로 덮어쓰는 사고 방지)."""
+    return data_guard.load_json_strict(path, empty)
+
+
+def write_data(path, data, force=False):
+    """대기열·글 파일용 저장: 항목 수가 크게 줄면 거부, 날짜별 사본 남김. force=True 는 일부러 항목을 빼는 되돌리기만."""
+    data_guard.save_json_guarded(path, data, force)
 
 
 def write_json_atomic(path, data):
@@ -300,7 +313,7 @@ def cmd_push(args):
     for k in products:
         if k not in keys:
             warns.append(f"제품 파일에만 있고 계획 일정에는 없는 글: {k[0]} {k[1]}")
-    queues = {pf: read_json(f, []) for pf, f in QUEUES.items()}
+    queues = {pf: read_data(f, []) for pf, f in QUEUES.items()}
     todo, skipped = classify(pairs, queues)
     print_table(todo, skipped, warns)
     if not args.apply:
@@ -322,7 +335,7 @@ def cmd_push(args):
         stem, ext = os.path.splitext(fname)
         bk = os.path.join("backup", f"{stem}.backup_before_push_plan_{stamp}{ext}")
         shutil.copy2(fname, bk)
-        fresh = read_json(fname, [])
+        fresh = read_data(fname, [])
         have = {nk(q.get("keyword")) for q in fresh}
         taken = {q.get("id") for q in fresh}
         added = []
@@ -335,8 +348,8 @@ def cmd_push(args):
             fresh.append(it)
             added.append(it["id"])
         before = len(fresh) - len(added)
-        write_json_atomic(fname, fresh)
-        chk = read_json(fname, [])
+        write_data(fname, fresh)
+        chk = read_data(fname, [])
         assert len(chk) == before + len(added), f"{fname} 쓴 뒤 항목 수가 안 맞음"
         run["files"][fname] = added
         run["backups"][fname] = bk
@@ -427,7 +440,7 @@ def cmd_update_products(args):
         pf = pf_of.get(fname)
         if not pf or not os.path.exists(fname):
             continue
-        queue = read_json(fname, [])
+        queue = read_data(fname, [])
         changed = []
         for q in queue:
             if q.get("id") not in idset or not isinstance(q.get("plan"), dict):
@@ -450,7 +463,7 @@ def cmd_update_products(args):
         stem, ext = os.path.splitext(fname)
         bk = os.path.join("backup", f"{stem}.backup_before_update_products_{stamp}{ext}")
         shutil.copy2(fname, bk)
-        fresh = read_json(fname, [])
+        fresh = read_data(fname, [])
         by_id = {q.get("id"): new for q, new in changed}
         n = 0
         for q in fresh:
@@ -460,7 +473,7 @@ def cmd_update_products(args):
                 q["plan"]["product_status"] = f"제품 링크 {len(prods)}개" if prods else "제품 링크 없음"
                 q["plan"]["link_warnings"] = check_links(pf, prods)
                 n += 1
-        write_json_atomic(fname, fresh)
+        write_data(fname, fresh)
         print(f"  쓴 항목 {n}, 백업 {bk}")
     if not args.apply:
         print("\n[dry-run] 아무것도 쓰지 않았습니다. 바꾸려면 --apply")
@@ -480,8 +493,8 @@ def cmd_undo(args):
     pf_of = {v: k for k, v in QUEUES.items()}
     for fname, ids in run["files"].items():
         ids = set(ids)
-        queue = read_json(fname, [])
-        articles = read_json(ARTICLES[pf_of[fname]], {}) or {}
+        queue = read_data(fname, [])
+        articles = read_data(ARTICLES[pf_of[fname]], {}) or {}
         keep, removed, refused = [], [], []
         for q in queue:
             if q.get("id") in ids:
@@ -496,7 +509,7 @@ def cmd_undo(args):
         bk = os.path.join("backup", f"{stem}.backup_before_push_undo_{stamp}{ext}")
         shutil.copy2(fname, bk)
         if removed:
-            write_json_atomic(fname, keep)
+            write_data(fname, keep, force=True)
         print(f"{fname}: 뺀 항목 {len(removed)}, 발행·작성돼서 그대로 둔 항목 {len(refused)}, 백업 {bk}")
         for q in refused:
             print(f"  - 그대로 둠: {q['keyword']} (id {q['id']})")
@@ -516,8 +529,8 @@ def cmd_undo_run(args):
     total = 0
     pf_of = {v: k for k, v in QUEUES.items()}
     for fname in QUEUES.values():
-        queue = read_json(fname, [])
-        articles = read_json(ARTICLES[pf_of[fname]], {}) or {}
+        queue = read_data(fname, [])
+        articles = read_data(ARTICLES[pf_of[fname]], {}) or {}
         keep, removed, refused = [], [], []
         for q in queue:
             if (q.get("plan") or {}).get("run_id") == rid:
@@ -533,7 +546,7 @@ def cmd_undo_run(args):
             stem, ext = os.path.splitext(fname)
             bk = os.path.join("backup", f"{stem}.backup_before_push_undo_run_{stamp}{ext}")
             shutil.copy2(fname, bk)
-            write_json_atomic(fname, keep)
+            write_data(fname, keep, force=True)
             print(f"  쓴 파일 {fname}: -{len(removed)}, 백업 {bk}")
             total += len(removed)
     if args.apply:
