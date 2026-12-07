@@ -1,3 +1,7 @@
+**진행 중(살림노트 카테고리 13개, 12/7, PC: TK-X1E)**: 0단계 끝(cce1e61 push 완료). 지금 1번(고치기 전 기록 pipeline/cat13_run/before/) 단계.
+- 다음: 2 고치기(살림 전용 목록을 따로 두고 naver_tips 일 때만 적용) → 3 원고지침 V5.4 → 4 after 기록·비교표 → 5 확인 ①~④ → 6 reviewer.
+- 기록 만드는 코드: pipeline/cat13_run/snap.py <before|after>
+
 **완료(살림노트 카테고리 3개 추가 사전 조사 2차, 12/7, PC: TK-X1E)**: 조사만, 코드·데이터 수정 없음.
 - 10개 이름이 글자로 있는 곳: main.py:48-53(SHOP_CATEGORIES·별칭 — app.py:675·680 이 이걸 읽어 v4 보드·기획표에 넘김, 숍 시드 뽑기 main.py:860·879), tools/push_plan.py:46(APP_CATEGORIES 복사본, weekly_plan.py:1026·1132 와 planned_category 가 씀), weekly_plan_export.py:55-70(카테고리별 문제 시드)·102(차량 관리 상한), v4_board.py:21(차량 관리 10% 경고), target_keyword_finder.py:306, shopping_calendar.json(시드마다 category 25곳+, 10개 이름만 사용), tools/filter.json:73-81·topic.json:5-14(이미 '정리수납'으로 달라 불일치), 문서 docs/살림노트/원고지침_네이버_AB.md(60·202·232·310-330)·C.md(57·106·212·235·281-282)·초안_주간흐름/살림주간.md:31, templates/target_keywords.html 예시 문구. 안 들어 있음: config.py, salim_check.py, salim-writer.md, 표지 색(살림노트 표지는 카테고리 색 안 씀. 롱텀 표지 색은 image_gen.py:2716 별도).
 - 목록 밖 이름: v4_board.py:192-196 '⚠ 카테고리 목록 밖' 표시, push_plan.py:89·weekly_plan.py:1132 빈 값(카테고리 미정), main.py:704 category_of 는 시드가 달력에 없으면 None→최소 확보 대상 아님, 오류는 없음. 쓰기 쪽은 원고지침 '10개 밖 주제 안 씀'이 막음.
