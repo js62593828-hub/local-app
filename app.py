@@ -680,11 +680,6 @@ def _v4_channel_categories() -> dict:
     return {"naver_tips": list(engine.SALIM_CATEGORIES)}
 
 
-def _v4_categories_for(channel_id: str) -> list[str]:
-    """그 채널이 쓰는 카테고리 목록: naver_tips 만 13개, 나머지는 _v4_categories()(10개) 그대로."""
-    return list(_v4_channel_categories().get(channel_id) or _v4_categories())
-
-
 def _v4_aliases() -> dict:
     """예전 카테고리 이름 → 새 이름 (표시·집계 전용; 저장된 글 메모는 안 고칩니다)."""
     return dict(engine.CATEGORY_ALIASES)

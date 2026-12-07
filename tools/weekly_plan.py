@@ -1129,7 +1129,7 @@ def assemble_entries():
         pn = c.get("product_need") if isinstance(c.get("product_need"), dict) else {}
         e["product_need"] = norm_need(pn, plat)
         cat = (c.get("category") or "").strip()
-        e["category"] = cat if cat in push_plan.APP_CATEGORIES else ""
+        e["category"] = cat if cat in (push_plan.APP_CATEGORIES if plat != "wordpress" else push_plan.APP_CATEGORIES[:10]) else ""  # 싼세계는 옛 10개
         best = max(((r1b.sim(e.get("final_title") or "", ns), t) for ns, t in ex_ns[plat]), default=(0, ""))
         e["title_sim"] = [round(best[0], 2), best[1]]
         e["planned_type"] = push_plan.planned_type({"platform": plat, "keyword": orig, "track": e["track"], "kw_type": None, "r1": e["r1"]})

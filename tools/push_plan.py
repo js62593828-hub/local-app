@@ -87,7 +87,8 @@ def planned_type(p, cats=None):
 def planned_category(p, cats=None):
     table = (cats or {}).get("categories") or {}
     c = table[p["keyword"]] if p["keyword"] in table else p.get("category")  # 파일에 있으면(빈 값=미정 포함) 파일이 우선
-    return c if c in APP_CATEGORIES else ""
+    allowed = APP_CATEGORIES if p.get("platform") != "wordpress" else APP_CATEGORIES[:10]  # 싼세계(wordpress)는 옛 10개 그대로
+    return c if c in allowed else ""
 
 
 def read_json(path, default=None):
