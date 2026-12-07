@@ -1,6 +1,6 @@
-**진행 중(살림노트 원고 규칙 숫자 바꾸기, 12/7, PC: TK-X1E)**: 0단계 조사 끝(다른 채널은 salim_check.py 의 기준 숫자를 안 씀, draft_digest 가 경험문장 함수만 가져감).
-지금: 1단계 tools/salim_check.py 기준표·요약 이름 + 에이전트 2개·원고작업지시 문구 바꾸는 중. 다음: 2단계 11/30 주 19편 검사만(원고 안 고침).
-결과 보고: pipeline/salim_rules_1207_run/report.md. 원고지침 3개 파일(AB·C·글뼈대)에 옛 숫자가 남아 있어 사용자에게 물어볼 것.
+**완료(살림노트 원고 규칙 숫자 바꾸기, 12/7, PC: TK-X1E)**: tools/salim_check.py 기준표(분량 3,000~3,450·홈판 1,900~2,400, FAQ 2~3쌍, 굵게 6~9, 인용구 1~2, 소제목 A·B 4~6·C 4~7·홈판 3)·요약 이름 11개, 에이전트 2개·원고작업지시 문구 바꿈. 11/30 주 19편 검사 시험만(원고 안 고침). 결과 pipeline/salim_rules_1207_run/report.md.
+남은 일: 원고지침_네이버_AB·C·글뼈대규칙.md 에 옛 숫자가 남아 있음(사용자 결정 필요). ###·체크리스트·요약 줄 수 검사는 도구에 없음.
+실행: python -X utf8 tools/salim_check.py --week 2026-11-30 > pipeline/salim_rules_1207_run/check_raw.txt
 
 **완료(살림노트 12/14 주 주간 기획 계획표, 12/7, PC: TK-X1E)**: 결과 pipeline/stage_w1214_run/report.md. 14편(목표 21, 7편 모자람, 예비 0), must 3개 모두 들어감. 확정·앱 넣기·코드 수정 안 함. 걸린 것: 크리스마스 글 2편이 목·금 발행, 아로마캔들 제목 키워드가 맨 앞 아님, 확인 어려운 숫자 제목 7편. 실행 명령: python tools/weekly_plan.py --week 2026-12-14 --seeds pipeline/final/seeds_20261214.txt --skip pipeline/final/skip_20261214.txt --must pipeline/final/must_20261214.txt --theme-cap 2 --out pipeline/stage_w1214_run
 

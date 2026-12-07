@@ -50,16 +50,18 @@ EXP_BAN_PATTERNS = [("등유 보일러", r"등유\s*보일러"), ("예전에 아
 EXP_BAN_EXPERIENCE_ONLY = ["제설"]
 
 # 요약 블록 소제목 이름 (글뼈대규칙 3장)
-SUMMARY_NAMES = ["먼저 답부터 드릴게요", "급하신 분은 이것만 보세요", "이것만 기억해 두세요", "한 줄씩 먼저 정리할게요"]
+SUMMARY_NAMES = ["먼저 답부터 드릴게요", "급하신 분은 이것만 보세요", "이것만 기억해 두세요", "한 줄씩 먼저 정리할게요",
+                 "시간 없으면 여기까지만 읽어도 돼요", "오늘 할 일만 먼저 볼게요", "순서만 먼저 짚어 볼게요",
+                 "우리 집은 어디에 해당할까요", "헷갈리는 것만 먼저 풀게요", "체크할 건 이것뿐이에요", "고르기 전에 이것부터요"]
 
 # ===== 기준 숫자: 여기 한 곳에서만 고친다 =====
-# 원고지침_네이버_AB·C V5.2 + 글뼈대규칙 V2.2 (2026-11-23). 문서가 바뀌면 이 표만 맞춘다.
+# 원고지침_네이버_AB·C V5.2 + 글뼈대규칙 V2.2 (2026-11-23) → 2026-12-07 사용자 요청으로 숫자 변경. 문서가 바뀌면 이 표만 맞춘다.
 STD = {  # 일반 글 (A·B·C)
-    "chars": (4000, 4600), "bold": (8, 12), "quote": (2, 3), "faq": (3, 4),
-    "heads": {"A": (5, 7), "B": (5, 7), "C": (5, 8)},
+    "chars": (3000, 3450), "bold": (6, 9), "quote": (1, 2), "faq": (2, 3),
+    "heads": {"A": (4, 6), "B": (4, 6), "C": (4, 7)},
 }
 HOME = {  # 홈판 실험 글 (AB [홈판 실험 글] 블록)
-    "chars": (2500, 3200), "bold": (5, 8), "quote": (1, 2), "faq": (3, 3), "heads": (0, 4),
+    "chars": (1900, 2400), "bold": (4, 6), "quote": (1, 1), "faq": (2, 2), "heads": (0, 3),
 }
 PARA_MAX = 80    # 문단 하나 공백 제외 글자 수 상한
 PHOTOS = 4       # 본문 사진 장수(고를 섹션이 모자라면 있는 만큼)
@@ -281,7 +283,7 @@ def check_file(path, links_by_kw, info=None):
         if not main_heads and (nxt.startswith("- ✅") or ln[3:].strip() in SUMMARY_NAMES):
             continue  # 요약 블록 소제목
         main_heads.append(ln.strip())
-    hlo, hhi = crit["heads"] if home else crit["heads"].get(eff, (5, 7))
+    hlo, hhi = crit["heads"] if home else crit["heads"].get(eff, (4, 6))
     add("소제목 수", "본문 %d개 (요약·FAQ 제외, 전체 ## %d개) / %s" % (
         len(main_heads), len(heads), ("최대 %d" % hhi) if home else "%d~%d" % (hlo, hhi)),
         hlo <= len(main_heads) <= hhi)
