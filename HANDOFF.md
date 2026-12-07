@@ -1,3 +1,5 @@
+**완료(살림노트 카테고리 3개 추가 사전 조사, 12/7, PC: TK-X1E)**: 조사만, 코드·데이터 수정 없음. 10개 이름이 글자로 들어 있는 곳: main.py:48-53(SHOP_CATEGORIES·별칭, 앱 화면 쪽 기준), tools/push_plan.py:46(복사본), tools/filter.json:79·topic.json:12(topic 은 '정리수납'으로 달라 이미 불일치), weekly_plan_export.py:62-69, docs/살림노트 원고지침 AB(60·202·232·310-330)·C(57·106·212·235·281-282), docs/초안_주간흐름/살림주간.md:31, templates/target_keywords.html 예시, target_keyword_finder·v4_board(차량 관리 10% 상한). 목록 밖 이름은 오류 없이 빈 값/'목록 밖' 경고로 처리, 단 원고지침이 '10개 밖 주제 안 씀'이라 쓰기 단계에서 막힘. 롱텀(longterm_wp)은 별도 CATEGORIES(main.py:44) 라 직접 영향 없음.
+
 **완료(살림노트 규칙 문서 3개 V5.3·V2.3 교체 + 검사 도구 요약 배정 인식, 12/7, PC: TK-X1E)**: docs/살림노트 원고지침_네이버_AB·C(V5.3)·글뼈대규칙(V2.3) 교체, 옛 것은 docs/archive/2026-12/N살림노트/ 에 _V5.2·_V2.2 사본. 이름표(salim_check.py·에이전트 2개) 맞춤. salim_check.py: ⓪ '요약: K·다·3' 배정이면 도입 다음 첫 ## 를 요약 블록으로 빼고 '요약: 생략'이면 안 뺌. 11/30 주 19편 소제목 수 전후 동일, 임시 원고 2개 4·5 맞음. 결과 pipeline/salim_rules_1207b_run/report.md.
 실행: python -X utf8 tools/salim_check.py --week 2026-11-30 > pipeline/salim_rules_1207b_run/check_raw.txt (임시 원고는 --file 로)
 
