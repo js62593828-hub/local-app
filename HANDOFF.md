@@ -1,3 +1,6 @@
+**완료: 살림노트 12/14 주 앱 넣기 (12/8)** — 12편 검색 의도·빠진 내용·세부 항목을 확정 제목에 맞게 고친 뒤 push_plan --apply, 대기열 218→241(+23: 일정 21·예비 2). 백업 backup/content_queue_naver_tips.backup_before_push_plan_20261208_090751.json, 계획 백업 pipeline/final/plan_20261214.backup_before_intent_fix_20261208.json. 되돌리기: python tools/push_plan.py --undo
+이어갈 것: 원고 작성(아래 12/8 미리 보기 기록은 지난 것).
+
 **완료: 살림노트 12/14 주 확정·앱 넣기 미리 보기 (12/8)** — 일정 21·예비 2, 숍글 8/21, 제품 링크 없음. --apply 안 함(사용자가 "넣어" 한 뒤에만). 이번 주 기획 호출 5번째까지 씀(더 금지).
 실행(순서대로):
 1) python tools/weekly_plan.py --week 2026-12-14 --seeds pipeline/final/seeds_20261214d.txt --skip pipeline/final/skip_20261214.txt --must pipeline/final/must_20261214d.txt --theme-cap 2 --out pipeline/stage_w1214_run4 --cache-from pipeline/stage_w1214_run2
