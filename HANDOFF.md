@@ -1,3 +1,7 @@
+**진행 중(멈춤): 살림노트 12/14 주 제품 후보 수집 (12/8)** — 시트 pipeline/final/product_search_20261214.tsv(13줄) 완료. 1차 실행은 브랜드커넥트 로그인이 풀려 13줄 모두 0개(빈 결과 폴더는 치움).
+실행: python tools/product_candidates.py --channel naver_tips --sheet pipeline/final/product_search_20261214.tsv --extra 2 --week 2026-12-14
+다음: 에고라이트에서 브랜드커넥트 로그인 → 위 명령 다시 실행 → 결과 pipeline/candidates_run/20261214_naver_tips/ 보고 후 멈춤(고르는 건 사용자가 /product-check).
+
 **완료: 살림노트 12/14 주 앱 넣기 (12/8)** — 12편 검색 의도·빠진 내용·세부 항목을 확정 제목에 맞게 고친 뒤 push_plan --apply, 대기열 218→241(+23: 일정 21·예비 2). 백업 backup/content_queue_naver_tips.backup_before_push_plan_20261208_090751.json, 계획 백업 pipeline/final/plan_20261214.backup_before_intent_fix_20261208.json. 되돌리기: python tools/push_plan.py --undo
 이어갈 것: 원고 작성(아래 12/8 미리 보기 기록은 지난 것).
 
