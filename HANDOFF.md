@@ -1,3 +1,7 @@
+**진행 중: N살림노트 12/14 주 21편을 새 포맷(V3.0·V5.5)으로 다시 쓰기 (12/9, PC TK-X1e)** — 1번 규칙 교체부터. 앱 넣기(--apply)·발행 금지, 미리 보기에서 멈춤. 네이버 예약 글 없음(사용자 확인).
+- 순서: 규칙 교체 → 에이전트·지시·salim_check → 옛 원고 _backup/v54/ → _준비표 → salim-writer 21편(하루 3편마다 검사) → 이번주기록 → salim_import --week 2026-12-14 --stage final --out <임시>
+- 실행한 명령: git log origin/main..HEAD; git fetch; git reset origin/main; python -X utf8 tools/salim_check.py --week 2026-12-14
+
 **진행 중: N살림노트 글 포맷 22개 규칙 교체 (12/9)** — 1번 조사·5번 FAQ 확인 끝(pipeline/salim_format22_run/report.md). 2·3·4·6번은 첨부 4개(V3.0·V5.5 2개·포맷확장_전후비교_1208.md)가 없어 대기.
 - 다음: 사용자가 4개를 `Claude outputs/살림노트_포맷22/` 에 넣으면 2번부터. 규칙·검사 코드는 아직 안 바꿈.
 - 실행한 명령: git log origin/main..HEAD; git fetch; git status; python -X utf8 tools/salim_check.py --week 2026-12-14; (임시) faq_test.py 로 shop_formatter.parse_sections 호출
