@@ -1,3 +1,5 @@
+완료: 업무도구 작가(.claude/agents/worktools-writer.md)에 '승인 기준(애드센스 정책 요약)' 블록 추가 (12/8, PC TK-X1E)
+
 완료: W카앤홈 4단계(처음부터 끝까지 가짜 시험) (12/8, PC TK-X1E) — 가짜 상품·라벨 사진 → 받은편지함 변환 → 작가 원고(2,530자, 위반 0) → 시험용 복사본에 넣기(가짜 그림 표지 1+본문 3+직접 사진 1) → 최종본·일괄 처리 화면 열림. 코드 수정 없음, 실제 데이터 그대로, 시험 파일 삭제. 참고: 이 PC 는 앱 도구를 Python 3.14 로 돌려야 함(3.15 에는 flask 없음).
 이어갈 것: 사이트 열 때 .env CARHOME_WORDPRESS_URL/USERNAME/APP_PASSWORD, 카테고리 4개, 배너 주소(tools/garage_banner.json), link_check.py '우리 사이트' 목록에 도메인 추가, 테마에 따라 본문 첫 표지 빼기 확인, CLAUDE.md 표 도메인. 아직 시험 안 한 것: 실제 워드프레스 발행, 실제 AI 그림.
 
