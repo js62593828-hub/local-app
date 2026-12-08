@@ -1,0 +1,54 @@
+{
+  "tool": "Microsoft 365 웹 엑셀",
+  "shots": [
+    {
+      "file": "captures/01_one_cell.jpg",
+      "desc": "수식 =D2<$G$2 를 마감일 범위에만 적용해 날짜 칸만 칠해진 화면",
+      "masked": true,
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "captures/02_whole_row.jpg",
+      "desc": "=$D2<$G$2 로 고쳐 지연된 줄이 A~E열 전체 칠해진 결과",
+      "masked": true,
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "captures/03_all_same.jpg",
+      "desc": "=$D$2<$G$2 처럼 행·열 둘 다 고정하면 모든 줄이 같은 결과",
+      "masked": true,
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "captures/04_base.jpg",
+      "desc": "TODAY 대신 고정한 기준일 칸과 지연 건수",
+      "masked": true,
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "captures/10_rule_manager.jpg",
+      "desc": "조건부 서식 규칙 관리 창(적용 대상과 수식)",
+      "masked": false,
+      "ok": false,
+      "error": "actions 없음"
+    },
+    {
+      "file": "captures/11_rule_wrong.jpg",
+      "desc": "①한칸만 시트의 규칙 관리 창: 적용 대상이 D2:D13 뿐",
+      "masked": false,
+      "ok": false,
+      "error": "actions 없음"
+    },
+    {
+      "file": "captures/12_edit_rule.jpg",
+      "desc": "규칙 편집 창에서 $D2 로 고치는 화면",
+      "masked": false,
+      "ok": false,
+      "error": "actions 없음"
+    }
+  ]
+}

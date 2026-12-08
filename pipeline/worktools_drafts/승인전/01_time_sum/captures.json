@@ -1,0 +1,33 @@
+{
+  "tool": "Microsoft 365 웹 엑셀",
+  "shots": [
+    {
+      "file": "captures/01_sum_zero.jpg",
+      "desc": "문자로 입력된 시간을 SUM 해서 합계가 0으로 나온 화면",
+      "masked": true,
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "captures/02_timevalue.jpg",
+      "desc": "TIMEVALUE 로 문자 시간을 숫자 시간으로 바꾼 화면",
+      "masked": true,
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "captures/03_total.jpg",
+      "desc": "[h]:mm 서식으로 24시간 넘는 합계가 제대로 나온 화면",
+      "masked": true,
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "captures/04_wrap.jpg",
+      "desc": "h:mm 서식이면 24시간을 넘긴 몫이 사라져 보이는 화면",
+      "masked": true,
+      "ok": true,
+      "error": ""
+    }
+  ]
+}

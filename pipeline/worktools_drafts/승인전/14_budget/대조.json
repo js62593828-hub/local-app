@@ -1,0 +1,419 @@
+{
+  "ok": true,
+  "excel_version": "16.0",
+  "tool": "excel",
+  "formulas": [
+    "=B11-E9",
+    "=IF(ISNUMBER(A2),\"예\",\"아니오(글자)\")",
+    "=IF(ISNUMBER(A3),\"예\",\"아니오(글자)\")",
+    "=IF(ISNUMBER(A4),\"예\",\"아니오(글자)\")",
+    "=IF(ISNUMBER(A5),\"예\",\"아니오(글자)\")",
+    "=IF(ISNUMBER(A6),\"예\",\"아니오(글자)\")",
+    "=SUM(B2:B8)",
+    "=SUM(B2:D2)",
+    "=SUM(B3:D3)",
+    "=SUM(B4:D4)",
+    "=SUM(B5:D5)",
+    "=SUM(B6:D6)",
+    "=SUM(B7:D7)",
+    "=SUM(B8:D8)",
+    "=SUM(C2:C8)",
+    "=SUM(D2:D8)",
+    "=SUM(E2:E8)",
+    "=SUM(내역!D2:D41)",
+    "=SUMIFS(C2:C6,B2:B6,\"식비\")",
+    "=SUMIFS(C2:C6,B2:B6,\"식비\",A2:A6,\">=\"&DATE(2026,10,1),A2:A6,\"<\"&DATE(2026,11,1))",
+    "=SUMIFS(내역!$D$2:$D$41,내역!$B$2:$B$41,$A2,내역!$A$2:$A$41,\">=\"&B$1,내역!$A$2:$A$41,\"<\"&EDATE(B$1,1))",
+    "=SUMIFS(내역!$D$2:$D$41,내역!$B$2:$B$41,$A2,내역!$A$2:$A$41,\">=\"&C$1,내역!$A$2:$A$41,\"<\"&EDATE(C$1,1))",
+    "=SUMIFS(내역!$D$2:$D$41,내역!$B$2:$B$41,$A2,내역!$A$2:$A$41,\">=\"&D$1,내역!$A$2:$A$41,\"<\"&EDATE(D$1,1))",
+    "=SUMIFS(내역!$D$2:$D$41,내역!$B$2:$B$41,$A3,내역!$A$2:$A$41,\">=\"&B$1,내역!$A$2:$A$41,\"<\"&EDATE(B$1,1))",
+    "=SUMIFS(내역!$D$2:$D$41,내역!$B$2:$B$41,$A3,내역!$A$2:$A$41,\">=\"&C$1,내역!$A$2:$A$41,\"<\"&EDATE(C$1,1))",
+    "=SUMIFS(내역!$D$2:$D$41,내역!$B$2:$B$41,$A3,내역!$A$2:$A$41,\">=\"&D$1,내역!$A$2:$A$41,\"<\"&EDATE(D$1,1))",
+    "=SUMIFS(내역!$D$2:$D$41,내역!$B$2:$B$41,$A4,내역!$A$2:$A$41,\">=\"&B$1,내역!$A$2:$A$41,\"<\"&EDATE(B$1,1))",
+    "=SUMIFS(내역!$D$2:$D$41,내역!$B$2:$B$41,$A4,내역!$A$2:$A$41,\">=\"&C$1,내역!$A$2:$A$41,\"<\"&EDATE(C$1,1))",
+    "=SUMIFS(내역!$D$2:$D$41,내역!$B$2:$B$41,$A4,내역!$A$2:$A$41,\">=\"&D$1,내역!$A$2:$A$41,\"<\"&EDATE(D$1,1))",
+    "=SUMIFS(내역!$D$2:$D$41,내역!$B$2:$B$41,$A5,내역!$A$2:$A$41,\">=\"&B$1,내역!$A$2:$A$41,\"<\"&EDATE(B$1,1))",
+    "=SUMIFS(내역!$D$2:$D$41,내역!$B$2:$B$41,$A5,내역!$A$2:$A$41,\">=\"&C$1,내역!$A$2:$A$41,\"<\"&EDATE(C$1,1))",
+    "=SUMIFS(내역!$D$2:$D$41,내역!$B$2:$B$41,$A5,내역!$A$2:$A$41,\">=\"&D$1,내역!$A$2:$A$41,\"<\"&EDATE(D$1,1))",
+    "=SUMIFS(내역!$D$2:$D$41,내역!$B$2:$B$41,$A6,내역!$A$2:$A$41,\">=\"&B$1,내역!$A$2:$A$41,\"<\"&EDATE(B$1,1))",
+    "=SUMIFS(내역!$D$2:$D$41,내역!$B$2:$B$41,$A6,내역!$A$2:$A$41,\">=\"&C$1,내역!$A$2:$A$41,\"<\"&EDATE(C$1,1))",
+    "=SUMIFS(내역!$D$2:$D$41,내역!$B$2:$B$41,$A6,내역!$A$2:$A$41,\">=\"&D$1,내역!$A$2:$A$41,\"<\"&EDATE(D$1,1))",
+    "=SUMIFS(내역!$D$2:$D$41,내역!$B$2:$B$41,$A7,내역!$A$2:$A$41,\">=\"&B$1,내역!$A$2:$A$41,\"<\"&EDATE(B$1,1))",
+    "=SUMIFS(내역!$D$2:$D$41,내역!$B$2:$B$41,$A7,내역!$A$2:$A$41,\">=\"&C$1,내역!$A$2:$A$41,\"<\"&EDATE(C$1,1))",
+    "=SUMIFS(내역!$D$2:$D$41,내역!$B$2:$B$41,$A7,내역!$A$2:$A$41,\">=\"&D$1,내역!$A$2:$A$41,\"<\"&EDATE(D$1,1))",
+    "=SUMIFS(내역!$D$2:$D$41,내역!$B$2:$B$41,$A8,내역!$A$2:$A$41,\">=\"&B$1,내역!$A$2:$A$41,\"<\"&EDATE(B$1,1))",
+    "=SUMIFS(내역!$D$2:$D$41,내역!$B$2:$B$41,$A8,내역!$A$2:$A$41,\">=\"&C$1,내역!$A$2:$A$41,\"<\"&EDATE(C$1,1))",
+    "=SUMIFS(내역!$D$2:$D$41,내역!$B$2:$B$41,$A8,내역!$A$2:$A$41,\">=\"&D$1,내역!$A$2:$A$41,\"<\"&EDATE(D$1,1))"
+  ],
+  "checks": [
+    {
+      "sheet": "요약",
+      "cell": "B2",
+      "label": "식비 9월",
+      "formula": "=SUMIFS(내역!$D$2:$D$41,내역!$B$2:$B$41,$A2,내역!$A$2:$A$41,\">=\"&B$1,내역!$A$2:$A$41,\"<\"&EDATE(B$1,1))",
+      "python": 302000,
+      "excel": 302000,
+      "ok": true
+    },
+    {
+      "sheet": "요약",
+      "cell": "C2",
+      "label": "식비 10월",
+      "formula": "=SUMIFS(내역!$D$2:$D$41,내역!$B$2:$B$41,$A2,내역!$A$2:$A$41,\">=\"&C$1,내역!$A$2:$A$41,\"<\"&EDATE(C$1,1))",
+      "python": 573000,
+      "excel": 573000,
+      "ok": true
+    },
+    {
+      "sheet": "요약",
+      "cell": "D2",
+      "label": "식비 11월",
+      "formula": "=SUMIFS(내역!$D$2:$D$41,내역!$B$2:$B$41,$A2,내역!$A$2:$A$41,\">=\"&D$1,내역!$A$2:$A$41,\"<\"&EDATE(D$1,1))",
+      "python": 782000,
+      "excel": 782000,
+      "ok": true
+    },
+    {
+      "sheet": "요약",
+      "cell": "E2",
+      "label": "식비 합계",
+      "formula": "=SUM(B2:D2)",
+      "python": 1657000,
+      "excel": 1657000,
+      "ok": true
+    },
+    {
+      "sheet": "요약",
+      "cell": "B3",
+      "label": "교통 9월",
+      "formula": "=SUMIFS(내역!$D$2:$D$41,내역!$B$2:$B$41,$A3,내역!$A$2:$A$41,\">=\"&B$1,내역!$A$2:$A$41,\"<\"&EDATE(B$1,1))",
+      "python": 0,
+      "excel": 0,
+      "ok": true
+    },
+    {
+      "sheet": "요약",
+      "cell": "C3",
+      "label": "교통 10월",
+      "formula": "=SUMIFS(내역!$D$2:$D$41,내역!$B$2:$B$41,$A3,내역!$A$2:$A$41,\">=\"&C$1,내역!$A$2:$A$41,\"<\"&EDATE(C$1,1))",
+      "python": 251000,
+      "excel": 251000,
+      "ok": true
+    },
+    {
+      "sheet": "요약",
+      "cell": "D3",
+      "label": "교통 11월",
+      "formula": "=SUMIFS(내역!$D$2:$D$41,내역!$B$2:$B$41,$A3,내역!$A$2:$A$41,\">=\"&D$1,내역!$A$2:$A$41,\"<\"&EDATE(D$1,1))",
+      "python": 52000,
+      "excel": 52000,
+      "ok": true
+    },
+    {
+      "sheet": "요약",
+      "cell": "E3",
+      "label": "교통 합계",
+      "formula": "=SUM(B3:D3)",
+      "python": 303000,
+      "excel": 303000,
+      "ok": true
+    },
+    {
+      "sheet": "요약",
+      "cell": "B4",
+      "label": "주거통신 9월",
+      "formula": "=SUMIFS(내역!$D$2:$D$41,내역!$B$2:$B$41,$A4,내역!$A$2:$A$41,\">=\"&B$1,내역!$A$2:$A$41,\"<\"&EDATE(B$1,1))",
+      "python": 27000,
+      "excel": 27000,
+      "ok": true
+    },
+    {
+      "sheet": "요약",
+      "cell": "C4",
+      "label": "주거통신 10월",
+      "formula": "=SUMIFS(내역!$D$2:$D$41,내역!$B$2:$B$41,$A4,내역!$A$2:$A$41,\">=\"&C$1,내역!$A$2:$A$41,\"<\"&EDATE(C$1,1))",
+      "python": 164000,
+      "excel": 164000,
+      "ok": true
+    },
+    {
+      "sheet": "요약",
+      "cell": "D4",
+      "label": "주거통신 11월",
+      "formula": "=SUMIFS(내역!$D$2:$D$41,내역!$B$2:$B$41,$A4,내역!$A$2:$A$41,\">=\"&D$1,내역!$A$2:$A$41,\"<\"&EDATE(D$1,1))",
+      "python": 67000,
+      "excel": 67000,
+      "ok": true
+    },
+    {
+      "sheet": "요약",
+      "cell": "E4",
+      "label": "주거통신 합계",
+      "formula": "=SUM(B4:D4)",
+      "python": 258000,
+      "excel": 258000,
+      "ok": true
+    },
+    {
+      "sheet": "요약",
+      "cell": "B5",
+      "label": "쇼핑 9월",
+      "formula": "=SUMIFS(내역!$D$2:$D$41,내역!$B$2:$B$41,$A5,내역!$A$2:$A$41,\">=\"&B$1,내역!$A$2:$A$41,\"<\"&EDATE(B$1,1))",
+      "python": 425000,
+      "excel": 425000,
+      "ok": true
+    },
+    {
+      "sheet": "요약",
+      "cell": "C5",
+      "label": "쇼핑 10월",
+      "formula": "=SUMIFS(내역!$D$2:$D$41,내역!$B$2:$B$41,$A5,내역!$A$2:$A$41,\">=\"&C$1,내역!$A$2:$A$41,\"<\"&EDATE(C$1,1))",
+      "python": 164000,
+      "excel": 164000,
+      "ok": true
+    },
+    {
+      "sheet": "요약",
+      "cell": "D5",
+      "label": "쇼핑 11월",
+      "formula": "=SUMIFS(내역!$D$2:$D$41,내역!$B$2:$B$41,$A5,내역!$A$2:$A$41,\">=\"&D$1,내역!$A$2:$A$41,\"<\"&EDATE(D$1,1))",
+      "python": 11000,
+      "excel": 11000,
+      "ok": true
+    },
+    {
+      "sheet": "요약",
+      "cell": "E5",
+      "label": "쇼핑 합계",
+      "formula": "=SUM(B5:D5)",
+      "python": 600000,
+      "excel": 600000,
+      "ok": true
+    },
+    {
+      "sheet": "요약",
+      "cell": "B6",
+      "label": "문화 9월",
+      "formula": "=SUMIFS(내역!$D$2:$D$41,내역!$B$2:$B$41,$A6,내역!$A$2:$A$41,\">=\"&B$1,내역!$A$2:$A$41,\"<\"&EDATE(B$1,1))",
+      "python": 262000,
+      "excel": 262000,
+      "ok": true
+    },
+    {
+      "sheet": "요약",
+      "cell": "C6",
+      "label": "문화 10월",
+      "formula": "=SUMIFS(내역!$D$2:$D$41,내역!$B$2:$B$41,$A6,내역!$A$2:$A$41,\">=\"&C$1,내역!$A$2:$A$41,\"<\"&EDATE(C$1,1))",
+      "python": 0,
+      "excel": 0,
+      "ok": true
+    },
+    {
+      "sheet": "요약",
+      "cell": "D6",
+      "label": "문화 11월",
+      "formula": "=SUMIFS(내역!$D$2:$D$41,내역!$B$2:$B$41,$A6,내역!$A$2:$A$41,\">=\"&D$1,내역!$A$2:$A$41,\"<\"&EDATE(D$1,1))",
+      "python": 255000,
+      "excel": 255000,
+      "ok": true
+    },
+    {
+      "sheet": "요약",
+      "cell": "E6",
+      "label": "문화 합계",
+      "formula": "=SUM(B6:D6)",
+      "python": 517000,
+      "excel": 517000,
+      "ok": true
+    },
+    {
+      "sheet": "요약",
+      "cell": "B7",
+      "label": "의료 9월",
+      "formula": "=SUMIFS(내역!$D$2:$D$41,내역!$B$2:$B$41,$A7,내역!$A$2:$A$41,\">=\"&B$1,내역!$A$2:$A$41,\"<\"&EDATE(B$1,1))",
+      "python": 129000,
+      "excel": 129000,
+      "ok": true
+    },
+    {
+      "sheet": "요약",
+      "cell": "C7",
+      "label": "의료 10월",
+      "formula": "=SUMIFS(내역!$D$2:$D$41,내역!$B$2:$B$41,$A7,내역!$A$2:$A$41,\">=\"&C$1,내역!$A$2:$A$41,\"<\"&EDATE(C$1,1))",
+      "python": 0,
+      "excel": 0,
+      "ok": true
+    },
+    {
+      "sheet": "요약",
+      "cell": "D7",
+      "label": "의료 11월",
+      "formula": "=SUMIFS(내역!$D$2:$D$41,내역!$B$2:$B$41,$A7,내역!$A$2:$A$41,\">=\"&D$1,내역!$A$2:$A$41,\"<\"&EDATE(D$1,1))",
+      "python": 133000,
+      "excel": 133000,
+      "ok": true
+    },
+    {
+      "sheet": "요약",
+      "cell": "E7",
+      "label": "의료 합계",
+      "formula": "=SUM(B7:D7)",
+      "python": 262000,
+      "excel": 262000,
+      "ok": true
+    },
+    {
+      "sheet": "요약",
+      "cell": "B8",
+      "label": "기타 9월",
+      "formula": "=SUMIFS(내역!$D$2:$D$41,내역!$B$2:$B$41,$A8,내역!$A$2:$A$41,\">=\"&B$1,내역!$A$2:$A$41,\"<\"&EDATE(B$1,1))",
+      "python": 0,
+      "excel": 0,
+      "ok": true
+    },
+    {
+      "sheet": "요약",
+      "cell": "C8",
+      "label": "기타 10월",
+      "formula": "=SUMIFS(내역!$D$2:$D$41,내역!$B$2:$B$41,$A8,내역!$A$2:$A$41,\">=\"&C$1,내역!$A$2:$A$41,\"<\"&EDATE(C$1,1))",
+      "python": 0,
+      "excel": 0,
+      "ok": true
+    },
+    {
+      "sheet": "요약",
+      "cell": "D8",
+      "label": "기타 11월",
+      "formula": "=SUMIFS(내역!$D$2:$D$41,내역!$B$2:$B$41,$A8,내역!$A$2:$A$41,\">=\"&D$1,내역!$A$2:$A$41,\"<\"&EDATE(D$1,1))",
+      "python": 0,
+      "excel": 0,
+      "ok": true
+    },
+    {
+      "sheet": "요약",
+      "cell": "E8",
+      "label": "기타 합계",
+      "formula": "=SUM(B8:D8)",
+      "python": 0,
+      "excel": 0,
+      "ok": true
+    },
+    {
+      "sheet": "요약",
+      "cell": "B9",
+      "label": "9월 합계",
+      "formula": "=SUM(B2:B8)",
+      "python": 1145000,
+      "excel": 1145000,
+      "ok": true
+    },
+    {
+      "sheet": "요약",
+      "cell": "C9",
+      "label": "10월 합계",
+      "formula": "=SUM(C2:C8)",
+      "python": 1152000,
+      "excel": 1152000,
+      "ok": true
+    },
+    {
+      "sheet": "요약",
+      "cell": "D9",
+      "label": "11월 합계",
+      "formula": "=SUM(D2:D8)",
+      "python": 1300000,
+      "excel": 1300000,
+      "ok": true
+    },
+    {
+      "sheet": "요약",
+      "cell": "E9",
+      "label": "전체 합계",
+      "formula": "=SUM(E2:E8)",
+      "python": 3597000,
+      "excel": 3597000,
+      "ok": true
+    },
+    {
+      "sheet": "요약",
+      "cell": "B11",
+      "label": "내역 전체 합계",
+      "formula": "=SUM(내역!D2:D41)",
+      "python": 3597000,
+      "excel": 3597000,
+      "ok": true
+    },
+    {
+      "sheet": "요약",
+      "cell": "B12",
+      "label": "누락 점검 차이(깨끗한 내역은 0)",
+      "formula": "=B11-E9",
+      "python": 0,
+      "excel": 0,
+      "ok": true
+    },
+    {
+      "sheet": "오류예시",
+      "cell": "D2",
+      "label": "날짜 인식 여부",
+      "formula": "=IF(ISNUMBER(A2),\"예\",\"아니오(글자)\")",
+      "python": "예",
+      "excel": "예",
+      "ok": true
+    },
+    {
+      "sheet": "오류예시",
+      "cell": "D3",
+      "label": "날짜 인식 여부",
+      "formula": "=IF(ISNUMBER(A3),\"예\",\"아니오(글자)\")",
+      "python": "예",
+      "excel": "예",
+      "ok": true
+    },
+    {
+      "sheet": "오류예시",
+      "cell": "D4",
+      "label": "날짜 인식 여부",
+      "formula": "=IF(ISNUMBER(A4),\"예\",\"아니오(글자)\")",
+      "python": "아니오(글자)",
+      "excel": "아니오(글자)",
+      "ok": true
+    },
+    {
+      "sheet": "오류예시",
+      "cell": "D5",
+      "label": "날짜 인식 여부",
+      "formula": "=IF(ISNUMBER(A5),\"예\",\"아니오(글자)\")",
+      "python": "예",
+      "excel": "예",
+      "ok": true
+    },
+    {
+      "sheet": "오류예시",
+      "cell": "D6",
+      "label": "날짜 인식 여부",
+      "formula": "=IF(ISNUMBER(A6),\"예\",\"아니오(글자)\")",
+      "python": "예",
+      "excel": "예",
+      "ok": true
+    },
+    {
+      "sheet": "오류예시",
+      "cell": "F2",
+      "label": "SUMIFS 가 센 10월 식비(글자 날짜 줄 빠짐)",
+      "formula": "=SUMIFS(C2:C6,B2:B6,\"식비\",A2:A6,\">=\"&DATE(2026,10,1),A2:A6,\"<\"&DATE(2026,11,1))",
+      "python": 35000,
+      "excel": 35000,
+      "ok": true
+    },
+    {
+      "sheet": "오류예시",
+      "cell": "G2",
+      "label": "실제 식비 합계(글자 날짜 포함)",
+      "formula": "=SUMIFS(C2:C6,B2:B6,\"식비\")",
+      "python": 65000,
+      "excel": 65000,
+      "ok": true
+    }
+  ]
+}

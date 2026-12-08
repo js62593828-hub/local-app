@@ -1,0 +1,88 @@
+{
+  "ok": true,
+  "excel_version": "16.0",
+  "tool": "excel",
+  "formulas": [
+    "=SUM(C2:C6)",
+    "=SUM(D2:D6)",
+    "=TIMEVALUE(C2)",
+    "=TIMEVALUE(C3)",
+    "=TIMEVALUE(C4)",
+    "=TIMEVALUE(C5)",
+    "=TIMEVALUE(C6)"
+  ],
+  "checks": [
+    {
+      "sheet": "근무표",
+      "cell": "D2",
+      "label": "8:30 를 숫자 시간으로",
+      "formula": "=TIMEVALUE(C2)",
+      "python": 0.3541666666666667,
+      "excel": 0.3541666666666667,
+      "ok": true
+    },
+    {
+      "sheet": "근무표",
+      "cell": "D3",
+      "label": "9:00 를 숫자 시간으로",
+      "formula": "=TIMEVALUE(C3)",
+      "python": 0.375,
+      "excel": 0.375,
+      "ok": true
+    },
+    {
+      "sheet": "근무표",
+      "cell": "D4",
+      "label": "8:00 를 숫자 시간으로",
+      "formula": "=TIMEVALUE(C4)",
+      "python": 0.3333333333333333,
+      "excel": 0.3333333333333333,
+      "ok": true
+    },
+    {
+      "sheet": "근무표",
+      "cell": "D5",
+      "label": "7:45 를 숫자 시간으로",
+      "formula": "=TIMEVALUE(C5)",
+      "python": 0.3229166666666667,
+      "excel": 0.3229166666666667,
+      "ok": true
+    },
+    {
+      "sheet": "근무표",
+      "cell": "D6",
+      "label": "9:15 를 숫자 시간으로",
+      "formula": "=TIMEVALUE(C6)",
+      "python": 0.3854166666666667,
+      "excel": 0.3854166666666667,
+      "ok": true
+    },
+    {
+      "sheet": "근무표",
+      "cell": "C7",
+      "label": "문자 시간을 SUM 하면 0",
+      "formula": "=SUM(C2:C6)",
+      "python": 0,
+      "excel": 0,
+      "ok": true
+    },
+    {
+      "sheet": "근무표",
+      "cell": "D7",
+      "label": "숫자 시간 합계(42:30)",
+      "formula": "=SUM(D2:D6)",
+      "python": 1.7708333333333333,
+      "excel": 1.7708333333333335,
+      "ok": true
+    },
+    {
+      "sheet": "근무표",
+      "cell": "D8",
+      "label": "값은 같고 h:mm 서식이라 18:30 으로 보임",
+      "formula": "=SUM(D2:D6)",
+      "python": 1.7708333333333333,
+      "excel": 1.7708333333333335,
+      "ok": true
+    }
+  ]
+}

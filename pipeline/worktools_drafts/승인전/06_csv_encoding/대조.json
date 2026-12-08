@@ -1,0 +1,149 @@
+{
+  "ok": true,
+  "excel_version": "16.0",
+  "tool": "gsheet",
+  "formulas": [
+    "=COUNTA(A2:A11)",
+    "=E10*F10",
+    "=E11*F11",
+    "=E2*F2",
+    "=E3*F3",
+    "=E4*F4",
+    "=E5*F5",
+    "=E6*F6",
+    "=E7*F7",
+    "=E8*F8",
+    "=E9*F9",
+    "=SUM(E2:E11)",
+    "=SUM(G2:G11)",
+    "=SUMIFS(E2:E11,D2:D11,\"무선 마우스\")"
+  ],
+  "checks": [
+    {
+      "sheet": "주문목록",
+      "cell": "G2",
+      "label": "A-1001 금액",
+      "formula": "=E2*F2",
+      "python": 36000,
+      "excel": 36000,
+      "ok": true
+    },
+    {
+      "sheet": "주문목록",
+      "cell": "G3",
+      "label": "A-1002 금액",
+      "formula": "=E3*F3",
+      "python": 25000,
+      "excel": 25000,
+      "ok": true
+    },
+    {
+      "sheet": "주문목록",
+      "cell": "G4",
+      "label": "A-1003 금액",
+      "formula": "=E4*F4",
+      "python": 36000,
+      "excel": 36000,
+      "ok": true
+    },
+    {
+      "sheet": "주문목록",
+      "cell": "G5",
+      "label": "A-1004 금액",
+      "formula": "=E5*F5",
+      "python": 32000,
+      "excel": 32000,
+      "ok": true
+    },
+    {
+      "sheet": "주문목록",
+      "cell": "G6",
+      "label": "A-1005 금액",
+      "formula": "=E6*F6",
+      "python": 42000,
+      "excel": 42000,
+      "ok": true
+    },
+    {
+      "sheet": "주문목록",
+      "cell": "G7",
+      "label": "A-1006 금액",
+      "formula": "=E7*F7",
+      "python": 18000,
+      "excel": 18000,
+      "ok": true
+    },
+    {
+      "sheet": "주문목록",
+      "cell": "G8",
+      "label": "A-1007 금액",
+      "formula": "=E8*F8",
+      "python": 38000,
+      "excel": 38000,
+      "ok": true
+    },
+    {
+      "sheet": "주문목록",
+      "cell": "G9",
+      "label": "A-1008 금액",
+      "formula": "=E9*F9",
+      "python": 41000,
+      "excel": 41000,
+      "ok": true
+    },
+    {
+      "sheet": "주문목록",
+      "cell": "G10",
+      "label": "A-1009 금액",
+      "formula": "=E10*F10",
+      "python": 24000,
+      "excel": 24000,
+      "ok": true
+    },
+    {
+      "sheet": "주문목록",
+      "cell": "G11",
+      "label": "A-1010 금액",
+      "formula": "=E11*F11",
+      "python": 64000,
+      "excel": 64000,
+      "ok": true
+    },
+    {
+      "sheet": "주문목록",
+      "cell": "J2",
+      "label": "주문 줄 수",
+      "formula": "=COUNTA(A2:A11)",
+      "python": 10,
+      "excel": 10,
+      "ok": true
+    },
+    {
+      "sheet": "주문목록",
+      "cell": "J3",
+      "label": "수량 합계",
+      "formula": "=SUM(E2:E11)",
+      "python": 19,
+      "excel": 19,
+      "ok": true
+    },
+    {
+      "sheet": "주문목록",
+      "cell": "J4",
+      "label": "금액 합계",
+      "formula": "=SUM(G2:G11)",
+      "python": 356000,
+      "excel": 356000,
+      "ok": true
+    },
+    {
+      "sheet": "주문목록",
+      "cell": "J5",
+      "label": "무선 마우스 수량",
+      "formula": "=SUMIFS(E2:E11,D2:D11,\"무선 마우스\")",
+      "python": 3,
+      "excel": 3,
+      "ok": true
+    }
+  ]
+}

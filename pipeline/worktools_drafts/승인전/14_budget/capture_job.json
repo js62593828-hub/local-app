@@ -1,0 +1,69 @@
+{
+  "slug": "budget_template",
+  "tool": "excel",
+  "xlsx": "budget_template.xlsx",
+  "doc_url": "https://excel.cloud.microsoft/open/onedrive/?docId=117138A411615F86%21s6e268d12aaf5441d9b06ea2f57a7a489&driveId=117138A411615F86",
+  "shots": [
+    {
+      "name": "01_log",
+      "desc": "날짜·항목·내용·금액을 적는 내역 시트(가상 40줄)",
+      "sheet": "내역",
+      "range": "A1:D20"
+    },
+    {
+      "name": "02_summary",
+      "desc": "월×항목 합계가 자동으로 채워진 요약 표",
+      "sheet": "요약",
+      "range": "A1:E9"
+    },
+    {
+      "name": "03_sumifs",
+      "desc": "SUMIFS 수식이 들어 있는 요약 칸",
+      "sheet": "요약",
+      "range": "B2"
+    },
+    {
+      "name": "04_check",
+      "desc": "내역 전체 합계와 요약 합계의 차이(0이면 누락 없음)",
+      "sheet": "요약",
+      "range": "A11:B12"
+    },
+    {
+      "name": "05_text_date",
+      "desc": "날짜를 글자로 넣은 줄이 합계에서 빠져 두 합계가 달라진 화면",
+      "sheet": "오류예시",
+      "range": "A1:G6"
+    },
+    {
+      "name": "10_dropdown",
+      "desc": "항목 칸을 눌렀을 때 나오는 드롭다운 목록",
+      "needs_ui": true,
+      "sheet": "내역",
+      "steps": [
+        "내역 시트에서 B2 칸 클릭",
+        "칸 오른쪽의 화살표(드롭다운) 클릭",
+        "7개 항목 목록이 펼쳐진 화면 캡처"
+      ]
+    },
+    {
+      "name": "11_validation_dialog",
+      "desc": "데이터 > 데이터 유효성 검사 설정 창(목록, 원본 =요약!$A$2:$A$8)",
+      "needs_ui": true,
+      "sheet": "내역",
+      "steps": [
+        "B2:B41 선택 후 데이터 > 데이터 유효성 검사 클릭",
+        "허용: 목록, 원본 칸이 보이는 창 캡처"
+      ]
+    },
+    {
+      "name": "12_text_date_cell",
+      "desc": "글자로 입력된 날짜 칸(왼쪽 정렬, 녹색 삼각형 경고)",
+      "needs_ui": true,
+      "sheet": "오류예시",
+      "steps": [
+        "오류예시 시트 A4 칸 선택",
+        "칸 옆 경고 표시(느낌표)가 보이는 화면 캡처"
+      ]
+    }
+  ]
+}

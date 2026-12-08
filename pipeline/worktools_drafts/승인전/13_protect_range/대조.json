@@ -1,0 +1,229 @@
+{
+  "ok": true,
+  "excel_version": "16.0",
+  "tool": "gsheet",
+  "formulas": [
+    "=AVERAGE(B2:B6)",
+    "=AVERAGE(C2:C6)",
+    "=AVERAGE(D2:D6)",
+    "=AVERAGE(E2:E6)",
+    "=AVERAGE(F2:F6)",
+    "=AVERAGE(G2:G6)",
+    "=G2/$B$10",
+    "=G3/$B$10",
+    "=G4/$B$10",
+    "=G5/$B$10",
+    "=G6/$B$10",
+    "=SUM(B2:B6)",
+    "=SUM(B2:F2)",
+    "=SUM(B3:F3)",
+    "=SUM(B4:F4)",
+    "=SUM(B5:F5)",
+    "=SUM(B6:F6)",
+    "=SUM(C2:C6)",
+    "=SUM(D2:D6)",
+    "=SUM(E2:E6)",
+    "=SUM(F2:F6)",
+    "=SUM(G2:G6)"
+  ],
+  "checks": [
+    {
+      "sheet": "주간보고",
+      "cell": "G2",
+      "label": "김가온 주간 합계",
+      "formula": "=SUM(B2:F2)",
+      "python": 37.5,
+      "excel": 37.5,
+      "ok": true
+    },
+    {
+      "sheet": "주간보고",
+      "cell": "G3",
+      "label": "이나비 주간 합계",
+      "formula": "=SUM(B3:F3)",
+      "python": 40,
+      "excel": 40,
+      "ok": true
+    },
+    {
+      "sheet": "주간보고",
+      "cell": "G4",
+      "label": "박다온 주간 합계",
+      "formula": "=SUM(B4:F4)",
+      "python": 37,
+      "excel": 37,
+      "ok": true
+    },
+    {
+      "sheet": "주간보고",
+      "cell": "G5",
+      "label": "최하람 주간 합계",
+      "formula": "=SUM(B5:F5)",
+      "python": 41,
+      "excel": 41,
+      "ok": true
+    },
+    {
+      "sheet": "주간보고",
+      "cell": "G6",
+      "label": "정서윤 주간 합계",
+      "formula": "=SUM(B6:F6)",
+      "python": 39,
+      "excel": 39,
+      "ok": true
+    },
+    {
+      "sheet": "주간보고",
+      "cell": "H2",
+      "label": "김가온 목표 대비",
+      "formula": "=G2/$B$10",
+      "python": 0.9375,
+      "excel": 0.9375,
+      "ok": true
+    },
+    {
+      "sheet": "주간보고",
+      "cell": "H3",
+      "label": "이나비 목표 대비",
+      "formula": "=G3/$B$10",
+      "python": 1.0,
+      "excel": 1,
+      "ok": true
+    },
+    {
+      "sheet": "주간보고",
+      "cell": "H4",
+      "label": "박다온 목표 대비",
+      "formula": "=G4/$B$10",
+      "python": 0.925,
+      "excel": 0.925,
+      "ok": true
+    },
+    {
+      "sheet": "주간보고",
+      "cell": "H5",
+      "label": "최하람 목표 대비",
+      "formula": "=G5/$B$10",
+      "python": 1.025,
+      "excel": 1.025,
+      "ok": true
+    },
+    {
+      "sheet": "주간보고",
+      "cell": "H6",
+      "label": "정서윤 목표 대비",
+      "formula": "=G6/$B$10",
+      "python": 0.975,
+      "excel": 0.975,
+      "ok": true
+    },
+    {
+      "sheet": "주간보고",
+      "cell": "B7",
+      "label": "B열 일별 합계",
+      "formula": "=SUM(B2:B6)",
+      "python": 40,
+      "excel": 40,
+      "ok": true
+    },
+    {
+      "sheet": "주간보고",
+      "cell": "B8",
+      "label": "B열 일별 평균",
+      "formula": "=AVERAGE(B2:B6)",
+      "python": 8.0,
+      "excel": 8,
+      "ok": true
+    },
+    {
+      "sheet": "주간보고",
+      "cell": "C7",
+      "label": "C열 일별 합계",
+      "formula": "=SUM(C2:C6)",
+      "python": 40,
+      "excel": 40,
+      "ok": true
+    },
+    {
+      "sheet": "주간보고",
+      "cell": "C8",
+      "label": "C열 일별 평균",
+      "formula": "=AVERAGE(C2:C6)",
+      "python": 8.0,
+      "excel": 8,
+      "ok": true
+    },
+    {
+      "sheet": "주간보고",
+      "cell": "D7",
+      "label": "D열 일별 합계",
+      "formula": "=SUM(D2:D6)",
+      "python": 39.5,
+      "excel": 39.5,
+      "ok": true
+    },
+    {
+      "sheet": "주간보고",
+      "cell": "D8",
+      "label": "D열 일별 평균",
+      "formula": "=AVERAGE(D2:D6)",
+      "python": 7.9,
+      "excel": 7.9,
+      "ok": true
+    },
+    {
+      "sheet": "주간보고",
+      "cell": "E7",
+      "label": "E열 일별 합계",
+      "formula": "=SUM(E2:E6)",
+      "python": 38,
+      "excel": 38,
+      "ok": true
+    },
+    {
+      "sheet": "주간보고",
+      "cell": "E8",
+      "label": "E열 일별 평균",
+      "formula": "=AVERAGE(E2:E6)",
+      "python": 7.6,
+      "excel": 7.6,
+      "ok": true
+    },
+    {
+      "sheet": "주간보고",
+      "cell": "F7",
+      "label": "F열 일별 합계",
+      "formula": "=SUM(F2:F6)",
+      "python": 37,
+      "excel": 37,
+      "ok": true
+    },
+    {
+      "sheet": "주간보고",
+      "cell": "F8",
+      "label": "F열 일별 평균",
+      "formula": "=AVERAGE(F2:F6)",
+      "python": 7.4,
+      "excel": 7.4,
+      "ok": true
+    },
+    {
+      "sheet": "주간보고",
+      "cell": "G7",
+      "label": "전체 합계",
+      "formula": "=SUM(G2:G6)",
+      "python": 194.5,
+      "excel": 194.5,
+      "ok": true
+    },
+    {
+      "sheet": "주간보고",
+      "cell": "G8",
+      "label": "합계 평균",
+      "formula": "=AVERAGE(G2:G6)",
+      "python": 38.9,
+      "excel": 38.9,
+      "ok": true
+    }
+  ]
+}

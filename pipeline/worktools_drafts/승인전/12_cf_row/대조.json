@@ -1,0 +1,373 @@
+{
+  "ok": true,
+  "excel_version": "16.0",
+  "tool": "excel",
+  "formulas": [
+    "=COUNTIF(D2:D13,\"<\"&G2)",
+    "=IF(D10<$G$2,\"지남\",\"\")",
+    "=IF(D11<$G$2,\"지남\",\"\")",
+    "=IF(D12<$G$2,\"지남\",\"\")",
+    "=IF(D13<$G$2,\"지남\",\"\")",
+    "=IF(D2<$G$2,\"지남\",\"\")",
+    "=IF(D3<$G$2,\"지남\",\"\")",
+    "=IF(D4<$G$2,\"지남\",\"\")",
+    "=IF(D5<$G$2,\"지남\",\"\")",
+    "=IF(D6<$G$2,\"지남\",\"\")",
+    "=IF(D7<$G$2,\"지남\",\"\")",
+    "=IF(D8<$G$2,\"지남\",\"\")",
+    "=IF(D9<$G$2,\"지남\",\"\")"
+  ],
+  "checks": [
+    {
+      "sheet": "①한칸만",
+      "cell": "E2",
+      "label": "①한칸만 주간 보고서 작성 지연",
+      "formula": "=IF(D2<$G$2,\"지남\",\"\")",
+      "python": "지남",
+      "excel": "지남",
+      "ok": true
+    },
+    {
+      "sheet": "①한칸만",
+      "cell": "E3",
+      "label": "①한칸만 거래처 견적 회신 지연",
+      "formula": "=IF(D3<$G$2,\"지남\",\"\")",
+      "python": "지남",
+      "excel": "지남",
+      "ok": true
+    },
+    {
+      "sheet": "①한칸만",
+      "cell": "E4",
+      "label": "①한칸만 재고 실사 정리 지연",
+      "formula": "=IF(D4<$G$2,\"지남\",\"\")",
+      "python": "지남",
+      "excel": "지남",
+      "ok": true
+    },
+    {
+      "sheet": "①한칸만",
+      "cell": "E5",
+      "label": "①한칸만 교육 자료 검수 지연",
+      "formula": "=IF(D5<$G$2,\"지남\",\"\")",
+      "python": "",
+      "excel": "",
+      "ok": true
+    },
+    {
+      "sheet": "①한칸만",
+      "cell": "E6",
+      "label": "①한칸만 월말 정산 마감 지연",
+      "formula": "=IF(D6<$G$2,\"지남\",\"\")",
+      "python": "",
+      "excel": "",
+      "ok": true
+    },
+    {
+      "sheet": "①한칸만",
+      "cell": "E7",
+      "label": "①한칸만 계약서 보관 정리 지연",
+      "formula": "=IF(D7<$G$2,\"지남\",\"\")",
+      "python": "지남",
+      "excel": "지남",
+      "ok": true
+    },
+    {
+      "sheet": "①한칸만",
+      "cell": "E8",
+      "label": "①한칸만 회의실 예약 변경 지연",
+      "formula": "=IF(D8<$G$2,\"지남\",\"\")",
+      "python": "지남",
+      "excel": "지남",
+      "ok": true
+    },
+    {
+      "sheet": "①한칸만",
+      "cell": "E9",
+      "label": "①한칸만 신규 입사자 장비 준비 지연",
+      "formula": "=IF(D9<$G$2,\"지남\",\"\")",
+      "python": "",
+      "excel": "",
+      "ok": true
+    },
+    {
+      "sheet": "①한칸만",
+      "cell": "E10",
+      "label": "①한칸만 고객 문의 답변 지연",
+      "formula": "=IF(D10<$G$2,\"지남\",\"\")",
+      "python": "",
+      "excel": "",
+      "ok": true
+    },
+    {
+      "sheet": "①한칸만",
+      "cell": "E11",
+      "label": "①한칸만 분기 계획 초안 지연",
+      "formula": "=IF(D11<$G$2,\"지남\",\"\")",
+      "python": "",
+      "excel": "",
+      "ok": true
+    },
+    {
+      "sheet": "①한칸만",
+      "cell": "E12",
+      "label": "①한칸만 사무용품 주문 지연",
+      "formula": "=IF(D12<$G$2,\"지남\",\"\")",
+      "python": "지남",
+      "excel": "지남",
+      "ok": true
+    },
+    {
+      "sheet": "①한칸만",
+      "cell": "E13",
+      "label": "①한칸만 연말 공지 작성 지연",
+      "formula": "=IF(D13<$G$2,\"지남\",\"\")",
+      "python": "",
+      "excel": "",
+      "ok": true
+    },
+    {
+      "sheet": "①한칸만",
+      "cell": "H2",
+      "label": "①한칸만 지연 건수",
+      "formula": "=COUNTIF(D2:D13,\"<\"&G2)",
+      "python": 6,
+      "excel": 6,
+      "ok": true
+    },
+    {
+      "sheet": "②행전체",
+      "cell": "E2",
+      "label": "②행전체 주간 보고서 작성 지연",
+      "formula": "=IF(D2<$G$2,\"지남\",\"\")",
+      "python": "지남",
+      "excel": "지남",
+      "ok": true
+    },
+    {
+      "sheet": "②행전체",
+      "cell": "E3",
+      "label": "②행전체 거래처 견적 회신 지연",
+      "formula": "=IF(D3<$G$2,\"지남\",\"\")",
+      "python": "지남",
+      "excel": "지남",
+      "ok": true
+    },
+    {
+      "sheet": "②행전체",
+      "cell": "E4",
+      "label": "②행전체 재고 실사 정리 지연",
+      "formula": "=IF(D4<$G$2,\"지남\",\"\")",
+      "python": "지남",
+      "excel": "지남",
+      "ok": true
+    },
+    {
+      "sheet": "②행전체",
+      "cell": "E5",
+      "label": "②행전체 교육 자료 검수 지연",
+      "formula": "=IF(D5<$G$2,\"지남\",\"\")",
+      "python": "",
+      "excel": "",
+      "ok": true
+    },
+    {
+      "sheet": "②행전체",
+      "cell": "E6",
+      "label": "②행전체 월말 정산 마감 지연",
+      "formula": "=IF(D6<$G$2,\"지남\",\"\")",
+      "python": "",
+      "excel": "",
+      "ok": true
+    },
+    {
+      "sheet": "②행전체",
+      "cell": "E7",
+      "label": "②행전체 계약서 보관 정리 지연",
+      "formula": "=IF(D7<$G$2,\"지남\",\"\")",
+      "python": "지남",
+      "excel": "지남",
+      "ok": true
+    },
+    {
+      "sheet": "②행전체",
+      "cell": "E8",
+      "label": "②행전체 회의실 예약 변경 지연",
+      "formula": "=IF(D8<$G$2,\"지남\",\"\")",
+      "python": "지남",
+      "excel": "지남",
+      "ok": true
+    },
+    {
+      "sheet": "②행전체",
+      "cell": "E9",
+      "label": "②행전체 신규 입사자 장비 준비 지연",
+      "formula": "=IF(D9<$G$2,\"지남\",\"\")",
+      "python": "",
+      "excel": "",
+      "ok": true
+    },
+    {
+      "sheet": "②행전체",
+      "cell": "E10",
+      "label": "②행전체 고객 문의 답변 지연",
+      "formula": "=IF(D10<$G$2,\"지남\",\"\")",
+      "python": "",
+      "excel": "",
+      "ok": true
+    },
+    {
+      "sheet": "②행전체",
+      "cell": "E11",
+      "label": "②행전체 분기 계획 초안 지연",
+      "formula": "=IF(D11<$G$2,\"지남\",\"\")",
+      "python": "",
+      "excel": "",
+      "ok": true
+    },
+    {
+      "sheet": "②행전체",
+      "cell": "E12",
+      "label": "②행전체 사무용품 주문 지연",
+      "formula": "=IF(D12<$G$2,\"지남\",\"\")",
+      "python": "지남",
+      "excel": "지남",
+      "ok": true
+    },
+    {
+      "sheet": "②행전체",
+      "cell": "E13",
+      "label": "②행전체 연말 공지 작성 지연",
+      "formula": "=IF(D13<$G$2,\"지남\",\"\")",
+      "python": "",
+      "excel": "",
+      "ok": true
+    },
+    {
+      "sheet": "②행전체",
+      "cell": "H2",
+      "label": "②행전체 지연 건수",
+      "formula": "=COUNTIF(D2:D13,\"<\"&G2)",
+      "python": 6,
+      "excel": 6,
+      "ok": true
+    },
+    {
+      "sheet": "③전부같음",
+      "cell": "E2",
+      "label": "③전부같음 주간 보고서 작성 지연",
+      "formula": "=IF(D2<$G$2,\"지남\",\"\")",
+      "python": "지남",
+      "excel": "지남",
+      "ok": true
+    },
+    {
+      "sheet": "③전부같음",
+      "cell": "E3",
+      "label": "③전부같음 거래처 견적 회신 지연",
+      "formula": "=IF(D3<$G$2,\"지남\",\"\")",
+      "python": "지남",
+      "excel": "지남",
+      "ok": true
+    },
+    {
+      "sheet": "③전부같음",
+      "cell": "E4",
+      "label": "③전부같음 재고 실사 정리 지연",
+      "formula": "=IF(D4<$G$2,\"지남\",\"\")",
+      "python": "지남",
+      "excel": "지남",
+      "ok": true
+    },
+    {
+      "sheet": "③전부같음",
+      "cell": "E5",
+      "label": "③전부같음 교육 자료 검수 지연",
+      "formula": "=IF(D5<$G$2,\"지남\",\"\")",
+      "python": "",
+      "excel": "",
+      "ok": true
+    },
+    {
+      "sheet": "③전부같음",
+      "cell": "E6",
+      "label": "③전부같음 월말 정산 마감 지연",
+      "formula": "=IF(D6<$G$2,\"지남\",\"\")",
+      "python": "",
+      "excel": "",
+      "ok": true
+    },
+    {
+      "sheet": "③전부같음",
+      "cell": "E7",
+      "label": "③전부같음 계약서 보관 정리 지연",
+      "formula": "=IF(D7<$G$2,\"지남\",\"\")",
+      "python": "지남",
+      "excel": "지남",
+      "ok": true
+    },
+    {
+      "sheet": "③전부같음",
+      "cell": "E8",
+      "label": "③전부같음 회의실 예약 변경 지연",
+      "formula": "=IF(D8<$G$2,\"지남\",\"\")",
+      "python": "지남",
+      "excel": "지남",
+      "ok": true
+    },
+    {
+      "sheet": "③전부같음",
+      "cell": "E9",
+      "label": "③전부같음 신규 입사자 장비 준비 지연",
+      "formula": "=IF(D9<$G$2,\"지남\",\"\")",
+      "python": "",
+      "excel": "",
+      "ok": true
+    },
+    {
+      "sheet": "③전부같음",
+      "cell": "E10",
+      "label": "③전부같음 고객 문의 답변 지연",
+      "formula": "=IF(D10<$G$2,\"지남\",\"\")",
+      "python": "",
+      "excel": "",
+      "ok": true
+    },
+    {
+      "sheet": "③전부같음",
+      "cell": "E11",
+      "label": "③전부같음 분기 계획 초안 지연",
+      "formula": "=IF(D11<$G$2,\"지남\",\"\")",
+      "python": "",
+      "excel": "",
+      "ok": true
+    },
+    {
+      "sheet": "③전부같음",
+      "cell": "E12",
+      "label": "③전부같음 사무용품 주문 지연",
+      "formula": "=IF(D12<$G$2,\"지남\",\"\")",
+      "python": "지남",
+      "excel": "지남",
+      "ok": true
+    },
+    {
+      "sheet": "③전부같음",
+      "cell": "E13",
+      "label": "③전부같음 연말 공지 작성 지연",
+      "formula": "=IF(D13<$G$2,\"지남\",\"\")",
+      "python": "",
+      "excel": "",
+      "ok": true
+    },
+    {
+      "sheet": "③전부같음",
+      "cell": "H2",
+      "label": "③전부같음 지연 건수",
+      "formula": "=COUNTIF(D2:D13,\"<\"&G2)",
+      "python": 6,
+      "excel": 6,
+      "ok": true
+    }
+  ]
+}

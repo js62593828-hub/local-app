@@ -1,0 +1,69 @@
+{
+  "slug": "xlsx_to_gsheet_convert",
+  "tool": "gsheet",
+  "xlsx": "xlsx_to_gsheet_convert.xlsx",
+  "doc_url": "https://docs.google.com/spreadsheets/d/11eyXO7Hm-AsOCvHtVI-WeFmq-FIilFmHvOmQzXgG02w/edit",
+  "shots": [
+    {
+      "name": "01_sheet",
+      "desc": "변환 전 원본 xlsx 의 판매 시트(날짜·금액·등급)",
+      "sheet": "판매",
+      "range": "A1:H9"
+    },
+    {
+      "name": "02_summary",
+      "desc": "SUMIFS·VLOOKUP·IFERROR 요약 칸",
+      "sheet": "판매",
+      "range": "J1:K7"
+    },
+    {
+      "name": "03_date",
+      "desc": "yyyy-mm-dd 날짜 서식이 걸린 주문일 열",
+      "sheet": "판매",
+      "range": "A2:A9"
+    },
+    {
+      "name": "04_merged",
+      "desc": "병합된 제목 칸(M1:O1)과 아래 메모",
+      "sheet": "판매",
+      "range": "M1:O3"
+    },
+    {
+      "name": "10_open_as_xlsx",
+      "desc": "xlsx 를 구글 시트에서 그대로 연 화면(파일명 옆 .XLSX 표시)",
+      "needs_ui": true,
+      "steps": [
+        "구글 드라이브에 xlsx_to_gsheet_convert.xlsx 업로드",
+        "파일을 더블클릭해 구글 시트로 열기",
+        "상단 파일명 옆의 .XLSX 표시가 보이게 캡처"
+      ]
+    },
+    {
+      "name": "11_convert_menu",
+      "desc": "파일 > Google 스프레드시트로 저장 메뉴",
+      "needs_ui": true,
+      "steps": [
+        "파일 메뉴 클릭",
+        "'Google 스프레드시트로 저장' 항목에 마우스를 올린 화면 캡처"
+      ]
+    },
+    {
+      "name": "12_after_convert",
+      "desc": "변환 후 시트(조건부 서식·드롭다운·병합·날짜가 어떻게 보이는지)",
+      "needs_ui": true,
+      "steps": [
+        "변환 저장된 구글 시트가 열리면 판매 시트 전체 캡처",
+        "조건부 서식 창(서식 > 조건부 서식)과 데이터 확인 창(데이터 > 데이터 확인)을 각각 열어 규칙이 남았는지 캡처"
+      ]
+    },
+    {
+      "name": "13_changed_cells",
+      "desc": "변환 전과 달라 보이는 칸(실측 후 해당 칸을 지정)",
+      "needs_ui": true,
+      "steps": [
+        "요약 칸(K2:K7), 날짜 열(A), 병합 칸(M1)을 변환 전 대조표와 비교",
+        "달라진 칸이 있으면 그 칸을 선택한 화면 캡처"
+      ]
+    }
+  ]
+}

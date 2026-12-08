@@ -1,0 +1,409 @@
+{
+  "ok": true,
+  "excel_version": "16.0",
+  "tool": "excel",
+  "formulas": [
+    "=A2&\", \"&B2&\", \"&C2&\", \"&D2",
+    "=A2&\", \"&B2&\", \"&C2&\", \"&TEXT(D2,\"yyyy-mm-dd\")",
+    "=A3&\", \"&B3&\", \"&C3&\", \"&D3",
+    "=A3&\", \"&B3&\", \"&C3&\", \"&TEXT(D3,\"yyyy-mm-dd\")",
+    "=A4&\", \"&B4&\", \"&C4&\", \"&D4",
+    "=A4&\", \"&B4&\", \"&C4&\", \"&TEXT(D4,\"yyyy-mm-dd\")",
+    "=A5&\", \"&B5&\", \"&C5&\", \"&D5",
+    "=A5&\", \"&B5&\", \"&C5&\", \"&TEXT(D5,\"yyyy-mm-dd\")",
+    "=A6&\", \"&B6&\", \"&C6&\", \"&D6",
+    "=A6&\", \"&B6&\", \"&C6&\", \"&TEXT(D6,\"yyyy-mm-dd\")",
+    "=A7&\", \"&B7&\", \"&C7&\", \"&D7",
+    "=A7&\", \"&B7&\", \"&C7&\", \"&TEXT(D7,\"yyyy-mm-dd\")",
+    "=A8&\", \"&B8&\", \"&C8&\", \"&D8",
+    "=A8&\", \"&B8&\", \"&C8&\", \"&TEXT(D8,\"yyyy-mm-dd\")",
+    "=A9&\", \"&B9&\", \"&C9&\", \"&D9",
+    "=A9&\", \"&B9&\", \"&C9&\", \"&TEXT(D9,\"yyyy-mm-dd\")",
+    "=_xlfn.CONCAT(A2,\", \",B2,\", \",C2,\", \",D2)",
+    "=_xlfn.CONCAT(A3,\", \",B3,\", \",C3,\", \",D3)",
+    "=_xlfn.CONCAT(A4,\", \",B4,\", \",C4,\", \",D4)",
+    "=_xlfn.CONCAT(A5,\", \",B5,\", \",C5,\", \",D5)",
+    "=_xlfn.CONCAT(A6,\", \",B6,\", \",C6,\", \",D6)",
+    "=_xlfn.CONCAT(A7,\", \",B7,\", \",C7,\", \",D7)",
+    "=_xlfn.CONCAT(A8,\", \",B8,\", \",C8,\", \",D8)",
+    "=_xlfn.CONCAT(A9,\", \",B9,\", \",C9,\", \",D9)",
+    "=_xlfn.TEXTJOIN(\", \",TRUE,A2,B2,C2,D2)",
+    "=_xlfn.TEXTJOIN(\", \",TRUE,A2,B2,C2,TEXT(D2,\"yyyy-mm-dd\"))",
+    "=_xlfn.TEXTJOIN(\", \",TRUE,A3,B3,C3,D3)",
+    "=_xlfn.TEXTJOIN(\", \",TRUE,A3,B3,C3,TEXT(D3,\"yyyy-mm-dd\"))",
+    "=_xlfn.TEXTJOIN(\", \",TRUE,A4,B4,C4,D4)",
+    "=_xlfn.TEXTJOIN(\", \",TRUE,A4,B4,C4,TEXT(D4,\"yyyy-mm-dd\"))",
+    "=_xlfn.TEXTJOIN(\", \",TRUE,A5,B5,C5,D5)",
+    "=_xlfn.TEXTJOIN(\", \",TRUE,A5,B5,C5,TEXT(D5,\"yyyy-mm-dd\"))",
+    "=_xlfn.TEXTJOIN(\", \",TRUE,A6,B6,C6,D6)",
+    "=_xlfn.TEXTJOIN(\", \",TRUE,A6,B6,C6,TEXT(D6,\"yyyy-mm-dd\"))",
+    "=_xlfn.TEXTJOIN(\", \",TRUE,A7,B7,C7,D7)",
+    "=_xlfn.TEXTJOIN(\", \",TRUE,A7,B7,C7,TEXT(D7,\"yyyy-mm-dd\"))",
+    "=_xlfn.TEXTJOIN(\", \",TRUE,A8,B8,C8,D8)",
+    "=_xlfn.TEXTJOIN(\", \",TRUE,A8,B8,C8,TEXT(D8,\"yyyy-mm-dd\"))",
+    "=_xlfn.TEXTJOIN(\", \",TRUE,A9,B9,C9,D9)",
+    "=_xlfn.TEXTJOIN(\", \",TRUE,A9,B9,C9,TEXT(D9,\"yyyy-mm-dd\"))"
+  ],
+  "checks": [
+    {
+      "sheet": "직원",
+      "cell": "E2",
+      "label": "& 결과(날짜가 숫자로, 빈 직급은 빈 자리)",
+      "formula": "=A2&\", \"&B2&\", \"&C2&\", \"&D2",
+      "python": "김가상, 영업팀, 대리, 44257",
+      "excel": "김가상, 영업팀, 대리, 44257",
+      "ok": true
+    },
+    {
+      "sheet": "직원",
+      "cell": "F2",
+      "label": "CONCAT 결과(& 와 같음)",
+      "formula": "=_xlfn.CONCAT(A2,\", \",B2,\", \",C2,\", \",D2)",
+      "python": "김가상, 영업팀, 대리, 44257",
+      "excel": "김가상, 영업팀, 대리, 44257",
+      "ok": true
+    },
+    {
+      "sheet": "직원",
+      "cell": "G2",
+      "label": "TEXTJOIN 빈칸 무시(날짜는 숫자)",
+      "formula": "=_xlfn.TEXTJOIN(\", \",TRUE,A2,B2,C2,D2)",
+      "python": "김가상, 영업팀, 대리, 44257",
+      "excel": "김가상, 영업팀, 대리, 44257",
+      "ok": true
+    },
+    {
+      "sheet": "직원",
+      "cell": "H2",
+      "label": "& + TEXT 로 날짜 고침",
+      "formula": "=A2&\", \"&B2&\", \"&C2&\", \"&TEXT(D2,\"yyyy-mm-dd\")",
+      "python": "김가상, 영업팀, 대리, 2021-03-02",
+      "excel": "김가상, 영업팀, 대리, 2021-03-02",
+      "ok": true
+    },
+    {
+      "sheet": "직원",
+      "cell": "I2",
+      "label": "TEXTJOIN + TEXT 날짜 고침",
+      "formula": "=_xlfn.TEXTJOIN(\", \",TRUE,A2,B2,C2,TEXT(D2,\"yyyy-mm-dd\"))",
+      "python": "김가상, 영업팀, 대리, 2021-03-02",
+      "excel": "김가상, 영업팀, 대리, 2021-03-02",
+      "ok": true
+    },
+    {
+      "sheet": "직원",
+      "cell": "E3",
+      "label": "& 결과(날짜가 숫자로, 빈 직급은 빈 자리)",
+      "formula": "=A3&\", \"&B3&\", \"&C3&\", \"&D3",
+      "python": "이예시, 총무팀, , 43661",
+      "excel": "이예시, 총무팀, , 43661",
+      "ok": true
+    },
+    {
+      "sheet": "직원",
+      "cell": "F3",
+      "label": "CONCAT 결과(& 와 같음)",
+      "formula": "=_xlfn.CONCAT(A3,\", \",B3,\", \",C3,\", \",D3)",
+      "python": "이예시, 총무팀, , 43661",
+      "excel": "이예시, 총무팀, , 43661",
+      "ok": true
+    },
+    {
+      "sheet": "직원",
+      "cell": "G3",
+      "label": "TEXTJOIN 빈칸 무시(날짜는 숫자)",
+      "formula": "=_xlfn.TEXTJOIN(\", \",TRUE,A3,B3,C3,D3)",
+      "python": "이예시, 총무팀, 43661",
+      "excel": "이예시, 총무팀, 43661",
+      "ok": true
+    },
+    {
+      "sheet": "직원",
+      "cell": "H3",
+      "label": "& + TEXT 로 날짜 고침",
+      "formula": "=A3&\", \"&B3&\", \"&C3&\", \"&TEXT(D3,\"yyyy-mm-dd\")",
+      "python": "이예시, 총무팀, , 2019-07-15",
+      "excel": "이예시, 총무팀, , 2019-07-15",
+      "ok": true
+    },
+    {
+      "sheet": "직원",
+      "cell": "I3",
+      "label": "TEXTJOIN + TEXT 날짜 고침",
+      "formula": "=_xlfn.TEXTJOIN(\", \",TRUE,A3,B3,C3,TEXT(D3,\"yyyy-mm-dd\"))",
+      "python": "이예시, 총무팀, 2019-07-15",
+      "excel": "이예시, 총무팀, 2019-07-15",
+      "ok": true
+    },
+    {
+      "sheet": "직원",
+      "cell": "E4",
+      "label": "& 결과(날짜가 숫자로, 빈 직급은 빈 자리)",
+      "formula": "=A4&\", \"&B4&\", \"&C4&\", \"&D4",
+      "python": "박샘플, 개발팀, 과장, 43405",
+      "excel": "박샘플, 개발팀, 과장, 43405",
+      "ok": true
+    },
+    {
+      "sheet": "직원",
+      "cell": "F4",
+      "label": "CONCAT 결과(& 와 같음)",
+      "formula": "=_xlfn.CONCAT(A4,\", \",B4,\", \",C4,\", \",D4)",
+      "python": "박샘플, 개발팀, 과장, 43405",
+      "excel": "박샘플, 개발팀, 과장, 43405",
+      "ok": true
+    },
+    {
+      "sheet": "직원",
+      "cell": "G4",
+      "label": "TEXTJOIN 빈칸 무시(날짜는 숫자)",
+      "formula": "=_xlfn.TEXTJOIN(\", \",TRUE,A4,B4,C4,D4)",
+      "python": "박샘플, 개발팀, 과장, 43405",
+      "excel": "박샘플, 개발팀, 과장, 43405",
+      "ok": true
+    },
+    {
+      "sheet": "직원",
+      "cell": "H4",
+      "label": "& + TEXT 로 날짜 고침",
+      "formula": "=A4&\", \"&B4&\", \"&C4&\", \"&TEXT(D4,\"yyyy-mm-dd\")",
+      "python": "박샘플, 개발팀, 과장, 2018-11-01",
+      "excel": "박샘플, 개발팀, 과장, 2018-11-01",
+      "ok": true
+    },
+    {
+      "sheet": "직원",
+      "cell": "I4",
+      "label": "TEXTJOIN + TEXT 날짜 고침",
+      "formula": "=_xlfn.TEXTJOIN(\", \",TRUE,A4,B4,C4,TEXT(D4,\"yyyy-mm-dd\"))",
+      "python": "박샘플, 개발팀, 과장, 2018-11-01",
+      "excel": "박샘플, 개발팀, 과장, 2018-11-01",
+      "ok": true
+    },
+    {
+      "sheet": "직원",
+      "cell": "E5",
+      "label": "& 결과(날짜가 숫자로, 빈 직급은 빈 자리)",
+      "formula": "=A5&\", \"&B5&\", \"&C5&\", \"&D5",
+      "python": "최가나, 영업팀, 사원, 45313",
+      "excel": "최가나, 영업팀, 사원, 45313",
+      "ok": true
+    },
+    {
+      "sheet": "직원",
+      "cell": "F5",
+      "label": "CONCAT 결과(& 와 같음)",
+      "formula": "=_xlfn.CONCAT(A5,\", \",B5,\", \",C5,\", \",D5)",
+      "python": "최가나, 영업팀, 사원, 45313",
+      "excel": "최가나, 영업팀, 사원, 45313",
+      "ok": true
+    },
+    {
+      "sheet": "직원",
+      "cell": "G5",
+      "label": "TEXTJOIN 빈칸 무시(날짜는 숫자)",
+      "formula": "=_xlfn.TEXTJOIN(\", \",TRUE,A5,B5,C5,D5)",
+      "python": "최가나, 영업팀, 사원, 45313",
+      "excel": "최가나, 영업팀, 사원, 45313",
+      "ok": true
+    },
+    {
+      "sheet": "직원",
+      "cell": "H5",
+      "label": "& + TEXT 로 날짜 고침",
+      "formula": "=A5&\", \"&B5&\", \"&C5&\", \"&TEXT(D5,\"yyyy-mm-dd\")",
+      "python": "최가나, 영업팀, 사원, 2024-01-22",
+      "excel": "최가나, 영업팀, 사원, 2024-01-22",
+      "ok": true
+    },
+    {
+      "sheet": "직원",
+      "cell": "I5",
+      "label": "TEXTJOIN + TEXT 날짜 고침",
+      "formula": "=_xlfn.TEXTJOIN(\", \",TRUE,A5,B5,C5,TEXT(D5,\"yyyy-mm-dd\"))",
+      "python": "최가나, 영업팀, 사원, 2024-01-22",
+      "excel": "최가나, 영업팀, 사원, 2024-01-22",
+      "ok": true
+    },
+    {
+      "sheet": "직원",
+      "cell": "E6",
+      "label": "& 결과(날짜가 숫자로, 빈 직급은 빈 자리)",
+      "formula": "=A6&\", \"&B6&\", \"&C6&\", \"&D6",
+      "python": "정다라, 인사팀, , 44809",
+      "excel": "정다라, 인사팀, , 44809",
+      "ok": true
+    },
+    {
+      "sheet": "직원",
+      "cell": "F6",
+      "label": "CONCAT 결과(& 와 같음)",
+      "formula": "=_xlfn.CONCAT(A6,\", \",B6,\", \",C6,\", \",D6)",
+      "python": "정다라, 인사팀, , 44809",
+      "excel": "정다라, 인사팀, , 44809",
+      "ok": true
+    },
+    {
+      "sheet": "직원",
+      "cell": "G6",
+      "label": "TEXTJOIN 빈칸 무시(날짜는 숫자)",
+      "formula": "=_xlfn.TEXTJOIN(\", \",TRUE,A6,B6,C6,D6)",
+      "python": "정다라, 인사팀, 44809",
+      "excel": "정다라, 인사팀, 44809",
+      "ok": true
+    },
+    {
+      "sheet": "직원",
+      "cell": "H6",
+      "label": "& + TEXT 로 날짜 고침",
+      "formula": "=A6&\", \"&B6&\", \"&C6&\", \"&TEXT(D6,\"yyyy-mm-dd\")",
+      "python": "정다라, 인사팀, , 2022-09-05",
+      "excel": "정다라, 인사팀, , 2022-09-05",
+      "ok": true
+    },
+    {
+      "sheet": "직원",
+      "cell": "I6",
+      "label": "TEXTJOIN + TEXT 날짜 고침",
+      "formula": "=_xlfn.TEXTJOIN(\", \",TRUE,A6,B6,C6,TEXT(D6,\"yyyy-mm-dd\"))",
+      "python": "정다라, 인사팀, 2022-09-05",
+      "excel": "정다라, 인사팀, 2022-09-05",
+      "ok": true
+    },
+    {
+      "sheet": "직원",
+      "cell": "E7",
+      "label": "& 결과(날짜가 숫자로, 빈 직급은 빈 자리)",
+      "formula": "=A7&\", \"&B7&\", \"&C7&\", \"&D7",
+      "python": "한마바, 개발팀, 대리, 43969",
+      "excel": "한마바, 개발팀, 대리, 43969",
+      "ok": true
+    },
+    {
+      "sheet": "직원",
+      "cell": "F7",
+      "label": "CONCAT 결과(& 와 같음)",
+      "formula": "=_xlfn.CONCAT(A7,\", \",B7,\", \",C7,\", \",D7)",
+      "python": "한마바, 개발팀, 대리, 43969",
+      "excel": "한마바, 개발팀, 대리, 43969",
+      "ok": true
+    },
+    {
+      "sheet": "직원",
+      "cell": "G7",
+      "label": "TEXTJOIN 빈칸 무시(날짜는 숫자)",
+      "formula": "=_xlfn.TEXTJOIN(\", \",TRUE,A7,B7,C7,D7)",
+      "python": "한마바, 개발팀, 대리, 43969",
+      "excel": "한마바, 개발팀, 대리, 43969",
+      "ok": true
+    },
+    {
+      "sheet": "직원",
+      "cell": "H7",
+      "label": "& + TEXT 로 날짜 고침",
+      "formula": "=A7&\", \"&B7&\", \"&C7&\", \"&TEXT(D7,\"yyyy-mm-dd\")",
+      "python": "한마바, 개발팀, 대리, 2020-05-18",
+      "excel": "한마바, 개발팀, 대리, 2020-05-18",
+      "ok": true
+    },
+    {
+      "sheet": "직원",
+      "cell": "I7",
+      "label": "TEXTJOIN + TEXT 날짜 고침",
+      "formula": "=_xlfn.TEXTJOIN(\", \",TRUE,A7,B7,C7,TEXT(D7,\"yyyy-mm-dd\"))",
+      "python": "한마바, 개발팀, 대리, 2020-05-18",
+      "excel": "한마바, 개발팀, 대리, 2020-05-18",
+      "ok": true
+    },
+    {
+      "sheet": "직원",
+      "cell": "E8",
+      "label": "& 결과(날짜가 숫자로, 빈 직급은 빈 자리)",
+      "formula": "=A8&\", \"&B8&\", \"&C8&\", \"&D8",
+      "python": "오사아, 총무팀, 차장, 42429",
+      "excel": "오사아, 총무팀, 차장, 42429",
+      "ok": true
+    },
+    {
+      "sheet": "직원",
+      "cell": "F8",
+      "label": "CONCAT 결과(& 와 같음)",
+      "formula": "=_xlfn.CONCAT(A8,\", \",B8,\", \",C8,\", \",D8)",
+      "python": "오사아, 총무팀, 차장, 42429",
+      "excel": "오사아, 총무팀, 차장, 42429",
+      "ok": true
+    },
+    {
+      "sheet": "직원",
+      "cell": "G8",
+      "label": "TEXTJOIN 빈칸 무시(날짜는 숫자)",
+      "formula": "=_xlfn.TEXTJOIN(\", \",TRUE,A8,B8,C8,D8)",
+      "python": "오사아, 총무팀, 차장, 42429",
+      "excel": "오사아, 총무팀, 차장, 42429",
+      "ok": true
+    },
+    {
+      "sheet": "직원",
+      "cell": "H8",
+      "label": "& + TEXT 로 날짜 고침",
+      "formula": "=A8&\", \"&B8&\", \"&C8&\", \"&TEXT(D8,\"yyyy-mm-dd\")",
+      "python": "오사아, 총무팀, 차장, 2016-02-29",
+      "excel": "오사아, 총무팀, 차장, 2016-02-29",
+      "ok": true
+    },
+    {
+      "sheet": "직원",
+      "cell": "I8",
+      "label": "TEXTJOIN + TEXT 날짜 고침",
+      "formula": "=_xlfn.TEXTJOIN(\", \",TRUE,A8,B8,C8,TEXT(D8,\"yyyy-mm-dd\"))",
+      "python": "오사아, 총무팀, 차장, 2016-02-29",
+      "excel": "오사아, 총무팀, 차장, 2016-02-29",
+      "ok": true
+    },
+    {
+      "sheet": "직원",
+      "cell": "E9",
+      "label": "& 결과(날짜가 숫자로, 빈 직급은 빈 자리)",
+      "formula": "=A9&\", \"&B9&\", \"&C9&\", \"&D9",
+      "python": "윤자차, 영업팀, 사원, 45817",
+      "excel": "윤자차, 영업팀, 사원, 45817",
+      "ok": true
+    },
+    {
+      "sheet": "직원",
+      "cell": "F9",
+      "label": "CONCAT 결과(& 와 같음)",
+      "formula": "=_xlfn.CONCAT(A9,\", \",B9,\", \",C9,\", \",D9)",
+      "python": "윤자차, 영업팀, 사원, 45817",
+      "excel": "윤자차, 영업팀, 사원, 45817",
+      "ok": true
+    },
+    {
+      "sheet": "직원",
+      "cell": "G9",
+      "label": "TEXTJOIN 빈칸 무시(날짜는 숫자)",
+      "formula": "=_xlfn.TEXTJOIN(\", \",TRUE,A9,B9,C9,D9)",
+      "python": "윤자차, 영업팀, 사원, 45817",
+      "excel": "윤자차, 영업팀, 사원, 45817",
+      "ok": true
+    },
+    {
+      "sheet": "직원",
+      "cell": "H9",
+      "label": "& + TEXT 로 날짜 고침",
+      "formula": "=A9&\", \"&B9&\", \"&C9&\", \"&TEXT(D9,\"yyyy-mm-dd\")",
+      "python": "윤자차, 영업팀, 사원, 2025-06-09",
+      "excel": "윤자차, 영업팀, 사원, 2025-06-09",
+      "ok": true
+    },
+    {
+      "sheet": "직원",
+      "cell": "I9",
+      "label": "TEXTJOIN + TEXT 날짜 고침",
+      "formula": "=_xlfn.TEXTJOIN(\", \",TRUE,A9,B9,C9,TEXT(D9,\"yyyy-mm-dd\"))",
+      "python": "윤자차, 영업팀, 사원, 2025-06-09",
+      "excel": "윤자차, 영업팀, 사원, 2025-06-09",
+      "ok": true
+    }
+  ]
+}

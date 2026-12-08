@@ -1,0 +1,80 @@
+{
+  "slug": "07_dropdown",
+  "tool": "excel",
+  "xlsx": "07_dropdown.xlsx",
+  "doc_url": "https://excel.cloud.microsoft/open/onedrive/?docId=117138A411615F86%21s9fd11fbe5801486b95311cb849f8a54a&driveId=117138A411615F86",
+  "shots": [
+    {
+      "name": "01_tasks",
+      "desc": "상태 칸이 글자로 들어 있는 업무표 10줄",
+      "sheet": "업무표",
+      "range": "A1:E11"
+    },
+    {
+      "name": "02_list_sheet",
+      "desc": "드롭다운에 쓸 상태 목록 시트(범위 방식과 표 방식)",
+      "sheet": "목록",
+      "range": "A1:C4"
+    },
+    {
+      "name": "03_not_in_list",
+      "desc": "'진행중' 처럼 목록에 없는 값이 섞인 줄을 COUNTIF 로 찾아낸 화면",
+      "sheet": "업무표",
+      "range": "C6:E6"
+    },
+    {
+      "name": "04_counts",
+      "desc": "상태별 건수를 COUNTIF 로 센 화면",
+      "sheet": "업무표",
+      "range": "A13:C15"
+    },
+    {
+      "name": "05_validation_dialog",
+      "desc": "데이터 유효성 검사 창에서 허용 '목록', 원본을 고른 화면",
+      "sheet": "업무표",
+      "range": "C2:C11",
+      "needs_ui": true,
+      "steps": [
+        "C2:C11 선택",
+        "데이터 탭 클릭",
+        "데이터 유효성 검사 클릭",
+        "허용에서 '목록' 선택",
+        "원본 칸에 =목록!$A$2:$A$4 입력"
+      ]
+    },
+    {
+      "name": "06_dropdown_open",
+      "desc": "상태 칸을 눌러 드롭다운이 펼쳐진 화면",
+      "sheet": "업무표",
+      "range": "C2",
+      "needs_ui": true,
+      "steps": [
+        "C2 클릭",
+        "오른쪽 화살표 클릭해 목록 펼치기"
+      ]
+    },
+    {
+      "name": "07_error_alert",
+      "desc": "목록에 없는 값을 넣었을 때 경고창이 뜬 화면",
+      "sheet": "업무표",
+      "range": "C2",
+      "needs_ui": true,
+      "steps": [
+        "C2에 '검토중' 직접 입력 후 Enter",
+        "경고 창 확인"
+      ]
+    },
+    {
+      "name": "08_range_not_follow",
+      "desc": "목록 시트 A5에 '검토'를 추가했는데 범위 방식 드롭다운에는 안 나오는 화면",
+      "sheet": "업무표",
+      "range": "C2",
+      "needs_ui": true,
+      "steps": [
+        "목록 시트 A5에 '검토' 입력",
+        "업무표 C2 드롭다운 펼쳐 '검토'가 없는 것 확인",
+        "표 방식(C열 표)은 새 항목이 따라오는 것 확인"
+      ]
+    }
+  ]
+}

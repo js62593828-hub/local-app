@@ -1,0 +1,47 @@
+{
+  "tool": "구글 시트",
+  "shots": [
+    {
+      "file": "captures/01_list.jpg",
+      "desc": "같은 회원번호(M-001, M-002)가 섞여 있는 신청 명단. 중복 번호 칸은 이미 연한 색으로 칠해져 있음",
+      "masked": true,
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "captures/02_countif.jpg",
+      "desc": "COUNTIF 로 번호마다 몇 번 나왔는지 센 화면",
+      "masked": true,
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "captures/03_label.jpg",
+      "desc": "두 번 이상이면 '중복' 글자가 붙은 화면",
+      "masked": true,
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "captures/04_total.jpg",
+      "desc": "중복에 해당하는 줄 수를 센 화면",
+      "masked": true,
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "captures/05_cf_dialog.jpg",
+      "desc": "서식 > 조건부 서식 패널에서 A2:A11 에 걸린 규칙을 열어 '맞춤 수식'과 =COUNTIF($A$2:$A$11,$… 로 시작하는 수식이 보이는 화면(수식 칸이 좁아 뒤쪽은 잘림)",
+      "masked": true,
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "captures/06_no_dollar.jpg",
+      "desc": "규칙 수식에서 $ 를 뺀 뒤(=COUNTIF(A2:A11,A2)>1) 완료하면 색칠되는 칸이 달라진 화면",
+      "masked": true,
+      "ok": true,
+      "error": ""
+    }
+  ]
+}

@@ -1,0 +1,159 @@
+{
+  "ok": true,
+  "excel_version": "16.0",
+  "tool": "excel",
+  "formulas": [
+    "=LEN(A2)",
+    "=LEN(A3)",
+    "=LEN(A4)",
+    "=LEN(A5)",
+    "=LEN(A6)",
+    "=VLOOKUP(A2,상품표!$A$2:$C$6,2,FALSE)",
+    "=VLOOKUP(A3,상품표!$A$2:$C$6,2,FALSE)",
+    "=VLOOKUP(A4,상품표!$A$2:$C$6,2,FALSE)",
+    "=VLOOKUP(A5,상품표!$A$2:$C$6,2,FALSE)",
+    "=VLOOKUP(A6,상품표!$A$2:$C$6,2,FALSE)",
+    "=VLOOKUP(TRIM(A2),상품표!$A$2:$C$6,2,FALSE)",
+    "=VLOOKUP(TRIM(A3),상품표!$A$2:$C$6,2,FALSE)",
+    "=VLOOKUP(TRIM(A4),상품표!$A$2:$C$6,2,FALSE)",
+    "=VLOOKUP(TRIM(A5),상품표!$A$2:$C$6,2,FALSE)",
+    "=VLOOKUP(TRIM(A6),상품표!$A$2:$C$6,2,FALSE)"
+  ],
+  "checks": [
+    {
+      "sheet": "주문",
+      "cell": "B2",
+      "label": "그대로 찾기",
+      "formula": "=VLOOKUP(A2,상품표!$A$2:$C$6,2,FALSE)",
+      "python": "검정 볼펜",
+      "excel": "검정 볼펜",
+      "ok": true
+    },
+    {
+      "sheet": "주문",
+      "cell": "C2",
+      "label": "TRIM 후 찾기",
+      "formula": "=VLOOKUP(TRIM(A2),상품표!$A$2:$C$6,2,FALSE)",
+      "python": "검정 볼펜",
+      "excel": "검정 볼펜",
+      "ok": true
+    },
+    {
+      "sheet": "주문",
+      "cell": "D2",
+      "label": "글자 수(공백 포함)",
+      "formula": "=LEN(A2)",
+      "python": 5,
+      "excel": 5,
+      "ok": true
+    },
+    {
+      "sheet": "주문",
+      "cell": "B3",
+      "label": "그대로 찾기",
+      "formula": "=VLOOKUP(A3,상품표!$A$2:$C$6,2,FALSE)",
+      "python": "#N/A",
+      "excel": "#N/A",
+      "ok": true
+    },
+    {
+      "sheet": "주문",
+      "cell": "C3",
+      "label": "TRIM 후 찾기",
+      "formula": "=VLOOKUP(TRIM(A3),상품표!$A$2:$C$6,2,FALSE)",
+      "python": "클리어 파일",
+      "excel": "클리어 파일",
+      "ok": true
+    },
+    {
+      "sheet": "주문",
+      "cell": "D3",
+      "label": "글자 수(공백 포함)",
+      "formula": "=LEN(A3)",
+      "python": 6,
+      "excel": 6,
+      "ok": true
+    },
+    {
+      "sheet": "주문",
+      "cell": "B4",
+      "label": "그대로 찾기",
+      "formula": "=VLOOKUP(A4,상품표!$A$2:$C$6,2,FALSE)",
+      "python": "A4 복사용지",
+      "excel": "A4 복사용지",
+      "ok": true
+    },
+    {
+      "sheet": "주문",
+      "cell": "C4",
+      "label": "TRIM 후 찾기",
+      "formula": "=VLOOKUP(TRIM(A4),상품표!$A$2:$C$6,2,FALSE)",
+      "python": "A4 복사용지",
+      "excel": "A4 복사용지",
+      "ok": true
+    },
+    {
+      "sheet": "주문",
+      "cell": "D4",
+      "label": "글자 수(공백 포함)",
+      "formula": "=LEN(A4)",
+      "python": 5,
+      "excel": 5,
+      "ok": true
+    },
+    {
+      "sheet": "주문",
+      "cell": "B5",
+      "label": "그대로 찾기",
+      "formula": "=VLOOKUP(A5,상품표!$A$2:$C$6,2,FALSE)",
+      "python": "#N/A",
+      "excel": "#N/A",
+      "ok": true
+    },
+    {
+      "sheet": "주문",
+      "cell": "C5",
+      "label": "TRIM 후 찾기",
+      "formula": "=VLOOKUP(TRIM(A5),상품표!$A$2:$C$6,2,FALSE)",
+      "python": "포스트잇",
+      "excel": "포스트잇",
+      "ok": true
+    },
+    {
+      "sheet": "주문",
+      "cell": "D5",
+      "label": "글자 수(공백 포함)",
+      "formula": "=LEN(A5)",
+      "python": 6,
+      "excel": 6,
+      "ok": true
+    },
+    {
+      "sheet": "주문",
+      "cell": "B6",
+      "label": "그대로 찾기",
+      "formula": "=VLOOKUP(A6,상품표!$A$2:$C$6,2,FALSE)",
+      "python": "스테이플러",
+      "excel": "스테이플러",
+      "ok": true
+    },
+    {
+      "sheet": "주문",
+      "cell": "C6",
+      "label": "TRIM 후 찾기",
+      "formula": "=VLOOKUP(TRIM(A6),상품표!$A$2:$C$6,2,FALSE)",
+      "python": "스테이플러",
+      "excel": "스테이플러",
+      "ok": true
+    },
+    {
+      "sheet": "주문",
+      "cell": "D6",
+      "label": "글자 수(공백 포함)",
+      "formula": "=LEN(A6)",
+      "python": 5,
+      "excel": 5,
+      "ok": true
+    }
+  ]
+}

@@ -1,0 +1,87 @@
+{
+  "ok": true,
+  "excel_version": "16.0",
+  "tool": "gsheet",
+  "formulas": [
+    "=COUNTA(B2:B13)",
+    "=COUNTIF(A2:A13,FALSE)",
+    "=COUNTIF(A2:A13,TRUE)",
+    "=COUNTIFS(A2:A13,TRUE,C2:C13,\"김가온\")",
+    "=G3/G2",
+    "=REPT(\"■\",G3)&REPT(\"□\",G2-G3)"
+  ],
+  "checks": [
+    {
+      "sheet": "할일",
+      "cell": "G2",
+      "label": "전체 할 일",
+      "formula": "=COUNTA(B2:B13)",
+      "python": 12,
+      "excel": 12,
+      "ok": true
+    },
+    {
+      "sheet": "할일",
+      "cell": "G3",
+      "label": "완료 개수",
+      "formula": "=COUNTIF(A2:A13,TRUE)",
+      "python": 7,
+      "excel": 7,
+      "ok": true
+    },
+    {
+      "sheet": "할일",
+      "cell": "G4",
+      "label": "남은 개수",
+      "formula": "=COUNTIF(A2:A13,FALSE)",
+      "python": 5,
+      "excel": 5,
+      "ok": true
+    },
+    {
+      "sheet": "할일",
+      "cell": "G5",
+      "label": "진행률",
+      "formula": "=G3/G2",
+      "python": 0.5833333333333334,
+      "excel": 0.5833333333333334,
+      "ok": true
+    },
+    {
+      "sheet": "할일",
+      "cell": "G6",
+      "label": "김가온 완료",
+      "formula": "=COUNTIFS(A2:A13,TRUE,C2:C13,\"김가온\")",
+      "python": 3,
+      "excel": 3,
+      "ok": true
+    },
+    {
+      "sheet": "할일",
+      "cell": "G7",
+      "label": "진행 막대",
+      "formula": "=REPT(\"■\",G3)&REPT(\"□\",G2-G3)",
+      "python": "■■■■■■■□□□□□",
+      "excel": "■■■■■■■□□□□□",
+      "ok": true
+    },
+    {
+      "sheet": "할일",
+      "cell": "A2",
+      "label": "체크 값은 TRUE",
+      "formula": "",
+      "python": true,
+      "excel": true,
+      "ok": true
+    },
+    {
+      "sheet": "할일",
+      "cell": "A4",
+      "label": "미체크 값은 FALSE",
+      "formula": "",
+      "python": false,
+      "excel": false,
+      "ok": true
+    }
+  ]
+}

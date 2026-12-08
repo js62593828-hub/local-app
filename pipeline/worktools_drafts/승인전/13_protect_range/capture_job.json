@@ -1,0 +1,69 @@
+{
+  "slug": "gsheet_protect_range",
+  "tool": "gsheet",
+  "xlsx": "gsheet_protect_range.xlsx",
+  "doc_url": "https://docs.google.com/spreadsheets/d/1FXqxkWtlMGWFhCdqDH2yXqpGBPdGrSx5aIiK6rrtHtE/edit",
+  "shots": [
+    {
+      "name": "01_sheet",
+      "desc": "입력 칸(월~금 시간)과 수식 칸(주간 합계·목표 대비)이 있는 주간 보고 시트",
+      "sheet": "주간보고",
+      "range": "A1:H10"
+    },
+    {
+      "name": "02_formula_cols",
+      "desc": "보호할 수식 칸: 주간 합계와 목표 대비 열",
+      "sheet": "주간보고",
+      "range": "G1:H6"
+    },
+    {
+      "name": "03_sum_rows",
+      "desc": "보호할 수식 줄: 일별 합계와 평균",
+      "sheet": "주간보고",
+      "range": "A7:G8"
+    },
+    {
+      "name": "04_input",
+      "desc": "팀원이 고쳐도 되는 입력 칸 범위",
+      "sheet": "주간보고",
+      "range": "B2:F6"
+    },
+    {
+      "name": "10_share",
+      "desc": "공유 창(이메일은 가림)에서 권한 선택",
+      "needs_ui": true,
+      "steps": [
+        "오른쪽 위 공유 버튼 클릭",
+        "사용자 추가 칸과 '편집자' 권한 드롭다운이 보이는 창 캡처(이메일·계정 가리기)"
+      ]
+    },
+    {
+      "name": "11_protect_menu",
+      "desc": "데이터 > 시트 및 범위 보호 열기",
+      "needs_ui": true,
+      "steps": [
+        "G2:H8 범위 선택",
+        "데이터 메뉴 > '시트 및 범위 보호' 클릭",
+        "오른쪽 패널이 열린 화면 캡처"
+      ]
+    },
+    {
+      "name": "12_permission",
+      "desc": "'경고 표시' 대 '이 범위를 수정할 수 있는 사용자 제한' 선택 창",
+      "needs_ui": true,
+      "steps": [
+        "범위 보호 패널에서 '권한 설정' 클릭",
+        "'이 범위를 수정할 때 경고 표시'와 '이 범위를 수정할 수 있는 사용자 제한' 두 선택지가 보이는 창 캡처"
+      ]
+    },
+    {
+      "name": "13_protected",
+      "desc": "보호된 범위가 패널 목록과 시트에 표시된 화면",
+      "needs_ui": true,
+      "steps": [
+        "완료를 눌러 저장",
+        "보호된 범위 목록이 보이는 패널 캡처"
+      ]
+    }
+  ]
+}

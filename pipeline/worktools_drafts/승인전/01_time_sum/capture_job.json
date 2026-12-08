@@ -1,0 +1,32 @@
+{
+  "slug": "01_time_sum",
+  "tool": "excel",
+  "xlsx": "01_time_sum.xlsx",
+  "doc_url": "https://excel.cloud.microsoft/open/onedrive/?docId=117138A411615F86%21sce86b742bfc44a71a2e61fdc685aeb62&driveId=117138A411615F86",
+  "shots": [
+    {
+      "name": "01_sum_zero",
+      "desc": "문자로 입력된 시간을 SUM 해서 합계가 0으로 나온 화면",
+      "sheet": "근무표",
+      "range": "C7"
+    },
+    {
+      "name": "02_timevalue",
+      "desc": "TIMEVALUE 로 문자 시간을 숫자 시간으로 바꾼 화면",
+      "sheet": "근무표",
+      "range": "D2"
+    },
+    {
+      "name": "03_total",
+      "desc": "[h]:mm 서식으로 24시간 넘는 합계가 제대로 나온 화면",
+      "sheet": "근무표",
+      "range": "D7"
+    },
+    {
+      "name": "04_wrap",
+      "desc": "h:mm 서식이면 24시간을 넘긴 몫이 사라져 보이는 화면",
+      "sheet": "근무표",
+      "range": "D8"
+    }
+  ]
+}

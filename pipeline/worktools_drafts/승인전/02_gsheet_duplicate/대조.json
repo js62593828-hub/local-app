@@ -1,0 +1,219 @@
+{
+  "ok": true,
+  "excel_version": "16.0",
+  "tool": "gsheet",
+  "formulas": [
+    "=COUNTIF($A$2:$A$11,A10)",
+    "=COUNTIF($A$2:$A$11,A11)",
+    "=COUNTIF($A$2:$A$11,A2)",
+    "=COUNTIF($A$2:$A$11,A3)",
+    "=COUNTIF($A$2:$A$11,A4)",
+    "=COUNTIF($A$2:$A$11,A5)",
+    "=COUNTIF($A$2:$A$11,A6)",
+    "=COUNTIF($A$2:$A$11,A7)",
+    "=COUNTIF($A$2:$A$11,A8)",
+    "=COUNTIF($A$2:$A$11,A9)",
+    "=COUNTIF($B$2:$B$11,\">1\")",
+    "=IF(B10>1,\"중복\",\"\")",
+    "=IF(B11>1,\"중복\",\"\")",
+    "=IF(B2>1,\"중복\",\"\")",
+    "=IF(B3>1,\"중복\",\"\")",
+    "=IF(B4>1,\"중복\",\"\")",
+    "=IF(B5>1,\"중복\",\"\")",
+    "=IF(B6>1,\"중복\",\"\")",
+    "=IF(B7>1,\"중복\",\"\")",
+    "=IF(B8>1,\"중복\",\"\")",
+    "=IF(B9>1,\"중복\",\"\")"
+  ],
+  "checks": [
+    {
+      "sheet": "신청명단",
+      "cell": "B2",
+      "label": "M-001 횟수",
+      "formula": "=COUNTIF($A$2:$A$11,A2)",
+      "python": 2,
+      "excel": 2,
+      "ok": true
+    },
+    {
+      "sheet": "신청명단",
+      "cell": "C2",
+      "label": "표시",
+      "formula": "=IF(B2>1,\"중복\",\"\")",
+      "python": "중복",
+      "excel": "중복",
+      "ok": true
+    },
+    {
+      "sheet": "신청명단",
+      "cell": "B3",
+      "label": "M-002 횟수",
+      "formula": "=COUNTIF($A$2:$A$11,A3)",
+      "python": 3,
+      "excel": 3,
+      "ok": true
+    },
+    {
+      "sheet": "신청명단",
+      "cell": "C3",
+      "label": "표시",
+      "formula": "=IF(B3>1,\"중복\",\"\")",
+      "python": "중복",
+      "excel": "중복",
+      "ok": true
+    },
+    {
+      "sheet": "신청명단",
+      "cell": "B4",
+      "label": "M-003 횟수",
+      "formula": "=COUNTIF($A$2:$A$11,A4)",
+      "python": 1,
+      "excel": 1,
+      "ok": true
+    },
+    {
+      "sheet": "신청명단",
+      "cell": "C4",
+      "label": "표시",
+      "formula": "=IF(B4>1,\"중복\",\"\")",
+      "python": "",
+      "excel": "",
+      "ok": true
+    },
+    {
+      "sheet": "신청명단",
+      "cell": "B5",
+      "label": "M-002 횟수",
+      "formula": "=COUNTIF($A$2:$A$11,A5)",
+      "python": 3,
+      "excel": 3,
+      "ok": true
+    },
+    {
+      "sheet": "신청명단",
+      "cell": "C5",
+      "label": "표시",
+      "formula": "=IF(B5>1,\"중복\",\"\")",
+      "python": "중복",
+      "excel": "중복",
+      "ok": true
+    },
+    {
+      "sheet": "신청명단",
+      "cell": "B6",
+      "label": "M-004 횟수",
+      "formula": "=COUNTIF($A$2:$A$11,A6)",
+      "python": 1,
+      "excel": 1,
+      "ok": true
+    },
+    {
+      "sheet": "신청명단",
+      "cell": "C6",
+      "label": "표시",
+      "formula": "=IF(B6>1,\"중복\",\"\")",
+      "python": "",
+      "excel": "",
+      "ok": true
+    },
+    {
+      "sheet": "신청명단",
+      "cell": "B7",
+      "label": "M-005 횟수",
+      "formula": "=COUNTIF($A$2:$A$11,A7)",
+      "python": 1,
+      "excel": 1,
+      "ok": true
+    },
+    {
+      "sheet": "신청명단",
+      "cell": "C7",
+      "label": "표시",
+      "formula": "=IF(B7>1,\"중복\",\"\")",
+      "python": "",
+      "excel": "",
+      "ok": true
+    },
+    {
+      "sheet": "신청명단",
+      "cell": "B8",
+      "label": "M-001 횟수",
+      "formula": "=COUNTIF($A$2:$A$11,A8)",
+      "python": 2,
+      "excel": 2,
+      "ok": true
+    },
+    {
+      "sheet": "신청명단",
+      "cell": "C8",
+      "label": "표시",
+      "formula": "=IF(B8>1,\"중복\",\"\")",
+      "python": "중복",
+      "excel": "중복",
+      "ok": true
+    },
+    {
+      "sheet": "신청명단",
+      "cell": "B9",
+      "label": "M-006 횟수",
+      "formula": "=COUNTIF($A$2:$A$11,A9)",
+      "python": 1,
+      "excel": 1,
+      "ok": true
+    },
+    {
+      "sheet": "신청명단",
+      "cell": "C9",
+      "label": "표시",
+      "formula": "=IF(B9>1,\"중복\",\"\")",
+      "python": "",
+      "excel": "",
+      "ok": true
+    },
+    {
+      "sheet": "신청명단",
+      "cell": "B10",
+      "label": "M-007 횟수",
+      "formula": "=COUNTIF($A$2:$A$11,A10)",
+      "python": 1,
+      "excel": 1,
+      "ok": true
+    },
+    {
+      "sheet": "신청명단",
+      "cell": "C10",
+      "label": "표시",
+      "formula": "=IF(B10>1,\"중복\",\"\")",
+      "python": "",
+      "excel": "",
+      "ok": true
+    },
+    {
+      "sheet": "신청명단",
+      "cell": "B11",
+      "label": "M-002 횟수",
+      "formula": "=COUNTIF($A$2:$A$11,A11)",
+      "python": 3,
+      "excel": 3,
+      "ok": true
+    },
+    {
+      "sheet": "신청명단",
+      "cell": "C11",
+      "label": "표시",
+      "formula": "=IF(B11>1,\"중복\",\"\")",
+      "python": "중복",
+      "excel": "중복",
+      "ok": true
+    },
+    {
+      "sheet": "신청명단",
+      "cell": "E2",
+      "label": "중복 줄 수",
+      "formula": "=COUNTIF($B$2:$B$11,\">1\")",
+      "python": 5,
+      "excel": 5,
+      "ok": true
+    }
+  ]
+}

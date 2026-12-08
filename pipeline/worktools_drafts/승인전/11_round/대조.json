@@ -1,0 +1,828 @@
+{
+  "ok": true,
+  "excel_version": "16.0",
+  "tool": "excel",
+  "formulas": [
+    "=B10*C10",
+    "=B11*C11",
+    "=B2*C2",
+    "=B3*C3",
+    "=B4*C4",
+    "=B5*C5",
+    "=B6*C6",
+    "=B7*C7",
+    "=B8*C8",
+    "=B9*C9",
+    "=D10",
+    "=D11",
+    "=D2",
+    "=D3",
+    "=D4",
+    "=D5",
+    "=D6",
+    "=D7",
+    "=D8",
+    "=D9",
+    "=K13-K12",
+    "=ROUND(D10,-1)",
+    "=ROUND(D10,-2)",
+    "=ROUND(D10,0)",
+    "=ROUND(D11,-1)",
+    "=ROUND(D11,-2)",
+    "=ROUND(D11,0)",
+    "=ROUND(D2,-1)",
+    "=ROUND(D2,-2)",
+    "=ROUND(D2,0)",
+    "=ROUND(D3,-1)",
+    "=ROUND(D3,-2)",
+    "=ROUND(D3,0)",
+    "=ROUND(D4,-1)",
+    "=ROUND(D4,-2)",
+    "=ROUND(D4,0)",
+    "=ROUND(D5,-1)",
+    "=ROUND(D5,-2)",
+    "=ROUND(D5,0)",
+    "=ROUND(D6,-1)",
+    "=ROUND(D6,-2)",
+    "=ROUND(D6,0)",
+    "=ROUND(D7,-1)",
+    "=ROUND(D7,-2)",
+    "=ROUND(D7,0)",
+    "=ROUND(D8,-1)",
+    "=ROUND(D8,-2)",
+    "=ROUND(D8,0)",
+    "=ROUND(D9,-1)",
+    "=ROUND(D9,-2)",
+    "=ROUND(D9,0)",
+    "=ROUNDDOWN(D10,-1)",
+    "=ROUNDDOWN(D10,0)",
+    "=ROUNDDOWN(D11,-1)",
+    "=ROUNDDOWN(D11,0)",
+    "=ROUNDDOWN(D2,-1)",
+    "=ROUNDDOWN(D2,0)",
+    "=ROUNDDOWN(D3,-1)",
+    "=ROUNDDOWN(D3,0)",
+    "=ROUNDDOWN(D4,-1)",
+    "=ROUNDDOWN(D4,0)",
+    "=ROUNDDOWN(D5,-1)",
+    "=ROUNDDOWN(D5,0)",
+    "=ROUNDDOWN(D6,-1)",
+    "=ROUNDDOWN(D6,0)",
+    "=ROUNDDOWN(D7,-1)",
+    "=ROUNDDOWN(D7,0)",
+    "=ROUNDDOWN(D8,-1)",
+    "=ROUNDDOWN(D8,0)",
+    "=ROUNDDOWN(D9,-1)",
+    "=ROUNDDOWN(D9,0)",
+    "=ROUNDUP(D10,0)",
+    "=ROUNDUP(D11,0)",
+    "=ROUNDUP(D2,0)",
+    "=ROUNDUP(D3,0)",
+    "=ROUNDUP(D4,0)",
+    "=ROUNDUP(D5,0)",
+    "=ROUNDUP(D6,0)",
+    "=ROUNDUP(D7,0)",
+    "=ROUNDUP(D8,0)",
+    "=ROUNDUP(D9,0)",
+    "=SUM(D2:D11)",
+    "=SUM(E2:E11)",
+    "=SUM(F2:F11)",
+    "=SUM(G2:G11)",
+    "=SUM(H2:H11)",
+    "=SUM(I2:I11)",
+    "=SUM(J2:J11)",
+    "=SUM(K2:K11)",
+    "=SUMPRODUCT(ROUND(K2:K11,0))"
+  ],
+  "checks": [
+    {
+      "sheet": "금액",
+      "cell": "D2",
+      "label": "단가x수량",
+      "formula": "=B2*C2",
+      "python": 8641.85,
+      "excel": 8641.85,
+      "ok": true
+    },
+    {
+      "sheet": "금액",
+      "cell": "E2",
+      "label": "E열 계산",
+      "formula": "=ROUND(D2,0)",
+      "python": 8642.0,
+      "excel": 8642,
+      "ok": true
+    },
+    {
+      "sheet": "금액",
+      "cell": "F2",
+      "label": "F열 계산",
+      "formula": "=ROUNDUP(D2,0)",
+      "python": 8642.0,
+      "excel": 8642,
+      "ok": true
+    },
+    {
+      "sheet": "금액",
+      "cell": "G2",
+      "label": "G열 계산",
+      "formula": "=ROUNDDOWN(D2,0)",
+      "python": 8641.0,
+      "excel": 8641,
+      "ok": true
+    },
+    {
+      "sheet": "금액",
+      "cell": "H2",
+      "label": "H열 계산",
+      "formula": "=ROUND(D2,-1)",
+      "python": 8640.0,
+      "excel": 8640,
+      "ok": true
+    },
+    {
+      "sheet": "금액",
+      "cell": "I2",
+      "label": "I열 계산",
+      "formula": "=ROUNDDOWN(D2,-1)",
+      "python": 8640.0,
+      "excel": 8640,
+      "ok": true
+    },
+    {
+      "sheet": "금액",
+      "cell": "J2",
+      "label": "J열 계산",
+      "formula": "=ROUND(D2,-2)",
+      "python": 8600.0,
+      "excel": 8600,
+      "ok": true
+    },
+    {
+      "sheet": "금액",
+      "cell": "D3",
+      "label": "단가x수량",
+      "formula": "=B3*C3",
+      "python": 8915.95,
+      "excel": 8915.949999999999,
+      "ok": true
+    },
+    {
+      "sheet": "금액",
+      "cell": "E3",
+      "label": "E열 계산",
+      "formula": "=ROUND(D3,0)",
+      "python": 8916.0,
+      "excel": 8916,
+      "ok": true
+    },
+    {
+      "sheet": "금액",
+      "cell": "F3",
+      "label": "F열 계산",
+      "formula": "=ROUNDUP(D3,0)",
+      "python": 8916.0,
+      "excel": 8916,
+      "ok": true
+    },
+    {
+      "sheet": "금액",
+      "cell": "G3",
+      "label": "G열 계산",
+      "formula": "=ROUNDDOWN(D3,0)",
+      "python": 8915.0,
+      "excel": 8915,
+      "ok": true
+    },
+    {
+      "sheet": "금액",
+      "cell": "H3",
+      "label": "H열 계산",
+      "formula": "=ROUND(D3,-1)",
+      "python": 8920.0,
+      "excel": 8920,
+      "ok": true
+    },
+    {
+      "sheet": "금액",
+      "cell": "I3",
+      "label": "I열 계산",
+      "formula": "=ROUNDDOWN(D3,-1)",
+      "python": 8910.0,
+      "excel": 8910,
+      "ok": true
+    },
+    {
+      "sheet": "금액",
+      "cell": "J3",
+      "label": "J열 계산",
+      "formula": "=ROUND(D3,-2)",
+      "python": 8900.0,
+      "excel": 8900,
+      "ok": true
+    },
+    {
+      "sheet": "금액",
+      "cell": "D4",
+      "label": "단가x수량",
+      "formula": "=B4*C4",
+      "python": 7178.5,
+      "excel": 7178.5,
+      "ok": true
+    },
+    {
+      "sheet": "금액",
+      "cell": "E4",
+      "label": "E열 계산",
+      "formula": "=ROUND(D4,0)",
+      "python": 7179.0,
+      "excel": 7179,
+      "ok": true
+    },
+    {
+      "sheet": "금액",
+      "cell": "F4",
+      "label": "F열 계산",
+      "formula": "=ROUNDUP(D4,0)",
+      "python": 7179.0,
+      "excel": 7179,
+      "ok": true
+    },
+    {
+      "sheet": "금액",
+      "cell": "G4",
+      "label": "G열 계산",
+      "formula": "=ROUNDDOWN(D4,0)",
+      "python": 7178.0,
+      "excel": 7178,
+      "ok": true
+    },
+    {
+      "sheet": "금액",
+      "cell": "H4",
+      "label": "H열 계산",
+      "formula": "=ROUND(D4,-1)",
+      "python": 7180.0,
+      "excel": 7180,
+      "ok": true
+    },
+    {
+      "sheet": "금액",
+      "cell": "I4",
+      "label": "I열 계산",
+      "formula": "=ROUNDDOWN(D4,-1)",
+      "python": 7170.0,
+      "excel": 7170,
+      "ok": true
+    },
+    {
+      "sheet": "금액",
+      "cell": "J4",
+      "label": "J열 계산",
+      "formula": "=ROUND(D4,-2)",
+      "python": 7200.0,
+      "excel": 7200,
+      "ok": true
+    },
+    {
+      "sheet": "금액",
+      "cell": "D5",
+      "label": "단가x수량",
+      "formula": "=B5*C5",
+      "python": 12249.15,
+      "excel": 12249.15,
+      "ok": true
+    },
+    {
+      "sheet": "금액",
+      "cell": "E5",
+      "label": "E열 계산",
+      "formula": "=ROUND(D5,0)",
+      "python": 12249.0,
+      "excel": 12249,
+      "ok": true
+    },
+    {
+      "sheet": "금액",
+      "cell": "F5",
+      "label": "F열 계산",
+      "formula": "=ROUNDUP(D5,0)",
+      "python": 12250.0,
+      "excel": 12250,
+      "ok": true
+    },
+    {
+      "sheet": "금액",
+      "cell": "G5",
+      "label": "G열 계산",
+      "formula": "=ROUNDDOWN(D5,0)",
+      "python": 12249.0,
+      "excel": 12249,
+      "ok": true
+    },
+    {
+      "sheet": "금액",
+      "cell": "H5",
+      "label": "H열 계산",
+      "formula": "=ROUND(D5,-1)",
+      "python": 12250.0,
+      "excel": 12250,
+      "ok": true
+    },
+    {
+      "sheet": "금액",
+      "cell": "I5",
+      "label": "I열 계산",
+      "formula": "=ROUNDDOWN(D5,-1)",
+      "python": 12240.0,
+      "excel": 12240,
+      "ok": true
+    },
+    {
+      "sheet": "금액",
+      "cell": "J5",
+      "label": "J열 계산",
+      "formula": "=ROUND(D5,-2)",
+      "python": 12200.0,
+      "excel": 12200,
+      "ok": true
+    },
+    {
+      "sheet": "금액",
+      "cell": "D6",
+      "label": "단가x수량",
+      "formula": "=B6*C6",
+      "python": 11295.5,
+      "excel": 11295.5,
+      "ok": true
+    },
+    {
+      "sheet": "금액",
+      "cell": "E6",
+      "label": "E열 계산",
+      "formula": "=ROUND(D6,0)",
+      "python": 11296.0,
+      "excel": 11296,
+      "ok": true
+    },
+    {
+      "sheet": "금액",
+      "cell": "F6",
+      "label": "F열 계산",
+      "formula": "=ROUNDUP(D6,0)",
+      "python": 11296.0,
+      "excel": 11296,
+      "ok": true
+    },
+    {
+      "sheet": "금액",
+      "cell": "G6",
+      "label": "G열 계산",
+      "formula": "=ROUNDDOWN(D6,0)",
+      "python": 11295.0,
+      "excel": 11295,
+      "ok": true
+    },
+    {
+      "sheet": "금액",
+      "cell": "H6",
+      "label": "H열 계산",
+      "formula": "=ROUND(D6,-1)",
+      "python": 11300.0,
+      "excel": 11300,
+      "ok": true
+    },
+    {
+      "sheet": "금액",
+      "cell": "I6",
+      "label": "I열 계산",
+      "formula": "=ROUNDDOWN(D6,-1)",
+      "python": 11290.0,
+      "excel": 11290,
+      "ok": true
+    },
+    {
+      "sheet": "금액",
+      "cell": "J6",
+      "label": "J열 계산",
+      "formula": "=ROUND(D6,-2)",
+      "python": 11300.0,
+      "excel": 11300,
+      "ok": true
+    },
+    {
+      "sheet": "금액",
+      "cell": "D7",
+      "label": "단가x수량",
+      "formula": "=B7*C7",
+      "python": 13326.75,
+      "excel": 13326.75,
+      "ok": true
+    },
+    {
+      "sheet": "금액",
+      "cell": "E7",
+      "label": "E열 계산",
+      "formula": "=ROUND(D7,0)",
+      "python": 13327.0,
+      "excel": 13327,
+      "ok": true
+    },
+    {
+      "sheet": "금액",
+      "cell": "F7",
+      "label": "F열 계산",
+      "formula": "=ROUNDUP(D7,0)",
+      "python": 13327.0,
+      "excel": 13327,
+      "ok": true
+    },
+    {
+      "sheet": "금액",
+      "cell": "G7",
+      "label": "G열 계산",
+      "formula": "=ROUNDDOWN(D7,0)",
+      "python": 13326.0,
+      "excel": 13326,
+      "ok": true
+    },
+    {
+      "sheet": "금액",
+      "cell": "H7",
+      "label": "H열 계산",
+      "formula": "=ROUND(D7,-1)",
+      "python": 13330.0,
+      "excel": 13330,
+      "ok": true
+    },
+    {
+      "sheet": "금액",
+      "cell": "I7",
+      "label": "I열 계산",
+      "formula": "=ROUNDDOWN(D7,-1)",
+      "python": 13320.0,
+      "excel": 13320,
+      "ok": true
+    },
+    {
+      "sheet": "금액",
+      "cell": "J7",
+      "label": "J열 계산",
+      "formula": "=ROUND(D7,-2)",
+      "python": 13300.0,
+      "excel": 13300,
+      "ok": true
+    },
+    {
+      "sheet": "금액",
+      "cell": "D8",
+      "label": "단가x수량",
+      "formula": "=B8*C8",
+      "python": 13052.85,
+      "excel": 13052.849999999999,
+      "ok": true
+    },
+    {
+      "sheet": "금액",
+      "cell": "E8",
+      "label": "E열 계산",
+      "formula": "=ROUND(D8,0)",
+      "python": 13053.0,
+      "excel": 13053,
+      "ok": true
+    },
+    {
+      "sheet": "금액",
+      "cell": "F8",
+      "label": "F열 계산",
+      "formula": "=ROUNDUP(D8,0)",
+      "python": 13053.0,
+      "excel": 13053,
+      "ok": true
+    },
+    {
+      "sheet": "금액",
+      "cell": "G8",
+      "label": "G열 계산",
+      "formula": "=ROUNDDOWN(D8,0)",
+      "python": 13052.0,
+      "excel": 13052,
+      "ok": true
+    },
+    {
+      "sheet": "금액",
+      "cell": "H8",
+      "label": "H열 계산",
+      "formula": "=ROUND(D8,-1)",
+      "python": 13050.0,
+      "excel": 13050,
+      "ok": true
+    },
+    {
+      "sheet": "금액",
+      "cell": "I8",
+      "label": "I열 계산",
+      "formula": "=ROUNDDOWN(D8,-1)",
+      "python": 13050.0,
+      "excel": 13050,
+      "ok": true
+    },
+    {
+      "sheet": "금액",
+      "cell": "J8",
+      "label": "J열 계산",
+      "formula": "=ROUND(D8,-2)",
+      "python": 13100.0,
+      "excel": 13100,
+      "ok": true
+    },
+    {
+      "sheet": "금액",
+      "cell": "D9",
+      "label": "단가x수량",
+      "formula": "=B9*C9",
+      "python": 11894.05,
+      "excel": 11894.05,
+      "ok": true
+    },
+    {
+      "sheet": "금액",
+      "cell": "E9",
+      "label": "E열 계산",
+      "formula": "=ROUND(D9,0)",
+      "python": 11894.0,
+      "excel": 11894,
+      "ok": true
+    },
+    {
+      "sheet": "금액",
+      "cell": "F9",
+      "label": "F열 계산",
+      "formula": "=ROUNDUP(D9,0)",
+      "python": 11895.0,
+      "excel": 11895,
+      "ok": true
+    },
+    {
+      "sheet": "금액",
+      "cell": "G9",
+      "label": "G열 계산",
+      "formula": "=ROUNDDOWN(D9,0)",
+      "python": 11894.0,
+      "excel": 11894,
+      "ok": true
+    },
+    {
+      "sheet": "금액",
+      "cell": "H9",
+      "label": "H열 계산",
+      "formula": "=ROUND(D9,-1)",
+      "python": 11890.0,
+      "excel": 11890,
+      "ok": true
+    },
+    {
+      "sheet": "금액",
+      "cell": "I9",
+      "label": "I열 계산",
+      "formula": "=ROUNDDOWN(D9,-1)",
+      "python": 11890.0,
+      "excel": 11890,
+      "ok": true
+    },
+    {
+      "sheet": "금액",
+      "cell": "J9",
+      "label": "J열 계산",
+      "formula": "=ROUND(D9,-2)",
+      "python": 11900.0,
+      "excel": 11900,
+      "ok": true
+    },
+    {
+      "sheet": "금액",
+      "cell": "D10",
+      "label": "단가x수량",
+      "formula": "=B10*C10",
+      "python": 15473.5,
+      "excel": 15473.5,
+      "ok": true
+    },
+    {
+      "sheet": "금액",
+      "cell": "E10",
+      "label": "E열 계산",
+      "formula": "=ROUND(D10,0)",
+      "python": 15474.0,
+      "excel": 15474,
+      "ok": true
+    },
+    {
+      "sheet": "금액",
+      "cell": "F10",
+      "label": "F열 계산",
+      "formula": "=ROUNDUP(D10,0)",
+      "python": 15474.0,
+      "excel": 15474,
+      "ok": true
+    },
+    {
+      "sheet": "금액",
+      "cell": "G10",
+      "label": "G열 계산",
+      "formula": "=ROUNDDOWN(D10,0)",
+      "python": 15473.0,
+      "excel": 15473,
+      "ok": true
+    },
+    {
+      "sheet": "금액",
+      "cell": "H10",
+      "label": "H열 계산",
+      "formula": "=ROUND(D10,-1)",
+      "python": 15470.0,
+      "excel": 15470,
+      "ok": true
+    },
+    {
+      "sheet": "금액",
+      "cell": "I10",
+      "label": "I열 계산",
+      "formula": "=ROUNDDOWN(D10,-1)",
+      "python": 15470.0,
+      "excel": 15470,
+      "ok": true
+    },
+    {
+      "sheet": "금액",
+      "cell": "J10",
+      "label": "J열 계산",
+      "formula": "=ROUND(D10,-2)",
+      "python": 15500.0,
+      "excel": 15500,
+      "ok": true
+    },
+    {
+      "sheet": "금액",
+      "cell": "D11",
+      "label": "단가x수량",
+      "formula": "=B11*C11",
+      "python": 9298.85,
+      "excel": 9298.85,
+      "ok": true
+    },
+    {
+      "sheet": "금액",
+      "cell": "E11",
+      "label": "E열 계산",
+      "formula": "=ROUND(D11,0)",
+      "python": 9299.0,
+      "excel": 9299,
+      "ok": true
+    },
+    {
+      "sheet": "금액",
+      "cell": "F11",
+      "label": "F열 계산",
+      "formula": "=ROUNDUP(D11,0)",
+      "python": 9299.0,
+      "excel": 9299,
+      "ok": true
+    },
+    {
+      "sheet": "금액",
+      "cell": "G11",
+      "label": "G열 계산",
+      "formula": "=ROUNDDOWN(D11,0)",
+      "python": 9298.0,
+      "excel": 9298,
+      "ok": true
+    },
+    {
+      "sheet": "금액",
+      "cell": "H11",
+      "label": "H열 계산",
+      "formula": "=ROUND(D11,-1)",
+      "python": 9300.0,
+      "excel": 9300,
+      "ok": true
+    },
+    {
+      "sheet": "금액",
+      "cell": "I11",
+      "label": "I열 계산",
+      "formula": "=ROUNDDOWN(D11,-1)",
+      "python": 9290.0,
+      "excel": 9290,
+      "ok": true
+    },
+    {
+      "sheet": "금액",
+      "cell": "J11",
+      "label": "J열 계산",
+      "formula": "=ROUND(D11,-2)",
+      "python": 9300.0,
+      "excel": 9300,
+      "ok": true
+    },
+    {
+      "sheet": "금액",
+      "cell": "D12",
+      "label": "실제 합계",
+      "formula": "=SUM(D2:D11)",
+      "python": 111326.95,
+      "excel": 111326.95,
+      "ok": true
+    },
+    {
+      "sheet": "금액",
+      "cell": "K12",
+      "label": "셀 서식만 바꾼 열의 합계(실제 값 그대로)",
+      "formula": "=SUM(K2:K11)",
+      "python": 111326.95,
+      "excel": 111326.95,
+      "ok": true
+    },
+    {
+      "sheet": "금액",
+      "cell": "E12",
+      "label": "ROUND 한 값의 합계",
+      "formula": "=SUM(E2:E11)",
+      "python": 111329.0,
+      "excel": 111329,
+      "ok": true
+    },
+    {
+      "sheet": "금액",
+      "cell": "K13",
+      "label": "표시된 정수끼리 더한 합계",
+      "formula": "=SUMPRODUCT(ROUND(K2:K11,0))",
+      "python": 111329.0,
+      "excel": 111329,
+      "ok": true
+    },
+    {
+      "sheet": "금액",
+      "cell": "K14",
+      "label": "표시 합계와 실제 합계 차이",
+      "formula": "=K13-K12",
+      "python": 2.0500000000029104,
+      "excel": 2.0500000000029104,
+      "ok": true
+    },
+    {
+      "sheet": "금액",
+      "cell": "E12",
+      "label": "E열 합계",
+      "formula": "=SUM(E2:E11)",
+      "python": 111329.0,
+      "excel": 111329,
+      "ok": true
+    },
+    {
+      "sheet": "금액",
+      "cell": "F12",
+      "label": "F열 합계",
+      "formula": "=SUM(F2:F11)",
+      "python": 111331.0,
+      "excel": 111331,
+      "ok": true
+    },
+    {
+      "sheet": "금액",
+      "cell": "G12",
+      "label": "G열 합계",
+      "formula": "=SUM(G2:G11)",
+      "python": 111321.0,
+      "excel": 111321,
+      "ok": true
+    },
+    {
+      "sheet": "금액",
+      "cell": "H12",
+      "label": "H열 합계",
+      "formula": "=SUM(H2:H11)",
+      "python": 111330.0,
+      "excel": 111330,
+      "ok": true
+    },
+    {
+      "sheet": "금액",
+      "cell": "I12",
+      "label": "I열 합계",
+      "formula": "=SUM(I2:I11)",
+      "python": 111270.0,
+      "excel": 111270,
+      "ok": true
+    },
+    {
+      "sheet": "금액",
+      "cell": "J12",
+      "label": "J열 합계",
+      "formula": "=SUM(J2:J11)",
+      "python": 111300.0,
+      "excel": 111300,
+      "ok": true
+    }
+  ]
+}

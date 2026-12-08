@@ -1,0 +1,32 @@
+{
+  "slug": "03_vlookup_na",
+  "tool": "excel",
+  "xlsx": "03_vlookup_na.xlsx",
+  "doc_url": "https://excel.cloud.microsoft/open/onedrive/?docId=117138A411615F86%21sf64016dda9f74c6f87cee8c5e02ee4f5&driveId=117138A411615F86",
+  "shots": [
+    {
+      "name": "01_na",
+      "desc": "코드가 상품표에 있는데 #N/A 가 뜬 화면",
+      "sheet": "주문",
+      "range": "B3"
+    },
+    {
+      "name": "02_table",
+      "desc": "상품표에 같은 코드가 있는 것을 확인한 화면",
+      "sheet": "상품표",
+      "range": "A5"
+    },
+    {
+      "name": "03_len",
+      "desc": "LEN 으로 보면 문제 코드만 글자 수가 1 큰 화면",
+      "sheet": "주문",
+      "range": "D3"
+    },
+    {
+      "name": "04_trim",
+      "desc": "TRIM 을 넣어 상품명이 나온 화면",
+      "sheet": "주문",
+      "range": "C3"
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "slug": "pdf_text_extract",
+  "tool": "gdrive",
+  "xlsx": "",
+  "doc_url": "https://drive.google.com/file/d/1dEZ2K3bENdXL-O7i4nCJ8achS_TvfZO9/view",
+  "pdfs": [
+    "sample_text.pdf",
+    "sample_scan.pdf"
+  ],
+  "source_text": "원문.txt",
+  "shots": [
+    {
+      "name": "10_drive_open_with",
+      "desc": "드라이브에서 PDF 우클릭 > 연결 앱 > Google 문서 메뉴",
+      "needs_ui": true,
+      "steps": [
+        "구글 드라이브에 sample_text.pdf 업로드",
+        "파일 우클릭 > 연결 앱 > Google 문서 클릭 직전 메뉴 화면 캡처(계정 가리기)"
+      ]
+    },
+    {
+      "name": "11_text_pdf_result",
+      "desc": "글자 PDF 를 Google 문서로 연 결과(글자·표)",
+      "needs_ui": true,
+      "steps": [
+        "sample_text.pdf 를 Google 문서로 열기",
+        "1쪽과 표가 있는 2쪽을 캡처"
+      ]
+    },
+    {
+      "name": "12_scan_pdf_result",
+      "desc": "스캔형 PDF 를 Google 문서로 연 결과(이미지 아래 인식된 글자)",
+      "needs_ui": true,
+      "steps": [
+        "sample_scan.pdf 를 같은 방법으로 Google 문서로 열기",
+        "결과 상단과 인식된 글자 부분 캡처"
+      ]
+    },
+    {
+      "name": "13_table_broken",
+      "desc": "표가 흐트러지거나 글자가 틀린 부분",
+      "needs_ui": true,
+      "steps": [
+        "스캔 PDF 결과의 표 부분을 원문.txt 와 비교",
+        "달라진 부분이 보이게 캡처"
+      ]
+    }
+  ],
+  "file": "sample_text.pdf"
+}

@@ -1,0 +1,70 @@
+{
+  "slug": "gsheet_checkbox_todo",
+  "tool": "gsheet",
+  "xlsx": "gsheet_checkbox_todo.xlsx",
+  "doc_url": "https://docs.google.com/spreadsheets/d/1w_v3XBaAgUXGanoZjBBoYNI91DTGa8pKDlUMVYYZHpA/edit",
+  "shots": [
+    {
+      "name": "01_list",
+      "desc": "할 일 12개와 완료 열의 TRUE/FALSE 값",
+      "sheet": "할일",
+      "range": "A1:D13"
+    },
+    {
+      "name": "02_count",
+      "desc": "COUNTIF(범위,TRUE)로 센 완료 개수와 남은 개수",
+      "sheet": "할일",
+      "range": "F1:G4"
+    },
+    {
+      "name": "03_progress",
+      "desc": "완료 개수 ÷ 전체로 계산한 진행률(7/12)",
+      "sheet": "할일",
+      "range": "G5"
+    },
+    {
+      "name": "04_bar",
+      "desc": "REPT 로 만든 진행 막대",
+      "sheet": "할일",
+      "range": "G7"
+    },
+    {
+      "name": "10_insert_checkbox",
+      "desc": "삽입 > 체크박스 메뉴",
+      "needs_ui": true,
+      "steps": [
+        "A2:A13 범위를 선택",
+        "메뉴 삽입 > 체크박스 클릭",
+        "TRUE 칸은 체크되고 FALSE 칸은 빈 상자가 된 화면 캡처"
+      ]
+    },
+    {
+      "name": "11_cell_value",
+      "desc": "체크된 칸을 선택했을 때 수식 입력줄에 보이는 TRUE",
+      "needs_ui": true,
+      "steps": [
+        "A2 칸 클릭",
+        "수식 입력줄에 TRUE 가 보이는 화면 캡처"
+      ]
+    },
+    {
+      "name": "12_cf_strike",
+      "desc": "조건부 서식에서 맞춤 수식 =$A2=TRUE 와 취소선 설정",
+      "needs_ui": true,
+      "steps": [
+        "B2:B13 선택 후 서식 > 조건부 서식",
+        "'맞춤 수식'에 =$A2=TRUE 입력, 서식 스타일에서 취소선 선택",
+        "설정 창 캡처"
+      ]
+    },
+    {
+      "name": "13_result",
+      "desc": "체크하면 줄에 취소선이 그어진 결과",
+      "needs_ui": true,
+      "steps": [
+        "A4 체크박스를 클릭해 체크",
+        "B4 가 취소선으로 바뀌고 완료 개수가 8로 늘어난 화면 캡처(캡처 후 다시 해제)"
+      ]
+    }
+  ]
+}

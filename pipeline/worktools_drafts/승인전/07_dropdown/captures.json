@@ -1,0 +1,61 @@
+{
+  "tool": "Microsoft 365 웹 엑셀",
+  "shots": [
+    {
+      "file": "captures/01_tasks.jpg",
+      "desc": "상태 칸이 글자로 들어 있는 업무표 10줄",
+      "masked": true,
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "captures/02_list_sheet.jpg",
+      "desc": "드롭다운에 쓸 상태 목록 시트(범위 방식과 표 방식)",
+      "masked": true,
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "captures/03_not_in_list.jpg",
+      "desc": "'진행중' 처럼 목록에 없는 값이 섞인 줄을 COUNTIF 로 찾아낸 화면",
+      "masked": true,
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "captures/04_counts.jpg",
+      "desc": "상태별 건수를 COUNTIF 로 센 화면",
+      "masked": true,
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "captures/05_validation_dialog.jpg",
+      "desc": "데이터 유효성 검사 창에서 허용 '목록', 원본을 고른 화면",
+      "masked": false,
+      "ok": false,
+      "error": "actions 없음"
+    },
+    {
+      "file": "captures/06_dropdown_open.jpg",
+      "desc": "상태 칸을 눌러 드롭다운이 펼쳐진 화면",
+      "masked": false,
+      "ok": false,
+      "error": "actions 없음"
+    },
+    {
+      "file": "captures/07_error_alert.jpg",
+      "desc": "목록에 없는 값을 넣었을 때 경고창이 뜬 화면",
+      "masked": false,
+      "ok": false,
+      "error": "actions 없음"
+    },
+    {
+      "file": "captures/08_range_not_follow.jpg",
+      "desc": "목록 시트 A5에 '검토'를 추가했는데 범위 방식 드롭다운에는 안 나오는 화면",
+      "masked": false,
+      "ok": false,
+      "error": "actions 없음"
+    }
+  ]
+}

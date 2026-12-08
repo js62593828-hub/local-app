@@ -1,0 +1,139 @@
+{
+  "ok": true,
+  "excel_version": "16.0",
+  "tool": "excel",
+  "formulas": [
+    "=COUNTIF(C2:C11,\"보류\")",
+    "=COUNTIF(C2:C11,\"완료\")",
+    "=COUNTIF(C2:C11,\"진행\")",
+    "=IF(COUNTIF(목록!$A$2:$A$4,C10)>0,\"허용\",\"목록에 없음\")",
+    "=IF(COUNTIF(목록!$A$2:$A$4,C11)>0,\"허용\",\"목록에 없음\")",
+    "=IF(COUNTIF(목록!$A$2:$A$4,C2)>0,\"허용\",\"목록에 없음\")",
+    "=IF(COUNTIF(목록!$A$2:$A$4,C3)>0,\"허용\",\"목록에 없음\")",
+    "=IF(COUNTIF(목록!$A$2:$A$4,C4)>0,\"허용\",\"목록에 없음\")",
+    "=IF(COUNTIF(목록!$A$2:$A$4,C5)>0,\"허용\",\"목록에 없음\")",
+    "=IF(COUNTIF(목록!$A$2:$A$4,C6)>0,\"허용\",\"목록에 없음\")",
+    "=IF(COUNTIF(목록!$A$2:$A$4,C7)>0,\"허용\",\"목록에 없음\")",
+    "=IF(COUNTIF(목록!$A$2:$A$4,C8)>0,\"허용\",\"목록에 없음\")",
+    "=IF(COUNTIF(목록!$A$2:$A$4,C9)>0,\"허용\",\"목록에 없음\")"
+  ],
+  "checks": [
+    {
+      "sheet": "업무표",
+      "cell": "E2",
+      "label": "'진행' 가 목록에 있는지",
+      "formula": "=IF(COUNTIF(목록!$A$2:$A$4,C2)>0,\"허용\",\"목록에 없음\")",
+      "python": "허용",
+      "excel": "허용",
+      "ok": true
+    },
+    {
+      "sheet": "업무표",
+      "cell": "E3",
+      "label": "'완료' 가 목록에 있는지",
+      "formula": "=IF(COUNTIF(목록!$A$2:$A$4,C3)>0,\"허용\",\"목록에 없음\")",
+      "python": "허용",
+      "excel": "허용",
+      "ok": true
+    },
+    {
+      "sheet": "업무표",
+      "cell": "E4",
+      "label": "'보류' 가 목록에 있는지",
+      "formula": "=IF(COUNTIF(목록!$A$2:$A$4,C4)>0,\"허용\",\"목록에 없음\")",
+      "python": "허용",
+      "excel": "허용",
+      "ok": true
+    },
+    {
+      "sheet": "업무표",
+      "cell": "E5",
+      "label": "'완료' 가 목록에 있는지",
+      "formula": "=IF(COUNTIF(목록!$A$2:$A$4,C5)>0,\"허용\",\"목록에 없음\")",
+      "python": "허용",
+      "excel": "허용",
+      "ok": true
+    },
+    {
+      "sheet": "업무표",
+      "cell": "E6",
+      "label": "'진행' 가 목록에 있는지",
+      "formula": "=IF(COUNTIF(목록!$A$2:$A$4,C6)>0,\"허용\",\"목록에 없음\")",
+      "python": "허용",
+      "excel": "허용",
+      "ok": true
+    },
+    {
+      "sheet": "업무표",
+      "cell": "E7",
+      "label": "'진행중' 가 목록에 있는지",
+      "formula": "=IF(COUNTIF(목록!$A$2:$A$4,C7)>0,\"허용\",\"목록에 없음\")",
+      "python": "목록에 없음",
+      "excel": "목록에 없음",
+      "ok": true
+    },
+    {
+      "sheet": "업무표",
+      "cell": "E8",
+      "label": "'완료' 가 목록에 있는지",
+      "formula": "=IF(COUNTIF(목록!$A$2:$A$4,C8)>0,\"허용\",\"목록에 없음\")",
+      "python": "허용",
+      "excel": "허용",
+      "ok": true
+    },
+    {
+      "sheet": "업무표",
+      "cell": "E9",
+      "label": "'진행' 가 목록에 있는지",
+      "formula": "=IF(COUNTIF(목록!$A$2:$A$4,C9)>0,\"허용\",\"목록에 없음\")",
+      "python": "허용",
+      "excel": "허용",
+      "ok": true
+    },
+    {
+      "sheet": "업무표",
+      "cell": "E10",
+      "label": "'보류' 가 목록에 있는지",
+      "formula": "=IF(COUNTIF(목록!$A$2:$A$4,C10)>0,\"허용\",\"목록에 없음\")",
+      "python": "허용",
+      "excel": "허용",
+      "ok": true
+    },
+    {
+      "sheet": "업무표",
+      "cell": "E11",
+      "label": "'완료' 가 목록에 있는지",
+      "formula": "=IF(COUNTIF(목록!$A$2:$A$4,C11)>0,\"허용\",\"목록에 없음\")",
+      "python": "허용",
+      "excel": "허용",
+      "ok": true
+    },
+    {
+      "sheet": "업무표",
+      "cell": "C13",
+      "label": "진행 건수",
+      "formula": "=COUNTIF(C2:C11,\"진행\")",
+      "python": 3,
+      "excel": 3,
+      "ok": true
+    },
+    {
+      "sheet": "업무표",
+      "cell": "C14",
+      "label": "완료 건수",
+      "formula": "=COUNTIF(C2:C11,\"완료\")",
+      "python": 4,
+      "excel": 4,
+      "ok": true
+    },
+    {
+      "sheet": "업무표",
+      "cell": "C15",
+      "label": "보류 건수",
+      "formula": "=COUNTIF(C2:C11,\"보류\")",
+      "python": 2,
+      "excel": 2,
+      "ok": true
+    }
+  ]
+}

@@ -1,0 +1,63 @@
+{
+  "slug": "09_leading_zero",
+  "tool": "excel",
+  "xlsx": "09_leading_zero.xlsx",
+  "doc_url": "https://excel.cloud.microsoft/open/onedrive/?docId=117138A411615F86%21se2613d196d8a45848ae14b51ca61966e&driveId=117138A411615F86",
+  "shots": [
+    {
+      "name": "01_zero_lost",
+      "desc": "00123 을 입력했더니 123 으로 0 이 사라진 사번 칸",
+      "sheet": "사번표",
+      "range": "A1:B6"
+    },
+    {
+      "name": "02_methods",
+      "desc": "방법 A·B·C 로 0 을 지킨 사번 칸 비교",
+      "sheet": "사번표",
+      "range": "B1:E6"
+    },
+    {
+      "name": "03_len_isnumber",
+      "desc": "LEN·ISNUMBER 로 보이는 값과 실제 값이 다름을 확인한 화면",
+      "sheet": "사번표",
+      "range": "H1:M4"
+    },
+    {
+      "name": "04_zip",
+      "desc": "우편번호 04524 도 0 이 사라지고 서식으로 되살린 비교",
+      "sheet": "사번표",
+      "range": "F1:G6"
+    },
+    {
+      "name": "05_vlookup_na",
+      "desc": "텍스트 사번 표를 숫자 사번으로 VLOOKUP 하면 #N/A 가 나는 화면",
+      "sheet": "조회",
+      "range": "A1:D4"
+    },
+    {
+      "name": "06_format_dialog",
+      "desc": "셀 서식 창의 사용자 지정에서 00000 을 입력한 화면",
+      "sheet": "사번표",
+      "range": "D2:D11",
+      "needs_ui": true,
+      "steps": [
+        "D2:D11 선택",
+        "Ctrl+1 또는 홈 탭 > 서식 > 셀 서식 클릭",
+        "표시 형식 > 사용자 지정 선택",
+        "형식 칸에 00000 입력"
+      ]
+    },
+    {
+      "name": "07_text_format",
+      "desc": "셀 서식 창에서 '텍스트'를 고른 화면",
+      "sheet": "사번표",
+      "range": "C2:C11",
+      "needs_ui": true,
+      "steps": [
+        "C2:C11 선택",
+        "홈 탭의 표시 형식 드롭다운 클릭",
+        "텍스트 선택"
+      ]
+    }
+  ]
+}

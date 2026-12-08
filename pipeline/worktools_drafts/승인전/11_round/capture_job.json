@@ -1,0 +1,43 @@
+{
+  "slug": "11_round",
+  "tool": "excel",
+  "xlsx": "11_round.xlsx",
+  "doc_url": "https://excel.cloud.microsoft/open/onedrive/?docId=117138A411615F86%21sac91213e7d954ab08604c1233af3430b&driveId=117138A411615F86",
+  "shots": [
+    {
+      "name": "01_compare",
+      "desc": "금액 하나를 ROUND·ROUNDUP·ROUNDDOWN 으로 처리한 값 비교표",
+      "sheet": "금액",
+      "range": "A1:J6"
+    },
+    {
+      "name": "02_format_only",
+      "desc": "셀 서식만 정수로 바꾼 열(화면은 정수, 실제 값은 소수)",
+      "sheet": "금액",
+      "range": "K2:K6"
+    },
+    {
+      "name": "03_total_gap",
+      "desc": "셀 서식만 바꾼 열의 합계와 표시 값끼리 더한 합계가 다른 화면",
+      "sheet": "금액",
+      "range": "J12:K14"
+    },
+    {
+      "name": "04_negative",
+      "desc": "자릿수를 -1, -2 로 주면 십·백 원 단위로 처리되는 결과",
+      "sheet": "금액",
+      "range": "H1:J6"
+    },
+    {
+      "name": "05_format_dialog",
+      "desc": "셀 서식 창에서 소수 자릿수만 0으로 줄이는 화면",
+      "sheet": "금액",
+      "range": "K2:K11",
+      "needs_ui": true,
+      "steps": [
+        "K2:K11 선택",
+        "홈 탭에서 소수 자릿수 줄임 클릭(또는 셀 서식 > 숫자 > 소수 자릿수 0)"
+      ]
+    }
+  ]
+}

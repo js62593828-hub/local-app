@@ -1,0 +1,38 @@
+{
+  "slug": "04_text_join",
+  "tool": "excel",
+  "xlsx": "04_text_join.xlsx",
+  "doc_url": "https://excel.cloud.microsoft/open/onedrive/?docId=117138A411615F86%21s80048f254f994397be68279539505b35&driveId=117138A411615F86",
+  "shots": [
+    {
+      "name": "01_source",
+      "desc": "이름·부서·직급·입사일이 따로 들어 있는 원본 표",
+      "sheet": "직원",
+      "range": "A1:D9"
+    },
+    {
+      "name": "02_amp",
+      "desc": "& 로 합쳤더니 입사일이 45000대 숫자로 바뀌고 빈 직급 자리에 쉼표가 남은 화면",
+      "sheet": "직원",
+      "range": "D2:E4"
+    },
+    {
+      "name": "03_concat",
+      "desc": "CONCAT 도 & 와 같은 결과가 나오는 화면",
+      "sheet": "직원",
+      "range": "E3:F3"
+    },
+    {
+      "name": "04_textjoin",
+      "desc": "TEXTJOIN 은 빈 직급 칸을 건너뛰어 쉼표가 겹치지 않는 화면",
+      "sheet": "직원",
+      "range": "E3:G3"
+    },
+    {
+      "name": "05_text_fix",
+      "desc": "TEXT(날짜,\"yyyy-mm-dd\") 로 날짜가 제 모양으로 합쳐진 화면",
+      "sheet": "직원",
+      "range": "H2:I6"
+    }
+  ]
+}

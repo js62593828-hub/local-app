@@ -1,0 +1,33 @@
+{
+  "tool": "Microsoft 365 웹 엑셀",
+  "shots": [
+    {
+      "file": "captures/01_na.jpg",
+      "desc": "코드가 상품표에 있는데 #N/A 가 뜬 화면",
+      "masked": true,
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "captures/02_table.jpg",
+      "desc": "상품표에 같은 코드가 있는 것을 확인한 화면",
+      "masked": true,
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "captures/03_len.jpg",
+      "desc": "LEN 으로 보면 문제 코드만 글자 수가 1 큰 화면",
+      "masked": true,
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "captures/04_trim.jpg",
+      "desc": "TRIM 을 넣어 상품명이 나온 화면",
+      "masked": true,
+      "ok": true,
+      "error": ""
+    }
+  ]
+}

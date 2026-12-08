@@ -1,0 +1,229 @@
+{
+  "ok": true,
+  "excel_version": "16.0",
+  "tool": "gsheet",
+  "formulas": [
+    "=COUNTIF(H2:H9,\"A\")",
+    "=D2*E2",
+    "=D3*E3",
+    "=D4*E4",
+    "=D5*E5",
+    "=D6*E6",
+    "=D7*E7",
+    "=D8*E8",
+    "=D9*E9",
+    "=IF(F2>=1000000,\"A\",IF(F2>=500000,\"B\",\"C\"))",
+    "=IF(F3>=1000000,\"A\",IF(F3>=500000,\"B\",\"C\"))",
+    "=IF(F4>=1000000,\"A\",IF(F4>=500000,\"B\",\"C\"))",
+    "=IF(F5>=1000000,\"A\",IF(F5>=500000,\"B\",\"C\"))",
+    "=IF(F6>=1000000,\"A\",IF(F6>=500000,\"B\",\"C\"))",
+    "=IF(F7>=1000000,\"A\",IF(F7>=500000,\"B\",\"C\"))",
+    "=IF(F8>=1000000,\"A\",IF(F8>=500000,\"B\",\"C\"))",
+    "=IF(F9>=1000000,\"A\",IF(F9>=500000,\"B\",\"C\"))",
+    "=IFERROR(VLOOKUP(\"프린터\",C2:E9,3,FALSE),\"없음\")",
+    "=SUM(F2:F9)",
+    "=SUMIFS(F2:F9,A2:A9,\">=\"&DATE(2026,11,1),A2:A9,\"<\"&DATE(2026,12,1))",
+    "=SUMIFS(F2:F9,B2:B9,\"서울\")",
+    "=VLOOKUP(\"키보드\",C2:E9,3,FALSE)"
+  ],
+  "checks": [
+    {
+      "sheet": "판매",
+      "cell": "F2",
+      "label": "노트북 금액",
+      "formula": "=D2*E2",
+      "python": 3600000,
+      "excel": 3600000,
+      "ok": true
+    },
+    {
+      "sheet": "판매",
+      "cell": "F3",
+      "label": "모니터 금액",
+      "formula": "=D3*E3",
+      "python": 1400000,
+      "excel": 1400000,
+      "ok": true
+    },
+    {
+      "sheet": "판매",
+      "cell": "F4",
+      "label": "키보드 금액",
+      "formula": "=D4*E4",
+      "python": 450000,
+      "excel": 450000,
+      "ok": true
+    },
+    {
+      "sheet": "판매",
+      "cell": "F5",
+      "label": "노트북 금액",
+      "formula": "=D5*E5",
+      "python": 2400000,
+      "excel": 2400000,
+      "ok": true
+    },
+    {
+      "sheet": "판매",
+      "cell": "F6",
+      "label": "키보드 금액",
+      "formula": "=D6*E6",
+      "python": 360000,
+      "excel": 360000,
+      "ok": true
+    },
+    {
+      "sheet": "판매",
+      "cell": "F7",
+      "label": "모니터 금액",
+      "formula": "=D7*E7",
+      "python": 1120000,
+      "excel": 1120000,
+      "ok": true
+    },
+    {
+      "sheet": "판매",
+      "cell": "F8",
+      "label": "모니터 금액",
+      "formula": "=D8*E8",
+      "python": 1680000,
+      "excel": 1680000,
+      "ok": true
+    },
+    {
+      "sheet": "판매",
+      "cell": "F9",
+      "label": "노트북 금액",
+      "formula": "=D9*E9",
+      "python": 1200000,
+      "excel": 1200000,
+      "ok": true
+    },
+    {
+      "sheet": "판매",
+      "cell": "H2",
+      "label": "등급",
+      "formula": "=IF(F2>=1000000,\"A\",IF(F2>=500000,\"B\",\"C\"))",
+      "python": "A",
+      "excel": "A",
+      "ok": true
+    },
+    {
+      "sheet": "판매",
+      "cell": "H3",
+      "label": "등급",
+      "formula": "=IF(F3>=1000000,\"A\",IF(F3>=500000,\"B\",\"C\"))",
+      "python": "A",
+      "excel": "A",
+      "ok": true
+    },
+    {
+      "sheet": "판매",
+      "cell": "H4",
+      "label": "등급",
+      "formula": "=IF(F4>=1000000,\"A\",IF(F4>=500000,\"B\",\"C\"))",
+      "python": "C",
+      "excel": "C",
+      "ok": true
+    },
+    {
+      "sheet": "판매",
+      "cell": "H5",
+      "label": "등급",
+      "formula": "=IF(F5>=1000000,\"A\",IF(F5>=500000,\"B\",\"C\"))",
+      "python": "A",
+      "excel": "A",
+      "ok": true
+    },
+    {
+      "sheet": "판매",
+      "cell": "H6",
+      "label": "등급",
+      "formula": "=IF(F6>=1000000,\"A\",IF(F6>=500000,\"B\",\"C\"))",
+      "python": "C",
+      "excel": "C",
+      "ok": true
+    },
+    {
+      "sheet": "판매",
+      "cell": "H7",
+      "label": "등급",
+      "formula": "=IF(F7>=1000000,\"A\",IF(F7>=500000,\"B\",\"C\"))",
+      "python": "A",
+      "excel": "A",
+      "ok": true
+    },
+    {
+      "sheet": "판매",
+      "cell": "H8",
+      "label": "등급",
+      "formula": "=IF(F8>=1000000,\"A\",IF(F8>=500000,\"B\",\"C\"))",
+      "python": "A",
+      "excel": "A",
+      "ok": true
+    },
+    {
+      "sheet": "판매",
+      "cell": "H9",
+      "label": "등급",
+      "formula": "=IF(F9>=1000000,\"A\",IF(F9>=500000,\"B\",\"C\"))",
+      "python": "A",
+      "excel": "A",
+      "ok": true
+    },
+    {
+      "sheet": "판매",
+      "cell": "K2",
+      "label": "전체 합계",
+      "formula": "=SUM(F2:F9)",
+      "python": 12210000,
+      "excel": 12210000,
+      "ok": true
+    },
+    {
+      "sheet": "판매",
+      "cell": "K3",
+      "label": "서울 합계",
+      "formula": "=SUMIFS(F2:F9,B2:B9,\"서울\")",
+      "python": 6370000,
+      "excel": 6370000,
+      "ok": true
+    },
+    {
+      "sheet": "판매",
+      "cell": "K4",
+      "label": "11월 합계",
+      "formula": "=SUMIFS(F2:F9,A2:A9,\">=\"&DATE(2026,11,1),A2:A9,\"<\"&DATE(2026,12,1))",
+      "python": 5560000,
+      "excel": 5560000,
+      "ok": true
+    },
+    {
+      "sheet": "판매",
+      "cell": "K5",
+      "label": "키보드 단가",
+      "formula": "=VLOOKUP(\"키보드\",C2:E9,3,FALSE)",
+      "python": 45000,
+      "excel": 45000,
+      "ok": true
+    },
+    {
+      "sheet": "판매",
+      "cell": "K6",
+      "label": "A등급 건수",
+      "formula": "=COUNTIF(H2:H9,\"A\")",
+      "python": 6,
+      "excel": 6,
+      "ok": true
+    },
+    {
+      "sheet": "판매",
+      "cell": "K7",
+      "label": "없는 품목",
+      "formula": "=IFERROR(VLOOKUP(\"프린터\",C2:E9,3,FALSE),\"없음\")",
+      "python": "없음",
+      "excel": "없음",
+      "ok": true
+    }
+  ]
+}

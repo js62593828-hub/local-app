@@ -1,0 +1,61 @@
+{
+  "tool": "Microsoft 365 웹 엑셀",
+  "shots": [
+    {
+      "file": "captures/01_log.jpg",
+      "desc": "날짜·항목·내용·금액을 적는 내역 시트(가상 40줄)",
+      "masked": true,
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "captures/02_summary.jpg",
+      "desc": "월×항목 합계가 자동으로 채워진 요약 표",
+      "masked": true,
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "captures/03_sumifs.jpg",
+      "desc": "SUMIFS 수식이 들어 있는 요약 칸",
+      "masked": true,
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "captures/04_check.jpg",
+      "desc": "내역 전체 합계와 요약 합계의 차이(0이면 누락 없음)",
+      "masked": true,
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "captures/05_text_date.jpg",
+      "desc": "날짜를 글자로 넣은 줄이 합계에서 빠져 두 합계가 달라진 화면",
+      "masked": true,
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "captures/10_dropdown.jpg",
+      "desc": "항목 칸을 눌렀을 때 나오는 드롭다운 목록",
+      "masked": false,
+      "ok": false,
+      "error": "actions 없음"
+    },
+    {
+      "file": "captures/11_validation_dialog.jpg",
+      "desc": "데이터 > 데이터 유효성 검사 설정 창(목록, 원본 =요약!$A$2:$A$8)",
+      "masked": false,
+      "ok": false,
+      "error": "actions 없음"
+    },
+    {
+      "file": "captures/12_text_date_cell.jpg",
+      "desc": "글자로 입력된 날짜 칸(왼쪽 정렬, 녹색 삼각형 경고)",
+      "masked": false,
+      "ok": false,
+      "error": "actions 없음"
+    }
+  ]
+}

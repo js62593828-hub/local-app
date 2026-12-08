@@ -1,0 +1,699 @@
+{
+  "ok": true,
+  "excel_version": "16.0",
+  "tool": "excel",
+  "formulas": [
+    "=ISNUMBER(C10)",
+    "=ISNUMBER(C11)",
+    "=ISNUMBER(C2)",
+    "=ISNUMBER(C3)",
+    "=ISNUMBER(C4)",
+    "=ISNUMBER(C5)",
+    "=ISNUMBER(C6)",
+    "=ISNUMBER(C7)",
+    "=ISNUMBER(C8)",
+    "=ISNUMBER(C9)",
+    "=ISNUMBER(D10)",
+    "=ISNUMBER(D11)",
+    "=ISNUMBER(D2)",
+    "=ISNUMBER(D3)",
+    "=ISNUMBER(D4)",
+    "=ISNUMBER(D5)",
+    "=ISNUMBER(D6)",
+    "=ISNUMBER(D7)",
+    "=ISNUMBER(D8)",
+    "=ISNUMBER(D9)",
+    "=LEN(B10)",
+    "=LEN(B11)",
+    "=LEN(B2)",
+    "=LEN(B3)",
+    "=LEN(B4)",
+    "=LEN(B5)",
+    "=LEN(B6)",
+    "=LEN(B7)",
+    "=LEN(B8)",
+    "=LEN(B9)",
+    "=LEN(C10)",
+    "=LEN(C11)",
+    "=LEN(C2)",
+    "=LEN(C3)",
+    "=LEN(C4)",
+    "=LEN(C5)",
+    "=LEN(C6)",
+    "=LEN(C7)",
+    "=LEN(C8)",
+    "=LEN(C9)",
+    "=LEN(D10)",
+    "=LEN(D11)",
+    "=LEN(D2)",
+    "=LEN(D3)",
+    "=LEN(D4)",
+    "=LEN(D5)",
+    "=LEN(D6)",
+    "=LEN(D7)",
+    "=LEN(D8)",
+    "=LEN(D9)",
+    "=LEN(E10)",
+    "=LEN(E11)",
+    "=LEN(E2)",
+    "=LEN(E3)",
+    "=LEN(E4)",
+    "=LEN(E5)",
+    "=LEN(E6)",
+    "=LEN(E7)",
+    "=LEN(E8)",
+    "=LEN(E9)",
+    "=LEN(급여표!A2)",
+    "=LEN(급여표!A3)",
+    "=LEN(급여표!A4)",
+    "=VLOOKUP(A2,급여표!$A$2:$B$11,2,FALSE)",
+    "=VLOOKUP(A3,급여표!$A$2:$B$11,2,FALSE)",
+    "=VLOOKUP(A4,급여표!$A$2:$B$11,2,FALSE)",
+    "=VLOOKUP(TEXT(A2,\"00000\"),급여표!$A$2:$B$11,2,FALSE)",
+    "=VLOOKUP(TEXT(A3,\"00000\"),급여표!$A$2:$B$11,2,FALSE)",
+    "=VLOOKUP(TEXT(A4,\"00000\"),급여표!$A$2:$B$11,2,FALSE)"
+  ],
+  "checks": [
+    {
+      "sheet": "사번표",
+      "cell": "H2",
+      "label": "입력한 사번 글자 수(0 사라진 값)",
+      "formula": "=LEN(B2)",
+      "python": 3,
+      "excel": 3,
+      "ok": true
+    },
+    {
+      "sheet": "사번표",
+      "cell": "I2",
+      "label": "텍스트 서식 사번 글자 수",
+      "formula": "=LEN(C2)",
+      "python": 5,
+      "excel": 5,
+      "ok": true
+    },
+    {
+      "sheet": "사번표",
+      "cell": "J2",
+      "label": "00000 서식 칸의 실제 값 글자 수(보이는 값과 다름)",
+      "formula": "=LEN(D2)",
+      "python": 3,
+      "excel": 3,
+      "ok": true
+    },
+    {
+      "sheet": "사번표",
+      "cell": "K2",
+      "label": "작은따옴표 방식 글자 수",
+      "formula": "=LEN(E2)",
+      "python": 5,
+      "excel": 5,
+      "ok": true
+    },
+    {
+      "sheet": "사번표",
+      "cell": "L2",
+      "label": "방법A 는 숫자가 아님",
+      "formula": "=ISNUMBER(C2)",
+      "python": false,
+      "excel": false,
+      "ok": true
+    },
+    {
+      "sheet": "사번표",
+      "cell": "M2",
+      "label": "방법B 는 숫자임",
+      "formula": "=ISNUMBER(D2)",
+      "python": true,
+      "excel": true,
+      "ok": true
+    },
+    {
+      "sheet": "사번표",
+      "cell": "H3",
+      "label": "입력한 사번 글자 수(0 사라진 값)",
+      "formula": "=LEN(B3)",
+      "python": 2,
+      "excel": 2,
+      "ok": true
+    },
+    {
+      "sheet": "사번표",
+      "cell": "I3",
+      "label": "텍스트 서식 사번 글자 수",
+      "formula": "=LEN(C3)",
+      "python": 5,
+      "excel": 5,
+      "ok": true
+    },
+    {
+      "sheet": "사번표",
+      "cell": "J3",
+      "label": "00000 서식 칸의 실제 값 글자 수(보이는 값과 다름)",
+      "formula": "=LEN(D3)",
+      "python": 2,
+      "excel": 2,
+      "ok": true
+    },
+    {
+      "sheet": "사번표",
+      "cell": "K3",
+      "label": "작은따옴표 방식 글자 수",
+      "formula": "=LEN(E3)",
+      "python": 5,
+      "excel": 5,
+      "ok": true
+    },
+    {
+      "sheet": "사번표",
+      "cell": "L3",
+      "label": "방법A 는 숫자가 아님",
+      "formula": "=ISNUMBER(C3)",
+      "python": false,
+      "excel": false,
+      "ok": true
+    },
+    {
+      "sheet": "사번표",
+      "cell": "M3",
+      "label": "방법B 는 숫자임",
+      "formula": "=ISNUMBER(D3)",
+      "python": true,
+      "excel": true,
+      "ok": true
+    },
+    {
+      "sheet": "사번표",
+      "cell": "H4",
+      "label": "입력한 사번 글자 수(0 사라진 값)",
+      "formula": "=LEN(B4)",
+      "python": 4,
+      "excel": 4,
+      "ok": true
+    },
+    {
+      "sheet": "사번표",
+      "cell": "I4",
+      "label": "텍스트 서식 사번 글자 수",
+      "formula": "=LEN(C4)",
+      "python": 5,
+      "excel": 5,
+      "ok": true
+    },
+    {
+      "sheet": "사번표",
+      "cell": "J4",
+      "label": "00000 서식 칸의 실제 값 글자 수(보이는 값과 다름)",
+      "formula": "=LEN(D4)",
+      "python": 4,
+      "excel": 4,
+      "ok": true
+    },
+    {
+      "sheet": "사번표",
+      "cell": "K4",
+      "label": "작은따옴표 방식 글자 수",
+      "formula": "=LEN(E4)",
+      "python": 5,
+      "excel": 5,
+      "ok": true
+    },
+    {
+      "sheet": "사번표",
+      "cell": "L4",
+      "label": "방법A 는 숫자가 아님",
+      "formula": "=ISNUMBER(C4)",
+      "python": false,
+      "excel": false,
+      "ok": true
+    },
+    {
+      "sheet": "사번표",
+      "cell": "M4",
+      "label": "방법B 는 숫자임",
+      "formula": "=ISNUMBER(D4)",
+      "python": true,
+      "excel": true,
+      "ok": true
+    },
+    {
+      "sheet": "사번표",
+      "cell": "H5",
+      "label": "입력한 사번 글자 수(0 사라진 값)",
+      "formula": "=LEN(B5)",
+      "python": 1,
+      "excel": 1,
+      "ok": true
+    },
+    {
+      "sheet": "사번표",
+      "cell": "I5",
+      "label": "텍스트 서식 사번 글자 수",
+      "formula": "=LEN(C5)",
+      "python": 5,
+      "excel": 5,
+      "ok": true
+    },
+    {
+      "sheet": "사번표",
+      "cell": "J5",
+      "label": "00000 서식 칸의 실제 값 글자 수(보이는 값과 다름)",
+      "formula": "=LEN(D5)",
+      "python": 1,
+      "excel": 1,
+      "ok": true
+    },
+    {
+      "sheet": "사번표",
+      "cell": "K5",
+      "label": "작은따옴표 방식 글자 수",
+      "formula": "=LEN(E5)",
+      "python": 5,
+      "excel": 5,
+      "ok": true
+    },
+    {
+      "sheet": "사번표",
+      "cell": "L5",
+      "label": "방법A 는 숫자가 아님",
+      "formula": "=ISNUMBER(C5)",
+      "python": false,
+      "excel": false,
+      "ok": true
+    },
+    {
+      "sheet": "사번표",
+      "cell": "M5",
+      "label": "방법B 는 숫자임",
+      "formula": "=ISNUMBER(D5)",
+      "python": true,
+      "excel": true,
+      "ok": true
+    },
+    {
+      "sheet": "사번표",
+      "cell": "H6",
+      "label": "입력한 사번 글자 수(0 사라진 값)",
+      "formula": "=LEN(B6)",
+      "python": 3,
+      "excel": 3,
+      "ok": true
+    },
+    {
+      "sheet": "사번표",
+      "cell": "I6",
+      "label": "텍스트 서식 사번 글자 수",
+      "formula": "=LEN(C6)",
+      "python": 5,
+      "excel": 5,
+      "ok": true
+    },
+    {
+      "sheet": "사번표",
+      "cell": "J6",
+      "label": "00000 서식 칸의 실제 값 글자 수(보이는 값과 다름)",
+      "formula": "=LEN(D6)",
+      "python": 3,
+      "excel": 3,
+      "ok": true
+    },
+    {
+      "sheet": "사번표",
+      "cell": "K6",
+      "label": "작은따옴표 방식 글자 수",
+      "formula": "=LEN(E6)",
+      "python": 5,
+      "excel": 5,
+      "ok": true
+    },
+    {
+      "sheet": "사번표",
+      "cell": "L6",
+      "label": "방법A 는 숫자가 아님",
+      "formula": "=ISNUMBER(C6)",
+      "python": false,
+      "excel": false,
+      "ok": true
+    },
+    {
+      "sheet": "사번표",
+      "cell": "M6",
+      "label": "방법B 는 숫자임",
+      "formula": "=ISNUMBER(D6)",
+      "python": true,
+      "excel": true,
+      "ok": true
+    },
+    {
+      "sheet": "사번표",
+      "cell": "H7",
+      "label": "입력한 사번 글자 수(0 사라진 값)",
+      "formula": "=LEN(B7)",
+      "python": 3,
+      "excel": 3,
+      "ok": true
+    },
+    {
+      "sheet": "사번표",
+      "cell": "I7",
+      "label": "텍스트 서식 사번 글자 수",
+      "formula": "=LEN(C7)",
+      "python": 5,
+      "excel": 5,
+      "ok": true
+    },
+    {
+      "sheet": "사번표",
+      "cell": "J7",
+      "label": "00000 서식 칸의 실제 값 글자 수(보이는 값과 다름)",
+      "formula": "=LEN(D7)",
+      "python": 3,
+      "excel": 3,
+      "ok": true
+    },
+    {
+      "sheet": "사번표",
+      "cell": "K7",
+      "label": "작은따옴표 방식 글자 수",
+      "formula": "=LEN(E7)",
+      "python": 5,
+      "excel": 5,
+      "ok": true
+    },
+    {
+      "sheet": "사번표",
+      "cell": "L7",
+      "label": "방법A 는 숫자가 아님",
+      "formula": "=ISNUMBER(C7)",
+      "python": false,
+      "excel": false,
+      "ok": true
+    },
+    {
+      "sheet": "사번표",
+      "cell": "M7",
+      "label": "방법B 는 숫자임",
+      "formula": "=ISNUMBER(D7)",
+      "python": true,
+      "excel": true,
+      "ok": true
+    },
+    {
+      "sheet": "사번표",
+      "cell": "H8",
+      "label": "입력한 사번 글자 수(0 사라진 값)",
+      "formula": "=LEN(B8)",
+      "python": 4,
+      "excel": 4,
+      "ok": true
+    },
+    {
+      "sheet": "사번표",
+      "cell": "I8",
+      "label": "텍스트 서식 사번 글자 수",
+      "formula": "=LEN(C8)",
+      "python": 5,
+      "excel": 5,
+      "ok": true
+    },
+    {
+      "sheet": "사번표",
+      "cell": "J8",
+      "label": "00000 서식 칸의 실제 값 글자 수(보이는 값과 다름)",
+      "formula": "=LEN(D8)",
+      "python": 4,
+      "excel": 4,
+      "ok": true
+    },
+    {
+      "sheet": "사번표",
+      "cell": "K8",
+      "label": "작은따옴표 방식 글자 수",
+      "formula": "=LEN(E8)",
+      "python": 5,
+      "excel": 5,
+      "ok": true
+    },
+    {
+      "sheet": "사번표",
+      "cell": "L8",
+      "label": "방법A 는 숫자가 아님",
+      "formula": "=ISNUMBER(C8)",
+      "python": false,
+      "excel": false,
+      "ok": true
+    },
+    {
+      "sheet": "사번표",
+      "cell": "M8",
+      "label": "방법B 는 숫자임",
+      "formula": "=ISNUMBER(D8)",
+      "python": true,
+      "excel": true,
+      "ok": true
+    },
+    {
+      "sheet": "사번표",
+      "cell": "H9",
+      "label": "입력한 사번 글자 수(0 사라진 값)",
+      "formula": "=LEN(B9)",
+      "python": 2,
+      "excel": 2,
+      "ok": true
+    },
+    {
+      "sheet": "사번표",
+      "cell": "I9",
+      "label": "텍스트 서식 사번 글자 수",
+      "formula": "=LEN(C9)",
+      "python": 5,
+      "excel": 5,
+      "ok": true
+    },
+    {
+      "sheet": "사번표",
+      "cell": "J9",
+      "label": "00000 서식 칸의 실제 값 글자 수(보이는 값과 다름)",
+      "formula": "=LEN(D9)",
+      "python": 2,
+      "excel": 2,
+      "ok": true
+    },
+    {
+      "sheet": "사번표",
+      "cell": "K9",
+      "label": "작은따옴표 방식 글자 수",
+      "formula": "=LEN(E9)",
+      "python": 5,
+      "excel": 5,
+      "ok": true
+    },
+    {
+      "sheet": "사번표",
+      "cell": "L9",
+      "label": "방법A 는 숫자가 아님",
+      "formula": "=ISNUMBER(C9)",
+      "python": false,
+      "excel": false,
+      "ok": true
+    },
+    {
+      "sheet": "사번표",
+      "cell": "M9",
+      "label": "방법B 는 숫자임",
+      "formula": "=ISNUMBER(D9)",
+      "python": true,
+      "excel": true,
+      "ok": true
+    },
+    {
+      "sheet": "사번표",
+      "cell": "H10",
+      "label": "입력한 사번 글자 수(0 사라진 값)",
+      "formula": "=LEN(B10)",
+      "python": 3,
+      "excel": 3,
+      "ok": true
+    },
+    {
+      "sheet": "사번표",
+      "cell": "I10",
+      "label": "텍스트 서식 사번 글자 수",
+      "formula": "=LEN(C10)",
+      "python": 5,
+      "excel": 5,
+      "ok": true
+    },
+    {
+      "sheet": "사번표",
+      "cell": "J10",
+      "label": "00000 서식 칸의 실제 값 글자 수(보이는 값과 다름)",
+      "formula": "=LEN(D10)",
+      "python": 3,
+      "excel": 3,
+      "ok": true
+    },
+    {
+      "sheet": "사번표",
+      "cell": "K10",
+      "label": "작은따옴표 방식 글자 수",
+      "formula": "=LEN(E10)",
+      "python": 5,
+      "excel": 5,
+      "ok": true
+    },
+    {
+      "sheet": "사번표",
+      "cell": "L10",
+      "label": "방법A 는 숫자가 아님",
+      "formula": "=ISNUMBER(C10)",
+      "python": false,
+      "excel": false,
+      "ok": true
+    },
+    {
+      "sheet": "사번표",
+      "cell": "M10",
+      "label": "방법B 는 숫자임",
+      "formula": "=ISNUMBER(D10)",
+      "python": true,
+      "excel": true,
+      "ok": true
+    },
+    {
+      "sheet": "사번표",
+      "cell": "H11",
+      "label": "입력한 사번 글자 수(0 사라진 값)",
+      "formula": "=LEN(B11)",
+      "python": 5,
+      "excel": 5,
+      "ok": true
+    },
+    {
+      "sheet": "사번표",
+      "cell": "I11",
+      "label": "텍스트 서식 사번 글자 수",
+      "formula": "=LEN(C11)",
+      "python": 5,
+      "excel": 5,
+      "ok": true
+    },
+    {
+      "sheet": "사번표",
+      "cell": "J11",
+      "label": "00000 서식 칸의 실제 값 글자 수(보이는 값과 다름)",
+      "formula": "=LEN(D11)",
+      "python": 5,
+      "excel": 5,
+      "ok": true
+    },
+    {
+      "sheet": "사번표",
+      "cell": "K11",
+      "label": "작은따옴표 방식 글자 수",
+      "formula": "=LEN(E11)",
+      "python": 5,
+      "excel": 5,
+      "ok": true
+    },
+    {
+      "sheet": "사번표",
+      "cell": "L11",
+      "label": "방법A 는 숫자가 아님",
+      "formula": "=ISNUMBER(C11)",
+      "python": false,
+      "excel": false,
+      "ok": true
+    },
+    {
+      "sheet": "사번표",
+      "cell": "M11",
+      "label": "방법B 는 숫자임",
+      "formula": "=ISNUMBER(D11)",
+      "python": true,
+      "excel": true,
+      "ok": true
+    },
+    {
+      "sheet": "조회",
+      "cell": "B2",
+      "label": "숫자 사번으로 텍스트 사번 조회 -> #N/A",
+      "formula": "=VLOOKUP(A2,급여표!$A$2:$B$11,2,FALSE)",
+      "python": "#N/A",
+      "excel": "#N/A",
+      "ok": true
+    },
+    {
+      "sheet": "조회",
+      "cell": "C2",
+      "label": "TEXT 로 5자리 문자로 맞춰 조회",
+      "formula": "=VLOOKUP(TEXT(A2,\"00000\"),급여표!$A$2:$B$11,2,FALSE)",
+      "python": 3200000,
+      "excel": 3200000,
+      "ok": true
+    },
+    {
+      "sheet": "조회",
+      "cell": "D2",
+      "label": "급여표 사번 글자 수",
+      "formula": "=LEN(급여표!A2)",
+      "python": 5,
+      "excel": 5,
+      "ok": true
+    },
+    {
+      "sheet": "조회",
+      "cell": "B3",
+      "label": "숫자 사번으로 텍스트 사번 조회 -> #N/A",
+      "formula": "=VLOOKUP(A3,급여표!$A$2:$B$11,2,FALSE)",
+      "python": "#N/A",
+      "excel": "#N/A",
+      "ok": true
+    },
+    {
+      "sheet": "조회",
+      "cell": "C3",
+      "label": "TEXT 로 5자리 문자로 맞춰 조회",
+      "formula": "=VLOOKUP(TEXT(A3,\"00000\"),급여표!$A$2:$B$11,2,FALSE)",
+      "python": 3050000,
+      "excel": 3050000,
+      "ok": true
+    },
+    {
+      "sheet": "조회",
+      "cell": "D3",
+      "label": "급여표 사번 글자 수",
+      "formula": "=LEN(급여표!A3)",
+      "python": 5,
+      "excel": 5,
+      "ok": true
+    },
+    {
+      "sheet": "조회",
+      "cell": "B4",
+      "label": "숫자 사번으로 텍스트 사번 조회 -> #N/A",
+      "formula": "=VLOOKUP(A4,급여표!$A$2:$B$11,2,FALSE)",
+      "python": "#N/A",
+      "excel": "#N/A",
+      "ok": true
+    },
+    {
+      "sheet": "조회",
+      "cell": "C4",
+      "label": "TEXT 로 5자리 문자로 맞춰 조회",
+      "formula": "=VLOOKUP(TEXT(A4,\"00000\"),급여표!$A$2:$B$11,2,FALSE)",
+      "python": 3400000,
+      "excel": 3400000,
+      "ok": true
+    },
+    {
+      "sheet": "조회",
+      "cell": "D4",
+      "label": "급여표 사번 글자 수",
+      "formula": "=LEN(급여표!A4)",
+      "python": 5,
+      "excel": 5,
+      "ok": true
+    }
+  ]
+}

@@ -1,0 +1,80 @@
+{
+  "slug": "05_pivot",
+  "tool": "excel",
+  "xlsx": "05_pivot.xlsx",
+  "doc_url": "https://excel.cloud.microsoft/open/onedrive/?docId=117138A411615F86%21sf484e77d128e40a0b823bf9cc4575367&driveId=117138A411615F86",
+  "shots": [
+    {
+      "name": "01_source",
+      "desc": "날짜·담당자·품목·금액이 한 줄씩 쌓인 매출 원본 표(60줄)",
+      "sheet": "매출",
+      "range": "A1:E20"
+    },
+    {
+      "name": "02_sumifs",
+      "desc": "SUMIFS 로 담당자별·월별 합계를 미리 계산해 둔 대조용 표",
+      "sheet": "요약",
+      "range": "A1:E6"
+    },
+    {
+      "name": "03_check_cell",
+      "desc": "직원A의 10월 합계를 SUMIFS 로 구한 칸",
+      "sheet": "요약",
+      "range": "B2"
+    },
+    {
+      "name": "04_total",
+      "desc": "전체 합계 칸(피벗 총합계와 비교할 값)",
+      "sheet": "요약",
+      "range": "E6"
+    },
+    {
+      "name": "05_pivot_dialog",
+      "desc": "피벗테이블 만들기 창에서 표 범위와 위치를 고르는 화면",
+      "sheet": "매출",
+      "range": "A1:E61",
+      "needs_ui": true,
+      "steps": [
+        "매출 시트의 표 안쪽 셀 클릭",
+        "삽입 탭 클릭",
+        "피벗 테이블 클릭",
+        "표/범위가 매출!A1:E61 인지 확인",
+        "새 워크시트 선택 후 확인"
+      ]
+    },
+    {
+      "name": "06_pivot_fields",
+      "desc": "필드 목록에서 담당자는 행, 월은 열, 금액은 값에 놓은 화면",
+      "sheet": "매출",
+      "range": "A1:E61",
+      "needs_ui": true,
+      "steps": [
+        "피벗 필드 목록에서 담당자를 행 영역으로 끌기",
+        "월을 열 영역으로 끌기",
+        "금액을 값 영역으로 끌기(합계)"
+      ]
+    },
+    {
+      "name": "07_pivot_result",
+      "desc": "담당자별·월별 합계가 나온 피벗 결과 표",
+      "sheet": "매출",
+      "range": "A1:E61",
+      "needs_ui": true,
+      "steps": [
+        "피벗 결과 표 전체가 보이게 선택"
+      ]
+    },
+    {
+      "name": "08_not_refreshed",
+      "desc": "원본에 줄을 추가했는데 새로 고침 전이라 피벗 합계가 그대로인 화면",
+      "sheet": "매출",
+      "range": "A1:E61",
+      "needs_ui": true,
+      "steps": [
+        "매출 시트 맨 아래에 2026-12-29 / 직원A / 토너 / 54000 줄 추가",
+        "피벗 시트로 가서 합계가 안 바뀐 것 확인",
+        "피벗 우클릭 > 새로 고침 후 바뀐 것 확인"
+      ]
+    }
+  ]
+}
