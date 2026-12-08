@@ -1,3 +1,7 @@
+**멈춤(사용자 답 대기): N살림노트 12/14 주 브랜드 이름 고치기 + 앱 덮어 넣기 (12/9, PC TK-X1e)** — 02(포스코)·08(울마크) 고침(원본 _backup/), salim_check ✖1(21번 의도). 미리 보기 오류 0이지만 07번 FAQ 가 Q·A 사이 빈 줄 때문에 3번 답이 비고 'A. A:' 로 보여 **앱에 안 넣음**.
+- 이어갈 것: 승인 받으면 07 원고의 Q·A 사이 빈 줄 3곳 삭제(백업 먼저) → 미리 보기 → python -X utf8 tools/salim_import.py --week 2026-12-14 --stage text --apply --force → --stage images --apply --force → --stage final --apply --force --allow-rss (첫 글 12/14, 12/13까지).
+- 실행한 명령: git log origin/main..HEAD; git fetch; git reset origin/main; git status; python -X utf8 tools/salim_check.py --week 2026-12-14; python -X utf8 tools/salim_import.py --week 2026-12-14 --stage final --force --out <임시 폴더>
+
 **진행 중: N살림노트 12/14 주 21편을 새 포맷(V3.0·V5.5)으로 다시 쓰기 (12/9, PC TK-X1e)** — 1번 규칙 교체부터. 앱 넣기(--apply)·발행 금지, 미리 보기에서 멈춤. 네이버 예약 글 없음(사용자 확인).
 - 순서: 규칙 교체 → 에이전트·지시·salim_check → 옛 원고 _backup/v54/ → _준비표 → salim-writer 21편(하루 3편마다 검사) → 이번주기록 → salim_import --week 2026-12-14 --stage final --out <임시>
 - 실행한 명령: git log origin/main..HEAD; git fetch; git reset origin/main; python -X utf8 tools/salim_check.py --week 2026-12-14
