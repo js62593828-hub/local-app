@@ -1,3 +1,15 @@
+**완료: N살림노트 12/14 주 링크·자료·대기열·원고 21편 (12/9, PC TK-X1e)** — 검사 ✖ 0, 이번 주 기록 `Claude outputs/살림노트_20261214/이번주기록_20261214.md`. 앱 넣기·발행 안 함.
+- 이어갈 것: 채팅에서 원고 파일 검수 → 앱 넣기는 따로 지시. 상세 이미지 비우기는 사용자 확인 후.
+- 12/8 밤: 1~8단계 끝(링크 13개 연결, 대기열 백업 backup/content_queue_naver_tips.backup_before_update_products_20261208_234500.json, 확정 목록 Claude outputs/weekly_final_2026-12-14.md, 준비표 pipeline/salim_drafts/2026-12-14/_준비표.md). 9단계(원고) 시작.
+- 원고 12/14분(01~03) 저장 완료. 사실 확인 04~09, 원고 04~06 진행 중.
+- 원고 12/15분(04~06) 저장, 검사 ✖ 0.
+- 원고 12/16분(07~09) 저장, 검사 ✖ 0 (07은 분량 보완, 원본 _backup/). 10~18 작성 중.
+- 원고 12/17분(10~12) 저장, 검사 ✖ 0. 13~21 작성 중.
+- 원고 12/18분(13~15) 저장, 검사 ✖ 0. 16~21 작성 중.
+- 원고 12/19분(16~18)·12/20분(19~21) 저장, 검사 ✖ 0.
+순서: issue_links(2폴더, 미리보기→--execute) → collect_research → products_20261214.txt → push_plan --update-products(--apply) → /export-weekly-final → salim-writer 21편 → salim_check.
+명령: python tools/issue_links.py --run pipeline/candidates_run/20261214_naver_tips[_b] --execute ; python -I tools/collect_research.py --run <폴더> ; python tools/push_plan.py --products-txt pipeline/final/products_20261214.txt --update-products [--apply] ; python tools/salim_check.py --week 2026-12-14
+
 **완료: 업무도구 화면 이름 → W 칼툴, 원고 15편 앱에 넣음 (12/8)** — tools/wt_import.py(주 2026-12-07, 캡처는 static/generated/worktools/, 같은 제목은 건너뜀). W 칼툴은 최종본 자동 표 변환 끔.
 이어갈 것: 사용자 검토(원고별 확인할 거리), 표지 그림 없음. 발행 기능 만들 때 예제 xlsx 등 내려받기 링크(/static/…)를 워드프레스에 올려 주소 바꾸는 처리가 필요. 켜 둔 앱은 껐다 켜기.
 
