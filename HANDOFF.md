@@ -1,3 +1,16 @@
+**완료: 살림노트 12/14 주 확정·앱 넣기 미리 보기 (12/8)** — 일정 21·예비 2, 숍글 8/21, 제품 링크 없음. --apply 안 함(사용자가 "넣어" 한 뒤에만). 이번 주 기획 호출 5번째까지 씀(더 금지).
+실행(순서대로):
+1) python tools/weekly_plan.py --week 2026-12-14 --seeds pipeline/final/seeds_20261214d.txt --skip pipeline/final/skip_20261214.txt --must pipeline/final/must_20261214d.txt --theme-cap 2 --out pipeline/stage_w1214_run4 --cache-from pipeline/stage_w1214_run2
+2) python tools/weekly_plan.py --finalize --week 2026-12-14 --edits pipeline/final/edits_20261214.json --out pipeline/stage_w1214_run
+3) categories_20261214.json 에 13개 카테고리 입력(백업 categories_20261214.backup_before_cat13_20261208.json)
+4) python tools/push_plan.py --plan pipeline/final/plan_20261214.json --categories pipeline/final/categories_20261214.json   (넣을 때만 끝에 --apply)
+채움 표시(통과 기준 미달, 2주 뒤 따로 비교): 뿌리파리, 벽지보수, 와인보관, 무타공선반, 시금치보관, 커튼봉설치, 꼬막해감, 대기전력, 헌옷버리기
+원고 전 확인: 바꾼 소제목은 세부 항목(points)이 비어 있고, 검색 의도·경험 자리 칸은 옛 설계 그대로.
+
+**완료: 12/14 주 3단계 제품 후보 (데스크피커, 12/8, PC 설성목장)** — candidates_run/20261214_radar_naver (28칸), 확인 stage_desk1214_run/09_제품후보/확인.md. 12/7 주 변화 없음.
+이어갈 것: 4단계 제품 체크는 사용자가 직접. 표에서 고를 칸: 버즈4 프로·M70F·MX Keys S(대표 상품), 크리스마스리스(후보 2개가 리스 아님).
+사용자가 알려 준 시간대(발행 시각 1~4번으로 이해, 확인 필요): 07:00~20 / 11:10~30 / 15:20~40 / 19:00~30. 커밋 안 함(이 PC git 기록이 앞 PC 것보다 뒤).
+
 **완료: 12/14 주 push_plan --apply (데스크피커, 12/8)** — 대기열 +28(143→171), 제목 07_제목확정.md 와 일치, 12/7 주 28개 변화 0. run id: `kw_radar_naver_20261214`
 되돌리기: `python tools/push_plan.py --channel radar_naver --undo-run-id kw_radar_naver_20261214` (미리보기, --apply 로 실행). 백업 pipeline/stage_desk1214_run/_backup/content_queue_radar_naver.backup_before_push1214_20261208_001049.json
 이어갈 것(다른 PC): 드라이브 동기화 확인 → git fetch → git reset origin/main → git status 확인. 데스크피커 12/14 주 다음 단계(3 제품 후보)는 지시 받은 뒤에.
