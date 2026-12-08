@@ -1,0 +1,50 @@
+{
+ "slug": "pdf_text_extract",
+ "tool": "gdrive",
+ "xlsx": "",
+ "doc_url": "https://drive.google.com/file/d/1dEZ2K3bENdXL-O7i4nCJ8achS_TvfZO9/view",
+ "pdfs": [
+  "sample_text.pdf",
+  "sample_scan.pdf"
+ ],
+ "source_text": "원문.txt",
+ "shots": [
+  {
+   "name": "10_drive_preview",
+   "desc": "드라이브에서 sample_text.pdf 를 미리보기로 연 화면(1쪽 글자, 위쪽 편집 앱 버튼)"
+  },
+  {
+   "name": "11_drive_open_with",
+   "desc": "미리보기 위쪽 편집 앱 메뉴를 연 화면",
+   "needs_ui": true,
+   "actions": [
+    {
+     "click_text": "편집 앱:"
+    },
+    {
+     "wait": 1500
+    }
+   ]
+  },
+  {
+   "name": "12_text_pdf_docs",
+   "desc": "편집 앱 > Google 문서로 연 결과",
+   "needs_ui": true,
+   "actions": [
+    {
+     "click_text": "편집 앱:"
+    },
+    {
+     "wait": 1200
+    },
+    {
+     "click_text": "Google 문서"
+    },
+    {
+     "wait": 12000
+    }
+   ]
+  }
+ ],
+ "file": "sample_text.pdf"
+}

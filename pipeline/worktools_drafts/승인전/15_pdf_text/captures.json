@@ -1,0 +1,19 @@
+{
+ "tool": "구글 드라이브",
+ "shots": [
+  {
+   "file": "captures/10_drive_preview.jpg",
+   "desc": "드라이브에서 sample_text.pdf 를 미리보기로 연 화면(1쪽 글자, 위쪽 편집 앱 버튼)",
+   "masked": true,
+   "ok": true,
+   "error": ""
+  },
+  {
+   "file": "captures/11_drive_open_with.jpg",
+   "desc": "미리보기 위쪽 편집 앱 메뉴(연결된 앱: Google 문서, 추천 타사 앱)",
+   "masked": true,
+   "ok": true,
+   "error": ""
+  }
+ ]
+}

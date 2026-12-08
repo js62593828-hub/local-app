@@ -1,7 +1,7 @@
 **진행 중: 업무도구 승인 전 1~15번 원고 (12/8, PC TK-X1E) — 캡처 도중 멈춤(PC 종료)**
 - 기획표: docs/업무도구/기획표_승인전_30편.md (사용자 [확인] 받음: 5가지 모두 제안대로, 우선 1~15번만 원고). 수집·예제·캡처는 Sonnet, 원고는 Opus(worktools-writer).
 - 끝난 것: 15편 예제·수식 대조 모두 ✔ (pipeline/worktools_drafts/승인전/NN_*/, 설계 specs/). 캡처 도구 tools/wt_capture.py 확장(--upload, 샷별 actions, gdrive/gdoc, MS 로그인 = excel.cloud.microsoft) 실제 시험 통과. 1~14번 doc_url 채움·셀 화면 캡처 4~6장.
-- 남은 것: ① 캡처 마무리(UI 메뉴 화면은 02번만 끝, 05번 피벗은 온라인에 만들어 둠, 15번 0장; 임시 도우미 스크립트 승인전/_helpers/) — 승인전/캡처_진행.md 참고(needs_ui 메뉴 화면 actions, 15번 PDF는 드라이브→Google 문서로 열기 캡처, 글마다 캡처_관찰.md) ② 글마다 worktools-writer 로 원고 → py -3.14 tools/wt_draft_check.py ③ 커밋·push.
+- 남은 것: ① 캡처 마무리(UI 메뉴 화면은 02번만 끝, 05번 피벗은 온라인에 만들어 둠, 15번 2장(Google 문서로 열기 결과·스캔 PDF 남음, _helpers/p15.py); 임시 도우미 스크립트 승인전/_helpers/) — 승인전/캡처_진행.md 참고(needs_ui 메뉴 화면 actions, 15번 PDF는 드라이브→Google 문서로 열기 캡처, 글마다 캡처_관찰.md) ② 글마다 worktools-writer 로 원고 → py -3.14 tools/wt_draft_check.py ③ 커밋·push.
 - 주의: 캡처용 크롬 창은 한 번에 하나(프로필 잠김). 엑셀 파일을 다시 --upload 하면 원드라이브에 "이름 1" 중복이 생김(doc_url 있으면 건너뛸 것). 15번 capture_job tool 이름 "gdrive_docs" → 도구가 아는 이름으로.
 
 완료: 업무도구 작가(.claude/agents/worktools-writer.md)에 '승인 기준(애드센스 정책 요약)' 블록 추가 (12/8, PC TK-X1E)
