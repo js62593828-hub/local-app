@@ -3,59 +3,52 @@
   "shots": [
     {
       "file": "captures/01_sheet.jpg",
-      "desc": "변환 전 원본 xlsx 의 판매 시트(날짜·금액·등급)",
+      "desc": "변환된 구글 시트 복사본의 판매 시트(날짜·지점·품목·수량·단가·금액·담당·등급). 변환 전 원본 화면이 아님",
       "masked": true,
       "ok": true,
       "error": ""
     },
     {
       "file": "captures/02_summary.jpg",
-      "desc": "SUMIFS·VLOOKUP·IFERROR 요약 칸",
+      "desc": "변환된 구글 시트 복사본의 요약 칸(SUMIFS·VLOOKUP·IFERROR 결과). 변환 전 원본 화면이 아님",
       "masked": true,
       "ok": true,
       "error": ""
     },
     {
       "file": "captures/03_date.jpg",
-      "desc": "yyyy-mm-dd 날짜 서식이 걸린 주문일 열",
+      "desc": "변환된 구글 시트 복사본의 주문일 열(yyyy-mm-dd 모양이 그대로 남음). 변환 전 원본 화면이 아님",
       "masked": true,
       "ok": true,
       "error": ""
     },
     {
       "file": "captures/04_merged.jpg",
-      "desc": "병합된 제목 칸(M1:O1)과 아래 메모",
+      "desc": "변환된 구글 시트 복사본의 병합 제목 칸(M1:O1)과 아래 메모. 변환 전 원본 화면이 아님",
       "masked": true,
       "ok": true,
       "error": ""
     },
     {
       "file": "captures/10_open_as_xlsx.jpg",
-      "desc": "xlsx 를 구글 시트에서 그대로 연 화면(파일명 옆 .XLSX 표시)",
-      "masked": false,
-      "ok": false,
-      "error": "actions 없음"
+      "desc": "드라이브의 xlsx 파일을 구글 시트에서 그대로 연 화면. 파일 이름 옆에 초록색 '.XLSX' 표시가 붙음(지점 칸 드롭다운 화살표와 조건부 서식 색은 이 상태에서도 보임)",
+      "masked": true,
+      "ok": true,
+      "error": ""
     },
     {
-      "file": "captures/11_convert_menu.jpg",
-      "desc": "파일 > Google 스프레드시트로 저장 메뉴",
-      "masked": false,
-      "ok": false,
-      "error": "actions 없음"
+      "file": "captures/11_file_menu.jpg",
+      "desc": "xlsx 를 연 상태에서 파일 메뉴를 펼친 화면. 'Google Sheets로 저장' 항목이 보임(누르지 않음)",
+      "masked": true,
+      "ok": true,
+      "error": ""
     },
     {
       "file": "captures/12_after_convert.jpg",
-      "desc": "변환 후 시트(조건부 서식·드롭다운·병합·날짜가 어떻게 보이는지)",
-      "masked": false,
-      "ok": false,
-      "error": "actions 없음"
-    },
-    {
-      "file": "captures/13_changed_cells.jpg",
-      "desc": "변환 전과 달라 보이는 칸(실측 후 해당 칸을 지정)",
-      "masked": false,
-      "ok": false,
-      "error": "actions 없음"
+      "desc": "'Google Sheets로 저장'으로 만든 변환본(.XLSX 표시 없음)의 판매 시트. 조건부 서식 색·지점 드롭다운·병합 제목·날짜 모양이 xlsx 로 열었을 때와 똑같이 보임",
+      "masked": true,
+      "ok": true,
+      "error": ""
     }
   ]
 }

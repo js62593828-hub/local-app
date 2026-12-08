@@ -10,21 +10,21 @@
     },
     {
       "file": "captures/02_amp.jpg",
-      "desc": "& 로 합쳤더니 입사일이 45000대 숫자로 바뀌고 빈 직급 자리에 쉼표가 남은 화면",
+      "desc": "& 로 합쳤더니 입사일이 44257 같은 일련번호로 바뀌고 빈 직급 자리에 쉼표가 남은 화면",
       "masked": true,
       "ok": true,
       "error": ""
     },
     {
       "file": "captures/03_concat.jpg",
-      "desc": "CONCAT 도 & 와 같은 결과가 나오는 화면",
+      "desc": "CONCAT 도 & 와 같은 결과가 나오는 화면(F3 을 선택해 수식 입력줄에 CONCAT 수식이 보임)",
       "masked": true,
       "ok": true,
       "error": ""
     },
     {
       "file": "captures/04_textjoin.jpg",
-      "desc": "TEXTJOIN 은 빈 직급 칸을 건너뛰어 쉼표가 겹치지 않는 화면",
+      "desc": "TEXTJOIN 은 빈 직급 칸을 건너뛰어 쉼표가 겹치지 않는 화면(G3 을 선택해 수식 입력줄에 TEXTJOIN 수식이 보임)",
       "masked": true,
       "ok": true,
       "error": ""

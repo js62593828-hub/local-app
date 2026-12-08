@@ -30,32 +30,109 @@
       "error": ""
     },
     {
-      "file": "captures/05_validation_dialog.jpg",
-      "desc": "데이터 유효성 검사 창에서 허용 '목록', 원본을 고른 화면",
-      "masked": false,
-      "ok": false,
-      "error": "actions 없음"
+      "file": "captures/10_data_tab.jpg",
+      "desc": "데이터 탭을 연 리본(모두 새로 고침·정렬·필터·데이터 유효성 검사·텍스트를 열로 분할·빠른 채우기·중복 값 제거). 업무표 상태 칸 C2:C11 선택",
+      "masked": true,
+      "ok": true,
+      "error": ""
     },
     {
-      "file": "captures/06_dropdown_open.jpg",
-      "desc": "상태 칸을 눌러 드롭다운이 펼쳐진 화면",
-      "masked": false,
-      "ok": false,
-      "error": "actions 없음"
+      "file": "captures/11_validation_allow_menu.jpg",
+      "desc": "데이터 유효성 검사 창의 허용 목록을 펼친 화면(모든 값·정수·소수점·목록·날짜·시간·텍스트 길이·사용자 지정)",
+      "masked": true,
+      "ok": true,
+      "error": ""
     },
     {
-      "file": "captures/07_error_alert.jpg",
-      "desc": "목록에 없는 값을 넣었을 때 경고창이 뜬 화면",
-      "masked": false,
-      "ok": false,
-      "error": "actions 없음"
+      "file": "captures/11_validation_dialog.jpg",
+      "desc": "데이터 유효성 검사 창을 처음 연 화면. 설정·설명 메시지·오류 메시지 탭, 허용 '모든 값'(아직 규칙 없음), 적용·취소·모두 지우기 단추",
+      "masked": true,
+      "ok": true,
+      "error": ""
     },
     {
-      "file": "captures/08_range_not_follow.jpg",
-      "desc": "목록 시트 A5에 '검토'를 추가했는데 범위 방식 드롭다운에는 안 나오는 화면",
-      "masked": false,
-      "ok": false,
-      "error": "actions 없음"
+      "file": "captures/12_validation_list_source.jpg",
+      "desc": "허용에서 '목록'을 고른 뒤 나타난 소스 칸, '공백 무시'·'인셀 드롭다운' 체크 상자",
+      "masked": true,
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "captures/13_validation_source_typed.jpg",
+      "desc": "소스 칸에 =목록!$A$2:$A$4 를 입력한 상태(범위가 점선으로 표시되며 화면 뒤 시트가 목록 시트로 바뀜). 적용은 누르지 않음",
+      "masked": true,
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "captures/14_validation_error_tab.jpg",
+      "desc": "데이터 유효성 검사 창의 오류 메시지 탭. '경고 표시' 체크, 형식 '차단'·'경고', 알림 제목·알림 메시지 입력 칸",
+      "masked": true,
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "captures/15_table_create_dialog.jpg",
+      "desc": "목록 시트에서 C1:C4('상태 목록(표 방식)' 머리글+항목 3개)를 선택하고 삽입 > 테이블을 눌러 뜬 '테이블 만들기' 창. '현재 테이블의 데이터 범위: C1:C4', 체크 '표에 머리글이 있습니다', 단추 확인·취소. 창 뒤 화면은 모달이라 연하게 보임",
+      "masked": true,
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "captures/16_table_created.jpg",
+      "desc": "C1:C4 가 표로 바뀐 화면: 머리글 C1 에 필터 단추, 항목 줄무늬 서식. 표 이름은 '표1'(표 디자인 탭에서 확인)",
+      "masked": true,
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "captures/17_validation_source_table_range.jpg",
+      "desc": "업무표 C2:C11 의 데이터 유효성 검사 창: 허용 '목록', 소스 칸에 표 범위를 마우스로 끌어 고른 결과 ='목록'!$C$2:$C$4 (뒤 시트는 목록 시트이며 C2:C4 가 점선). '공백 무시'·'인셀 드롭다운' 체크",
+      "masked": true,
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "captures/18_table_new_item_added.jpg",
+      "desc": "표 바로 아래 C5 에 '검토중' 을 입력하자 표가 C1:C5 로 저절로 늘어난 화면(줄무늬가 5번째 줄까지)",
+      "masked": true,
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "captures/19_dropdown_open_new_item.jpg",
+      "desc": "범위(=목록!$C$2:$C$4)를 소스로 둔 상태에서 업무표 C2 의 드롭다운을 연 화면. 목록에 진행·완료·보류 3개만 보이고 방금 표에 추가한 '검토중' 은 나오지 않음(웹 엑셀: 범위 소스는 표가 늘어나도 따라오지 않음)",
+      "masked": true,
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "captures/20_validation_source_indirect.jpg",
+      "desc": "소스를 =INDIRECT(\"표1[상태 목록(표 방식)]\") 로 바꿔 넣은 유효성 검사 창(적용 누르기 직전)",
+      "masked": true,
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "captures/21_dropdown_open_indirect.jpg",
+      "desc": "INDIRECT 소스를 적용한 뒤 업무표 C2 드롭다운을 연 화면: 진행·완료·보류·검토중 4개가 보임(표에 추가한 항목이 반영됨)",
+      "masked": true,
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "captures/22_table_second_item_added.jpg",
+      "desc": "INDIRECT 소스 적용 뒤 표 아래 C6 에 '대기' 를 추가한 목록 시트. 표가 C1:C6 으로 늘어남",
+      "masked": true,
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "captures/23_dropdown_open_second_item.jpg",
+      "desc": "유효성 검사는 건드리지 않고 항목만 추가한 뒤 업무표 C2 드롭다운을 연 화면: 진행·완료·보류·검토중·대기 5개가 보임",
+      "masked": true,
+      "ok": true,
+      "error": ""
     }
   ]
 }

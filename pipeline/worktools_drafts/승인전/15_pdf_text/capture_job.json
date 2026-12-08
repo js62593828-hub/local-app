@@ -10,40 +10,19 @@
   "source_text": "원문.txt",
   "shots": [
     {
-      "name": "10_drive_open_with",
-      "desc": "드라이브에서 PDF 우클릭 > 연결 앱 > Google 문서 메뉴",
-      "needs_ui": true,
-      "steps": [
-        "구글 드라이브에 sample_text.pdf 업로드",
-        "파일 우클릭 > 연결 앱 > Google 문서 클릭 직전 메뉴 화면 캡처(계정 가리기)"
-      ]
+      "name": "12_text_pdf_docs",
+      "desc": "편집 앱 > Google 문서로 열린 sample_text(새 탭). 제목·소제목이 서식으로 살아 있으나 문장 줄바꿈이 원본 PDF 와 달리 중간에서 끊김. 아래쪽 3번 표는 스크롤해야 보임",
+      "manual": true
     },
     {
-      "name": "11_text_pdf_result",
-      "desc": "글자 PDF 를 Google 문서로 연 결과(글자·표)",
-      "needs_ui": true,
-      "steps": [
-        "sample_text.pdf 를 Google 문서로 열기",
-        "1쪽과 표가 있는 2쪽을 캡처"
-      ]
+      "name": "13_scan_preview",
+      "desc": "드라이브에서 sample_scan.pdf 를 미리보기로 연 화면(1쪽, 글자처럼 보이지만 스캔 이미지 PDF)",
+      "manual": true
     },
     {
-      "name": "12_scan_pdf_result",
-      "desc": "스캔형 PDF 를 Google 문서로 연 결과(이미지 아래 인식된 글자)",
-      "needs_ui": true,
-      "steps": [
-        "sample_scan.pdf 를 같은 방법으로 Google 문서로 열기",
-        "결과 상단과 인식된 글자 부분 캡처"
-      ]
-    },
-    {
-      "name": "13_table_broken",
-      "desc": "표가 흐트러지거나 글자가 틀린 부분",
-      "needs_ui": true,
-      "steps": [
-        "스캔 PDF 결과의 표 부분을 원문.txt 와 비교",
-        "달라진 부분이 보이게 캡처"
-      ]
+      "name": "14_scan_ocr_docs",
+      "desc": "스캔 PDF 를 편집 앱 > Google 문서로 연 결과(OCR). 본문이 글자로 인식되어 편집 가능하나 문장 끝 마침표가 빠지고 글자 색이 군데군데 올리브색, '8% 늘었습니다' 줄이 둘로 나뉨",
+      "manual": true
     }
   ],
   "file": "sample_text.pdf"

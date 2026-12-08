@@ -30,7 +30,7 @@
     },
     {
       "name": "10_insert_checkbox",
-      "desc": "삽입 > 체크박스 메뉴",
+      "desc": "완료 열 A2:A13 을 선택하고 삽입 메뉴를 펼친 화면. 메뉴 아래쪽에 '체크박스' 항목이 보임(누르지 않음). 완료 칸은 체크 상자가 아니라 TRUE/FALSE 글자",
       "needs_ui": true,
       "steps": [
         "A2:A13 범위를 선택",
@@ -40,7 +40,7 @@
     },
     {
       "name": "11_cell_value",
-      "desc": "체크된 칸을 선택했을 때 수식 입력줄에 보이는 TRUE",
+      "desc": "A2 를 선택한 화면. 수식 입력줄에 TRUE 가 보임(칸에도 TRUE 글자)",
       "needs_ui": true,
       "steps": [
         "A2 칸 클릭",
@@ -48,23 +48,34 @@
       ]
     },
     {
-      "name": "12_cf_strike",
-      "desc": "조건부 서식에서 맞춤 수식 =$A2=TRUE 와 취소선 설정",
-      "needs_ui": true,
-      "steps": [
-        "B2:B13 선택 후 서식 > 조건부 서식",
-        "'맞춤 수식'에 =$A2=TRUE 입력, 서식 스타일에서 취소선 선택",
-        "설정 창 캡처"
-      ]
+      "name": "12_cf_rule_list",
+      "desc": "서식 > 조건부 서식을 연 오른쪽 패널의 규칙 목록. '맞춤 수식이 =$A2=TRUE 임', 적용 범위 B2:B13, 취소선 미리보기",
+      "manual": true
     },
     {
-      "name": "13_result",
-      "desc": "체크하면 줄에 취소선이 그어진 결과",
-      "needs_ui": true,
-      "steps": [
-        "A4 체크박스를 클릭해 체크",
-        "B4 가 취소선으로 바뀌고 완료 개수가 8로 늘어난 화면 캡처(캡처 후 다시 해제)"
-      ]
+      "name": "13_cf_formula_edit",
+      "desc": "규칙을 눌러 편집한 화면. 범위에 적용 B2:B13, 다음의 경우 셀 서식 지정 '맞춤 수식', 수식 =$A2=TRUE, 서식 스타일에서 취소선 단추가 눌려 있음",
+      "manual": true
+    },
+    {
+      "name": "11_insert_menu_checkbox_selected",
+      "desc": "완료 열 A2:A13 을 선택하고 삽입 메뉴를 연 화면(체크박스 항목이 보임). 선택 칸은 아직 TRUE/FALSE 글자",
+      "manual": true
+    },
+    {
+      "name": "12_checkboxes_inserted",
+      "desc": "삽입 > 체크박스 적용 뒤: A2:A13 이 체크 상자로 바뀜. 체크 7개(TRUE였던 줄)·빈 상자 5개, 체크된 줄의 할 일(B열)에 취소선, 요약 완료 7·남은 5·진행률 58%·막대 ■7□5",
+      "manual": true
+    },
+    {
+      "name": "13_checkbox_row4_checked",
+      "desc": "A4 상자를 눌러 체크한 직후: 4행 할 일에 취소선이 바로 생기고 완료 8·남은 4·진행률 67%·막대 ■8□4 로 바뀜(촬영 후 다시 눌러 원상복구)",
+      "manual": true
+    },
+    {
+      "name": "14_checkbox_row4_restored",
+      "desc": "A4 를 다시 눌러 체크를 풀어 원래 상태로 돌린 화면: 완료 7·남은 5·진행률 58%",
+      "manual": true
     }
   ]
 }

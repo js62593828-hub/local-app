@@ -30,7 +30,7 @@
     },
     {
       "name": "10_import_cp949",
-      "desc": "CP949 CSV를 구글 시트로 가져왔을 때 한글이 깨진 화면",
+      "desc": "orders_cp949.csv 를 파일 > 가져오기 > 업로드 > '새 스프레드시트 만들기' 로 가져온 결과. 한글이 깨지지 않고 정상으로 보임(날짜는 2026-11-02 형태, 금액 36000 처럼 쉼표 없는 숫자)",
       "needs_ui": true,
       "steps": [
         "구글 시트에서 파일 > 가져오기 > 업로드 탭에서 orders_cp949.csv 선택",
@@ -40,7 +40,7 @@
     },
     {
       "name": "11_import_utf8",
-      "desc": "UTF-8 CSV는 한글이 정상으로 보이는 화면",
+      "desc": "orders_utf8.csv 를 같은 방법으로 가져온 결과. 한글 정상, cp949 결과와 똑같아 보임",
       "needs_ui": true,
       "steps": [
         "구글 시트에서 파일 > 가져오기 > 업로드 탭에서 orders_utf8.csv 선택",
@@ -49,7 +49,7 @@
     },
     {
       "name": "12_import_utf8_bom",
-      "desc": "UTF-8(BOM) CSV 가져온 화면",
+      "desc": "orders_utf8_bom.csv 를 같은 방법으로 가져온 결과. 한글 정상, 다른 두 CSV 와 똑같아 보임",
       "needs_ui": true,
       "steps": [
         "파일 > 가져오기에서 orders_utf8_bom.csv 가져오기",
@@ -58,7 +58,7 @@
     },
     {
       "name": "13_import_dialog",
-      "desc": "가져오기 설정 창(가져오기 위치·구분 문자 선택)",
+      "desc": "'파일 가져오기' 설정 창. 파일 orders_cp949.csv, 가져오기 위치 '새 스프레드시트 만들기', 구분자 유형 '자동 감지', '텍스트를 숫자, 날짜, 수식으로 변환' 체크, 데이터 가져오기·취소 단추",
       "needs_ui": true,
       "steps": [
         "파일 > 가져오기 > 업로드에서 CSV 선택",

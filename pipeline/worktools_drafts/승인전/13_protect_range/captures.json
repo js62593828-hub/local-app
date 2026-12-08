@@ -30,32 +30,32 @@
       "error": ""
     },
     {
-      "file": "captures/10_share.jpg",
-      "desc": "공유 창(이메일은 가림)에서 권한 선택",
-      "masked": false,
-      "ok": false,
-      "error": "actions 없음"
+      "file": "captures/11_data_menu.jpg",
+      "desc": "G2:H6 선택 후 데이터 메뉴를 펼친 화면. '시트 및 범위 보호' 항목이 보임",
+      "masked": true,
+      "ok": true,
+      "error": ""
     },
     {
-      "file": "captures/11_protect_menu.jpg",
-      "desc": "데이터 > 시트 및 범위 보호 열기",
-      "masked": false,
-      "ok": false,
-      "error": "actions 없음"
+      "file": "captures/12_protect_panel.jpg",
+      "desc": "데이터 > 시트 및 범위 보호를 연 오른쪽 '보호된 시트 및 범위' 창. 설명 입력 칸, 범위·시트 탭, 범위 '주간보고'!G2:H6, 취소·권한 설정 단추",
+      "masked": true,
+      "ok": true,
+      "error": ""
     },
     {
-      "file": "captures/12_permission.jpg",
-      "desc": "'경고 표시' 대 '이 범위를 수정할 수 있는 사용자 제한' 선택 창",
-      "masked": false,
-      "ok": false,
-      "error": "actions 없음"
+      "file": "captures/13_permission_dialog.jpg",
+      "desc": "권한 설정을 눌러 뜬 '범위 수정 권한' 창. '이 범위를 수정할 때 경고 표시' 와 '이 범위를 수정할 수 있는 사용자 제한'(기본 '나만') 선택, 완료 단추. 뒤 화면은 창 때문에 어둡게 보임",
+      "masked": true,
+      "ok": true,
+      "error": ""
     },
     {
-      "file": "captures/13_protected.jpg",
-      "desc": "보호된 범위가 패널 목록과 시트에 표시된 화면",
-      "masked": false,
-      "ok": false,
-      "error": "actions 없음"
+      "file": "captures/14_protected_list.jpg",
+      "desc": "범위 보호를 만든 뒤 패널 목록. 설명 '수식 칸', 범위 '주간보고'!G2:H6, '수정 가능' 자물쇠 표시(촬영 후 이 보호는 지움)",
+      "masked": true,
+      "ok": true,
+      "error": ""
     }
   ]
 }

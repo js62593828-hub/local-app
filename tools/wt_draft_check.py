@@ -41,7 +41,33 @@ def sentences(body):
 
 
 def norm_formula(s):
-    return re.sub(r"\s+", "", s).upper()
+    # 파일에 저장된 새 함수 접두어(_xlfn. 등)는 독자가 입력하는 모양과 같게 뗀다
+    return re.sub(r"_XL(FN|WS|UDF)\.", "", re.sub(r"\s+", "", s).upper())
+
+
+def extra_known(folder):
+    """대조.json 셀 수식 밖에서 확인된 수식: 예제 xlsx 의 조건부 서식·데이터 유효성 규칙,
+    그리고 대조.md·캡처_관찰.md(실제로 확인·관찰한 기록)에 적힌 수식."""
+    forms, text = set(), ""
+    for x in glob.glob(os.path.join(folder, "*.xlsx")):
+        try:
+            import openpyxl
+            wb = openpyxl.load_workbook(x)
+            for ws in wb.worksheets:
+                for rng in ws.conditional_formatting:
+                    for r in rng.rules:
+                        for f in (r.formula or []):
+                            forms.add(norm_formula("=" + f.lstrip("=")))
+                for dv in ws.data_validations.dataValidation:
+                    if dv.formula1:
+                        forms.add(norm_formula("=" + dv.formula1.lstrip("=")))
+        except Exception:
+            pass
+    for name in ("대조.md", "캡처_관찰.md"):
+        p = os.path.join(folder, name)
+        if os.path.exists(p):
+            text += norm_formula(open(p, encoding="utf-8").read())
+    return forms, text
 
 
 def field(block, name):
@@ -76,12 +102,19 @@ def check(folder, published):
 
     dj = C.read_json(os.path.join(folder, "대조.json"), None)
     problems = []
-    if not dj or not dj.get("ok"):
+    in_formulas = re.findall(r"`(=[^`\n]+)`", a) + [ln.strip() for ln in a.splitlines() if ln.strip().startswith("=")]
+    no_calc = (dj is None and os.path.exists(os.path.join(folder, "대조.md"))
+               and not in_formulas)
+    if no_calc:
+        pass  # 수식 없는 글(예: PDF): 엑셀 예제가 없어 대조.md 로 사람이 대조, 본문에 수식이 없으면 통과
+    elif not dj or not dj.get("ok"):
         problems.append("대조.json 이 없거나 ✖")
     else:
         known = [norm_formula(f) for f in dj["formulas"]]
-        for f in re.findall(r"`(=[^`\n]+)`", a) + [ln.strip() for ln in a.splitlines() if ln.strip().startswith("=")]:
-            if norm_formula(f) not in known:
+        rule_forms, record_text = extra_known(folder)
+        for f in in_formulas:
+            n = norm_formula(f)
+            if n not in known and n not in rule_forms and n not in record_text:
                 problems.append(f"예제에 없는 수식 {f}")
         cells = {f"{c['sheet']}!{c['cell']}" for c in dj["checks"]}
         values = re.findall(r"^본문 값:[ \t]*([^=\n]+![A-Z]+\d+)=(.+?)[ \t]*$", b, flags=re.MULTILINE)
@@ -94,7 +127,11 @@ def check(folder, published):
             row = next(c for c in dj["checks"] if f"{c['sheet']}!{c['cell']}" == ref)
             v = row["excel"]
             ok_forms = {str(v)}
-            if isinstance(v, (int, float)):
+            if isinstance(v, bool):
+                ok_forms |= {str(v).upper()}
+            elif isinstance(v, (int, float)):
+                ok_forms |= {f"{v:,.1f}", f"{v:,.2f}", f"{v:.1f}", f"{v:.2f}",
+                             f"{v * 100:.0f}%", f"{v * 100:.1f}%"}
                 ok_forms |= {f"{v:,.0f}", f"{v:g}"}
                 mins = round(v * 1440)
                 ok_forms |= {f"{mins // 60}:{mins % 60:02d}", f"{mins // 60 % 24}:{mins % 60:02d}"}

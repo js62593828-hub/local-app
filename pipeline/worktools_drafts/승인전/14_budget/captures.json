@@ -37,25 +37,18 @@
       "error": ""
     },
     {
-      "file": "captures/10_dropdown.jpg",
-      "desc": "항목 칸을 눌렀을 때 나오는 드롭다운 목록",
-      "masked": false,
-      "ok": false,
-      "error": "actions 없음"
+      "file": "captures/10_validation_dialog_existing.jpg",
+      "desc": "내역 시트 항목 칸(B2:B41) 선택 후 데이터 유효성 검사 창. 허용 '목록', 소스 =요약!$A$2:$A$8, '공백 무시'·'인셀 드롭다운' 체크",
+      "masked": true,
+      "ok": true,
+      "error": ""
     },
     {
-      "file": "captures/11_validation_dialog.jpg",
-      "desc": "데이터 > 데이터 유효성 검사 설정 창(목록, 원본 =요약!$A$2:$A$8)",
-      "masked": false,
-      "ok": false,
-      "error": "actions 없음"
-    },
-    {
-      "file": "captures/12_text_date_cell.jpg",
-      "desc": "글자로 입력된 날짜 칸(왼쪽 정렬, 녹색 삼각형 경고)",
-      "masked": false,
-      "ok": false,
-      "error": "actions 없음"
+      "file": "captures/11_dropdown_open.jpg",
+      "desc": "내역 시트 B2 의 드롭다운 화살표를 눌러 펼친 목록(식비·교통·주거통신·쇼핑·문화·의료·기타, 현재 값 쇼핑)",
+      "masked": true,
+      "ok": true,
+      "error": ""
     }
   ]
 }

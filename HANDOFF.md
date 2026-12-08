@@ -1,4 +1,9 @@
-**집 PC에서 이어가기 — 업무도구 1~15번 (12/8 회사 PC TK-X1E에서 멈춤, 마지막 커밋 이후)**
+**완료: 업무도구 승인 전 1~15번 원고 15편 (12/8 밤, 집 PC TK-X1e, 구글 드라이브 G:)** — 캡처 마무리(글마다 4~16장, 05~15번 UI 샷은 _helpers/ui.py 로 찍어 capture_job.json 에 manual:true → 이 폴더들은 --job 다시 돌리지 말 것), 원고 pipeline/worktools_drafts/승인전/NN_*/원고.md 15편 wt_draft_check 모두 ✔. 검사기 고침(tools/wt_draft_check.py: _xlfn. 접두어 무시, 예제 xlsx 조건부 서식·유효성 규칙과 대조.md·캡처_관찰.md 에 적힌 수식 인정, TRUE/FALSE·백분율·쉼표 소수 표기 인정, 대조.json 없는 수식 없는 글은 대조.md 로 통과; 옛 판 .backup_before_rulefix_20261208).
+- 발견: 07 웹 엑셀에서 표 범위를 소스로 고르면 고정 주소가 들어가 새 항목이 안 나옴 → =INDIRECT("표1[...]") 로 해결(원고를 이 결과로 다시 씀). 06 CSV 세 인코딩 모두 구글 시트에서 정상 → 원고 제목을 '세 파일 비교'로 바꿈(깨짐 캡처 없음).
+- 온라인 예제 변화: 05 피벗 행 담당자+열 월, 07 엑셀 사본 표1·항목 2개·INDIRECT 유효성, 10 구글 시트 사본 체크박스. 구글 드라이브 루트에 06 CSV 3개·가져온 시트 3개, 15 구글 문서 2개 남음(삭제 안 함).
+- 원고마다 '확인할 거리'에 사람이 볼 것 있음(직접 확인 못 한 문장). 다음: 사용자 검토 → 발행 순서(승인 전 하루 1편).
+
+**(지난 기록) 집 PC에서 이어가기 — 업무도구 1~15번 (12/8 회사 PC TK-X1E에서 멈춤, 마지막 커밋 이후)**
 1. 앱 폴더로 가서 `git pull` 먼저(구글 드라이브 동기화로 파일이 이미 와 있어도 pull 로 맞춘다). 집 PC는 구글 드라이브 문자가 G: 가 아닐 수 있다 → 경로는 그 PC의 '내 드라이브\DataBase\local-app' 기준.
 2. 파이썬: flask 가 있는 버전을 쓴다(회사 PC는 `py -3.14`). 필요한 것: `py -m pip install playwright openpyxl fpdf2 pillow`. 크롬이 설치돼 있어야 함(Playwright 가 channel=chrome 사용, `playwright install` 은 안 해도 됨).
 3. 캡처 로그인 다시: 캡처용 크롬 프로필은 PC마다 따로(%LOCALAPPDATA%\local-app-wt-capture). `py tools/wt_capture.py --login` → 구글·마이크로소프트(로그인 상태 유지 '예') 로그인 → 창 모두 닫기 → `py tools/wt_capture.py --check` 둘 다 ✔. (MS는 excel.cloud.microsoft 로 확인함)

@@ -31,31 +31,59 @@
     },
     {
       "file": "captures/10_insert_checkbox.jpg",
-      "desc": "삽입 > 체크박스 메뉴",
-      "masked": false,
-      "ok": false,
-      "error": "actions 없음"
+      "desc": "완료 열 A2:A13 을 선택하고 삽입 메뉴를 펼친 화면. 메뉴 아래쪽에 '체크박스' 항목이 보임(누르지 않음). 완료 칸은 체크 상자가 아니라 TRUE/FALSE 글자",
+      "masked": true,
+      "ok": true,
+      "error": ""
     },
     {
       "file": "captures/11_cell_value.jpg",
-      "desc": "체크된 칸을 선택했을 때 수식 입력줄에 보이는 TRUE",
-      "masked": false,
-      "ok": false,
-      "error": "actions 없음"
+      "desc": "A2 를 선택한 화면. 수식 입력줄에 TRUE 가 보임(칸에도 TRUE 글자)",
+      "masked": true,
+      "ok": true,
+      "error": ""
     },
     {
-      "file": "captures/12_cf_strike.jpg",
-      "desc": "조건부 서식에서 맞춤 수식 =$A2=TRUE 와 취소선 설정",
-      "masked": false,
-      "ok": false,
-      "error": "actions 없음"
+      "file": "captures/12_cf_rule_list.jpg",
+      "desc": "서식 > 조건부 서식을 연 오른쪽 패널의 규칙 목록. '맞춤 수식이 =$A2=TRUE 임', 적용 범위 B2:B13, 취소선 미리보기",
+      "masked": true,
+      "ok": true,
+      "error": ""
     },
     {
-      "file": "captures/13_result.jpg",
-      "desc": "체크하면 줄에 취소선이 그어진 결과",
-      "masked": false,
-      "ok": false,
-      "error": "actions 없음"
+      "file": "captures/13_cf_formula_edit.jpg",
+      "desc": "규칙을 눌러 편집한 화면. 범위에 적용 B2:B13, 다음의 경우 셀 서식 지정 '맞춤 수식', 수식 =$A2=TRUE, 서식 스타일에서 취소선 단추가 눌려 있음",
+      "masked": true,
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "captures/11_insert_menu_checkbox_selected.jpg",
+      "desc": "완료 열 A2:A13 을 선택하고 삽입 메뉴를 연 화면(체크박스 항목이 보임). 선택 칸은 아직 TRUE/FALSE 글자",
+      "masked": true,
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "captures/12_checkboxes_inserted.jpg",
+      "desc": "삽입 > 체크박스 적용 뒤: A2:A13 이 체크 상자로 바뀜. 체크 7개(TRUE였던 줄)·빈 상자 5개, 체크된 줄의 할 일(B열)에 취소선, 요약 완료 7·남은 5·진행률 58%·막대 ■7□5",
+      "masked": true,
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "captures/13_checkbox_row4_checked.jpg",
+      "desc": "A4 상자를 눌러 체크한 직후: 4행 할 일에 취소선이 바로 생기고 완료 8·남은 4·진행률 67%·막대 ■8□4 로 바뀜(촬영 후 다시 눌러 원상복구)",
+      "masked": true,
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "captures/14_checkbox_row4_restored.jpg",
+      "desc": "A4 를 다시 눌러 체크를 풀어 원래 상태로 돌린 화면: 완료 7·남은 5·진행률 58%",
+      "masked": true,
+      "ok": true,
+      "error": ""
     }
   ]
 }

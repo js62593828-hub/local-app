@@ -30,25 +30,32 @@
       "error": ""
     },
     {
-      "file": "captures/10_rule_manager.jpg",
-      "desc": "조건부 서식 규칙 관리 창(적용 대상과 수식)",
-      "masked": false,
-      "ok": false,
-      "error": "actions 없음"
+      "file": "captures/13_cf_menu.jpg",
+      "desc": "홈 탭 오른쪽 '...' > 조건부 서식 메뉴. 셀 강조 규칙·상위/하위 규칙·데이터 막대·색조·아이콘 집합·새 규칙·규칙 지우기·규칙 관리",
+      "masked": true,
+      "ok": true,
+      "error": ""
     },
     {
-      "file": "captures/11_rule_wrong.jpg",
-      "desc": "①한칸만 시트의 규칙 관리 창: 적용 대상이 D2:D13 뿐",
-      "masked": false,
-      "ok": false,
-      "error": "actions 없음"
+      "file": "captures/14_rule_manager.jpg",
+      "desc": "②행전체 시트 A2:E13 선택 후 규칙 관리를 연 오른쪽 '조건부 서식' 창. 규칙 1개: 수식 =$D2<$G$2, 적용 대상 A2:E13",
+      "masked": true,
+      "ok": true,
+      "error": ""
     },
     {
-      "file": "captures/12_edit_rule.jpg",
-      "desc": "규칙 편집 창에서 $D2 로 고치는 화면",
-      "masked": false,
-      "ok": false,
-      "error": "actions 없음"
+      "file": "captures/15_rule_edit.jpg",
+      "desc": "규칙의 편집(연필) 단추를 누른 화면. 적용 대상 A2:E13, '수식이 true인 셀의 서식 지정'에 =$D2<$G$2, 서식 미리보기 '가나다', 완료·취소",
+      "masked": true,
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "captures/16_rule_one_cell.jpg",
+      "desc": "①한칸만 시트 D2:D13 선택 후 규칙 관리 창. 규칙 수식 =D2<$G$2, 적용 대상 D2:D13 뿐이라 날짜 칸만 칠해짐",
+      "masked": true,
+      "ok": true,
+      "error": ""
     }
   ]
 }

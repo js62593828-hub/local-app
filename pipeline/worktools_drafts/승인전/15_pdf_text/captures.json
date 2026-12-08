@@ -1,19 +1,40 @@
 {
- "tool": "구글 드라이브",
- "shots": [
-  {
-   "file": "captures/10_drive_preview.jpg",
-   "desc": "드라이브에서 sample_text.pdf 를 미리보기로 연 화면(1쪽 글자, 위쪽 편집 앱 버튼)",
-   "masked": true,
-   "ok": true,
-   "error": ""
-  },
-  {
-   "file": "captures/11_drive_open_with.jpg",
-   "desc": "미리보기 위쪽 편집 앱 메뉴(연결된 앱: Google 문서, 추천 타사 앱)",
-   "masked": true,
-   "ok": true,
-   "error": ""
-  }
- ]
+  "tool": "구글 드라이브",
+  "shots": [
+    {
+      "file": "captures/10_drive_preview.jpg",
+      "desc": "드라이브에서 sample_text.pdf 를 미리보기로 연 화면(1쪽 글자, 위쪽 편집 앱 버튼)",
+      "masked": true,
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "captures/11_drive_open_with.jpg",
+      "desc": "미리보기 위쪽 편집 앱 메뉴(연결된 앱: Google 문서, 추천 타사 앱)",
+      "masked": true,
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "captures/12_text_pdf_docs.jpg",
+      "desc": "편집 앱 > Google 문서로 열린 sample_text(새 탭). 제목·소제목이 서식으로 살아 있으나 문장 줄바꿈이 원본 PDF 와 달리 중간에서 끊김. 아래쪽 3번 표는 스크롤해야 보임",
+      "masked": true,
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "captures/13_scan_preview.jpg",
+      "desc": "드라이브에서 sample_scan.pdf 를 미리보기로 연 화면(1쪽, 글자처럼 보이지만 스캔 이미지 PDF)",
+      "masked": true,
+      "ok": true,
+      "error": ""
+    },
+    {
+      "file": "captures/14_scan_ocr_docs.jpg",
+      "desc": "스캔 PDF 를 편집 앱 > Google 문서로 연 결과(OCR). 본문이 글자로 인식되어 편집 가능하나 문장 끝 마침표가 빠지고 글자 색이 군데군데 올리브색, '8% 늘었습니다' 줄이 둘로 나뉨",
+      "masked": true,
+      "ok": true,
+      "error": ""
+    }
+  ]
 }

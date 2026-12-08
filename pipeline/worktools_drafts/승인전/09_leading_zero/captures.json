@@ -37,18 +37,18 @@
       "error": ""
     },
     {
-      "file": "captures/06_format_dialog.jpg",
-      "desc": "셀 서식 창의 사용자 지정에서 00000 을 입력한 화면",
-      "masked": false,
-      "ok": false,
-      "error": "actions 없음"
+      "file": "captures/10_format_custom_00000.jpg",
+      "desc": "D2:D11 선택 후 Ctrl+1 로 연 '모든 서식 옵션' 창. 범주 '사용자 지정'을 고르고 형식 칸에 00000 을 입력한 상태(아직 적용 전이라 표에는 123·45 처럼 보임)",
+      "masked": true,
+      "ok": true,
+      "error": ""
     },
     {
-      "file": "captures/07_text_format.jpg",
-      "desc": "셀 서식 창에서 '텍스트'를 고른 화면",
-      "masked": false,
-      "ok": false,
-      "error": "actions 없음"
+      "file": "captures/12_format_text_panel.jpg",
+      "desc": "C2:C11 선택 후 Ctrl+1 로 연 '모든 서식 옵션' 창. 범주가 '텍스트'이고 '내용에 상관없이 셀 값을 텍스트로 처리합니다.' 설명이 보임",
+      "masked": true,
+      "ok": true,
+      "error": ""
     }
   ]
 }
