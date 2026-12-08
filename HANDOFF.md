@@ -1,3 +1,8 @@
+**완료(넣기 대기): N살림노트 12/14 주 원고 고치기 + 앱 넣기 미리 보기 (12/9, PC TK-X1e)** — 미리 보기 21편 매칭 1개씩·오류 0. 실제 넣기는 사용자가 "넣어" 한 뒤에만.
+- 21번은 솔라스 1제품으로 새로 씀(원본 _backup/). salim_check ✖ 1 = 뺀 한일 링크(확정 목록·대기열에 남아 있음, 의도). 원고작업지시 3장에 12/14 주 시각 표 추가.
+- 넣어 뒤: python -X utf8 tools/salim_import.py --week 2026-12-14 --stage text --apply → --stage images --apply → --stage final --apply --allow-rss
+- 실행한 명령: git fetch; git reset origin/main; salim_check.py --week 2026-12-14; salim_import.py --week 2026-12-14 --stage final --out <임시 폴더>
+
 **완료: N살림노트 12/14 주 링크·자료·대기열·원고 21편 (12/9, PC TK-X1e)** — 검사 ✖ 0, 이번 주 기록 `Claude outputs/살림노트_20261214/이번주기록_20261214.md`. 앱 넣기·발행 안 함.
 - 이어갈 것: 채팅에서 원고 파일 검수 → 앱 넣기는 따로 지시. 상세 이미지 비우기는 사용자 확인 후.
 - 12/8 밤: 1~8단계 끝(링크 13개 연결, 대기열 백업 backup/content_queue_naver_tips.backup_before_update_products_20261208_234500.json, 확정 목록 Claude outputs/weekly_final_2026-12-14.md, 준비표 pipeline/salim_drafts/2026-12-14/_준비표.md). 9단계(원고) 시작.
