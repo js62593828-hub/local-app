@@ -43,6 +43,7 @@ import wp_browser_publisher
 import wp_batch
 import garage_batch
 import lt_batch
+import wt_screen
 import wp_publisher
 import radar_board
 import radar_cards
@@ -207,17 +208,17 @@ CHANNELS = {
         "ready": True,
         "note": "새 네이버 블로그(속보·계산·실천·정리). 숍글·대가성·하단 추천 없음. 표지·본문 16:9 사진 + 글자 카드(1:1).",
     },
-    "worktools_wp": {  # 업무도구 블로그(가칭, 2026-12-08). 도메인이 정해지면 이름·주소를 채우고 hidden 을 푼다.
-        "label": "생산성도구(가칭)",
-        "short_label": "생산성도구",
+    "worktools_wp": {  # 업무도구 블로그(2026-12-08 메뉴 열림). 도메인이 정해지면 wordpress_site 를 채운다.
+        "label": "업무도구",
+        "short_label": "업무도구",
         "image_folder": "업무도구WP",
         "queue_file": "content_queue_worktools_wp.json",
         "articles_file": "articles_worktools_wp.json",
         "platforms": ["wordpress"],
         "queue_builder": "worktools",
         "categories": ["엑셀", "구글 시트", "문서·PDF", "노션·협업", "AI 업무 활용"],
-        "hidden": True,
-        "ready": False,
+        "ready": True,
+        "note": "업무 도구 사용법 글. 원고는 '원고 목록'에서 봅니다. 사이트(도메인)가 아직 없어 발행은 안 됩니다.",
         # 빈 값이라도 dict 를 넣어 둬야 혜택주머니(기본 사이트)로 대신 연결되지 않는다.
         "wordpress_site": {"url": "", "username": "", "app_password": ""},
     },
@@ -266,7 +267,7 @@ def get_active_platforms() -> list[str]:
 # (네이버 복사 버튼·네이버용 "같이 보면 좋은 글" 같은 네이버 전용 동작은 여기에 묶지 않고 naver_tips로만 확인합니다.)
 AI_INFO_IMAGE_CHANNELS = ("naver_tips", "wp_tips", "wp_garage")
 # 키워드 추천 없이 "새 클러스터 만들기"로 직접 추가만 하고, 붙여넣기·최종본도 채널 자기 플랫폼만 다루는 채널
-MANUAL_KEYWORD_CHANNELS = ("naver_tips", "wp_tips", "radar_naver", "wp_garage")
+MANUAL_KEYWORD_CHANNELS = ("naver_tips", "wp_tips", "radar_naver", "wp_garage", "worktools_wp")
 # 생활레이더(새 네이버 블로그) 전용 동작은 이 목록을 확인하는 새 분기로만 넣습니다 — 기존 채널 분기는 그대로 둡니다.
 RADAR_CHANNELS = ("radar_naver",)
 # 워드프레스 SHOP과 같은 워드프레스 사이트·발행 방식(REST 발행, 블록 형식, 미디어 alt)을 쓰는 채널
@@ -275,7 +276,7 @@ GARAGE_CHANNEL = "wp_garage"  # W카앤홈: 자기 사이트. SHOP_WP_SITE_CHANN
 GARAGE_BANNER_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "tools", "garage_banner.json")
 GARAGE_MAX_BODY_IMAGES = 4
 # 브라우저 자동 발행·재동기화(혜택주머니 사이트로 로그인)를 막는 채널
-NO_BROWSER_WP_CHANNELS = SHOP_WP_SITE_CHANNELS + (GARAGE_CHANNEL,)
+NO_BROWSER_WP_CHANNELS = SHOP_WP_SITE_CHANNELS + (GARAGE_CHANNEL, "worktools_wp")
 
 
 def is_ai_info_channel(channel_id: str | None = None) -> bool:
@@ -7568,6 +7569,8 @@ def view_final(article_id, platform):
         missing_wordpress_vars=(
             config.MISSING_CARHOME_WORDPRESS_VARS
             if active_channel == GARAGE_CHANNEL
+            else ["업무도구 사이트 주소·아이디·앱 비밀번호(도메인 정한 뒤)"]
+            if active_channel == "worktools_wp"
             else config.MISSING_SHOP_WORDPRESS_VARS
             if get_channel_config().get("wordpress_site")
             else config.MISSING_WORDPRESS_VARS
@@ -8640,6 +8643,7 @@ def product_check_save():
 wp_batch.register_routes(app, sys.modules[__name__])  # 싼세계 '주간 원고 일괄 처리' 화면(wp_tips 에서만 동작)
 garage_batch.register_routes(app, sys.modules[__name__])  # 카앤홈 같은 화면(wp_garage 에서만 동작)
 lt_batch.register_routes(app, sys.modules[__name__])  # 혜택주머니 '주간 원고 일괄 처리' 화면(longterm_wp 에서만 동작)
+wt_screen.register_routes(app, sys.modules[__name__])  # 업무도구 '원고 목록' 화면(worktools_wp 에서만 동작, 읽기 전용)
 
 
 def open_browser():

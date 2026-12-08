@@ -44,7 +44,7 @@
     <div class="channel-menu {{ 'old' if old else '' }}">
       <a class="{{ 'active' if request.path == '/' else '' }}" href="/">주간 승인</a>
       <a class="{{ 'active' if request.path == '/status' else '' }}" href="/status">발행 현황</a>
-      {% if cid == 'longterm_wp' %}<a class="{{ 'active' if request.path.startswith('/lt-cleanup') else '' }}" href="/lt-cleanup">🧹 묶음 정리</a>{% endif %}{% if cid == 'wp_tips' %}<a class="{{ 'active' if request.path.startswith('/wp-batch') else '' }}" href="/wp-batch">📦 주간 원고 일괄 처리</a>{% endif %}{% if cid == 'wp_garage' %}<a class="{{ 'active' if request.path.startswith('/garage-batch') else '' }}" href="/garage-batch">📦 주간 원고 일괄 처리</a>{% endif %}{% if cid == 'longterm_wp' %}<a class="{{ 'active' if request.path.startswith('/lt-batch') else '' }}" href="/lt-batch">📦 주간 원고 일괄 처리</a>{% endif %}
+      {% if cid == 'worktools_wp' %}<a class="{{ 'active' if request.path.startswith('/wt-') else '' }}" href="/wt-drafts">📝 원고 목록·규칙</a>{% endif %}{% if cid == 'longterm_wp' %}<a class="{{ 'active' if request.path.startswith('/lt-cleanup') else '' }}" href="/lt-cleanup">🧹 묶음 정리</a>{% endif %}{% if cid == 'wp_tips' %}<a class="{{ 'active' if request.path.startswith('/wp-batch') else '' }}" href="/wp-batch">📦 주간 원고 일괄 처리</a>{% endif %}{% if cid == 'wp_garage' %}<a class="{{ 'active' if request.path.startswith('/garage-batch') else '' }}" href="/garage-batch">📦 주간 원고 일괄 처리</a>{% endif %}{% if cid == 'longterm_wp' %}<a class="{{ 'active' if request.path.startswith('/lt-batch') else '' }}" href="/lt-batch">📦 주간 원고 일괄 처리</a>{% endif %}
       {% for p in platforms %}
       <a class="{{ 'active' if request.path == '/platform/' ~ p else '' }}" href="/platform/{{ p }}">{{ platform_labels[p] }} 이력</a>
       {% endfor %}
@@ -57,14 +57,16 @@
 
   <div class="sidebar-section-label">채널</div>
   {% set is_tool_page = request.path.startswith('/target-keywords') or request.path.startswith('/performance') or request.path.startswith('/v4-board') or request.path.startswith('/product-check') %}
-  {% set main_order = ['longterm_wp', 'naver_tips', 'wp_tips', 'wp_garage', 'radar_naver'] %}
+  {% set main_order = ['worktools_wp', 'naver_tips', 'wp_garage', 'radar_naver'] %}
+  {#- 올드버전 묶음: 위치만 아래로 (채널 설정의 archived 는 건드리지 않아 동작은 그대로) -#}
+  {% set moved_old = ['longterm_wp', 'wp_tips'] %}
   <div class="channel-nav">
     {% for cid in main_order %}
     {% set cfg = channels.get(cid) %}
     {% if cfg and not cfg.hidden and not cfg.archived %}{{ channel_item(cid, cfg, False, is_tool_page) }}{% endif %}
     {% endfor %}
     {% for cid, cfg in channels.items() %}
-    {% if cid not in main_order and not cfg.hidden and not cfg.archived %}{{ channel_item(cid, cfg, False, is_tool_page) }}{% endif %}
+    {% if cid not in main_order and cid not in moved_old and not cfg.hidden and not cfg.archived %}{{ channel_item(cid, cfg, False, is_tool_page) }}{% endif %}
     {% endfor %}
   </div>
 
@@ -77,9 +79,10 @@
   </div>
 
   {% set old_channels = channels.items() | selectattr('1.archived') | rejectattr('1.hidden') | list %}
-  {% if old_channels %}
-  <div class="sidebar-section-label old" style="margin-top:26px">OLD버전</div>
+  {% if old_channels or moved_old %}
+  <div class="sidebar-section-label old" style="margin-top:26px">올드버전</div>
   <div class="channel-nav">
+    {% for cid in moved_old %}{% set cfg = channels.get(cid) %}{% if cfg and not cfg.hidden %}{{ channel_item(cid, cfg, True, is_tool_page) }}{% endif %}{% endfor %}
     {% set old_order = ['shop_naver', 'shop_wp'] %}
     {% for cid in old_order %}{% set cfg = channels.get(cid) %}{% if cfg and cfg.archived and not cfg.hidden %}{{ channel_item(cid, cfg, True, is_tool_page) }}{% endif %}{% endfor %}
     {% for cid, cfg in old_channels %}{% if cid not in old_order %}{{ channel_item(cid, cfg, True, is_tool_page) }}{% endif %}{% endfor %}

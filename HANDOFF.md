@@ -1,3 +1,5 @@
+**완료: 앱에 '업무도구' 메뉴 (12/8)** — 맨 위 업무도구(주간 승인·발행 현황·📝 원고 목록·규칙·워드프레스 이력), W혜택주머니·W싼세계는 '올드버전' 묶음으로 위치만 이동. 원고 목록은 읽기 전용(wt_screen.py). 새 빈 데이터 파일 content_queue_worktools_wp.json·articles_worktools_wp.json. 아직 없는 것: 원고를 앱 글로 넣기, 일괄 예약 발행, 사이트 접속 정보(도메인 정한 뒤 app.py worktools_wp 의 wordpress_site). 앱 첫 화면 기본 채널은 그대로 혜택주머니(DEFAULT_CHANNEL). 켜 둔 앱은 껐다 켜야 보임.
+
 **완료: 업무도구 승인 전 1~15번 원고 15편 (12/8 밤, 집 PC TK-X1e, 구글 드라이브 G:)** — 캡처 마무리(글마다 4~16장, 05~15번 UI 샷은 _helpers/ui.py 로 찍어 capture_job.json 에 manual:true → 이 폴더들은 --job 다시 돌리지 말 것), 원고 pipeline/worktools_drafts/승인전/NN_*/원고.md 15편 wt_draft_check 모두 ✔. 검사기 고침(tools/wt_draft_check.py: _xlfn. 접두어 무시, 예제 xlsx 조건부 서식·유효성 규칙과 대조.md·캡처_관찰.md 에 적힌 수식 인정, TRUE/FALSE·백분율·쉼표 소수 표기 인정, 대조.json 없는 수식 없는 글은 대조.md 로 통과; 옛 판 .backup_before_rulefix_20261208).
 - 발견: 07 웹 엑셀에서 표 범위를 소스로 고르면 고정 주소가 들어가 새 항목이 안 나옴 → =INDIRECT("표1[...]") 로 해결(원고를 이 결과로 다시 씀). 06 CSV 세 인코딩 모두 구글 시트에서 정상 → 원고 제목을 '세 파일 비교'로 바꿈(깨짐 캡처 없음).
 - 온라인 예제 변화: 05 피벗 행 담당자+열 월, 07 엑셀 사본 표1·항목 2개·INDIRECT 유효성, 10 구글 시트 사본 체크박스. 구글 드라이브 루트에 06 CSV 3개·가져온 시트 3개, 15 구글 문서 2개 남음(삭제 안 함).

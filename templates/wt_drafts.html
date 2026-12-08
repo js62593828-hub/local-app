@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>업무도구 — 원고 목록·규칙</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #121212; color: #e5e5e5; font-family: 'Malgun Gothic', sans-serif; }
+  .app-shell { display: flex; min-height: 100vh; }
+  .main-content { flex: 1; min-width: 0; padding: 32px 40px 60px; }
+  .container { max-width: 900px; margin: 0 auto; line-height: 1.7; font-size: 14px; }
+  a { color: #60a5fa; text-decoration: none; }
+  h1 { font-size: 22px; } h2 { font-size: 16px; margin-top: 28px; }
+  table { width: 100%; border-collapse: collapse; }
+  td { border-bottom: 1px solid #262626; padding: 7px 8px; vertical-align: top; }
+  .dim { color: #777; }
+  figure { margin: 16px 0; } img { max-width: 100%; border: 1px solid #333; } figcaption { color: #999; font-size: 12px; }
+  pre { white-space: pre-wrap; background: #1a1a1a; padding: 18px; border-radius: 8px; font-family: inherit; }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  {% include "_sidebar.html" %}
+  <div class="main-content"><div class="container">
+  {% if view == 'list' %}
+    <h1>업무도구 원고 목록</h1>
+    <p>기획 {{ total }}편 중 원고 {{ written }}편 · 원고 위치 pipeline/worktools_drafts/</p>
+    <p>규칙 문서: {% for key, d in docs.items() %}<a href="/wt-docs/{{ key }}">{{ d[0] }}</a>{{ ' · ' if not loop.last else '' }}{% endfor %}</p>
+    {% for cat, rows in groups %}
+    <h2>{{ cat }} ({{ rows | selectattr('folder') | list | length }}/{{ rows | length }})</h2>
+    <table>
+      {% for r in rows %}
+      <tr>
+        <td style="width:36px">{{ r.no }}</td>
+        <td>{% if r.folder %}<a href="/wt-drafts/{{ r.folder }}">{{ r.title }}</a>{% else %}<span class="dim">{{ r.title }}</span>{% endif %}</td>
+        <td style="width:100px" class="dim">{{ r.shape }}</td>
+        <td style="width:80px">{% if r.folder %}원고 있음{% else %}<span class="dim">아직</span>{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </table>
+    {% endfor %}
+  {% elif view == 'draft' %}
+    <p><a href="/wt-drafts">← 원고 목록</a> <span class="dim">{{ folder }}</span></p>
+    {{ html }}
+    <h2>글 정보</h2>
+    <pre>{{ meta }}</pre>
+  {% else %}
+    <p><a href="/wt-drafts">← 원고 목록</a></p>
+    <h1>{{ title }}</h1>
+    <pre>{{ text }}</pre>
+  {% endif %}
+  </div></div>
+</div>
+</body>
+</html>
