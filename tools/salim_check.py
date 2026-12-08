@@ -4,7 +4,8 @@
 
 사용: python tools/salim_check.py --week 2026-11-23
       python tools/salim_check.py --file pipeline/salim_drafts/2026-11-23/01_....md
-기준 문서: docs/살림노트/ (원고지침_네이버_AB·C V5.3·글뼈대규칙 V2.3·태그규칙). 기준 숫자는 아래 STD·HOME 표 한 곳.
+기준 문서: docs/살림노트/ (원고지침_네이버_AB·C V5.5·글뼈대규칙 V3.0·태그규칙). 기준 숫자는 아래 STD·HOME·FAMILY 표 한 곳.
+원고 ⓪ 에 '포맷: F○○/C○' 가 있으면 계열 기준(V3.0), '뼈대:'만 있는 옛 원고는 STD(V5.4) 기준.
 홈판 글인지는 원고 ⓪ 의 '홈판 글: 예/아니오' 줄을 읽는다(없으면 ✖).
 """
 import argparse
@@ -63,6 +64,17 @@ STD = {  # 일반 글 (A·B·C)
 HOME = {  # 홈판 실험 글 (AB [홈판 실험 글] 블록)
     "chars": (1900, 2400), "bold": (4, 6), "quote": (1, 1), "faq": (2, 2), "heads": (0, 3),
 }
+# 글뼈대규칙 V3.0 1-1 계열별 양 (원고 ⓪ 에 '포맷:' 이 있는 글만). C 소제목은 계열과 상관없이 STD 의 C 값.
+FAMILY = {
+    "표형": {"bold": (4, 6), "quote": (0, 1), "table": (1, 2), "heads": (4, 6)},
+    "목록형": {"bold": (5, 7), "quote": (0, 1), "table": (0, 1), "heads": (4, 6)},
+    "이야기형": {"bold": (6, 9), "quote": (1, 2), "table": (0, 1), "heads": (3, 5)},
+    "문답형": {"bold": (4, 6), "quote": (0, 1), "table": (0, 1), "heads": (4, 6)},
+}
+FORMAT_FAMILY = {f: fam for fam, fs in {
+    "표형": "F01 F04 F07 F13 F15 C1 C2", "목록형": "F03 F06 F10 F14 C6",
+    "이야기형": "F02 F08 F09 F16 C3 C5", "문답형": "F05 F11 F12 C4"}.items() for f in fs.split()}
+STEP_MAX = 4     # 목록형 '###' 단계 상한(글 전체)
 PARA_MAX = 80    # 문단 하나 공백 제외 글자 수 상한
 PHOTOS = 4       # 본문 사진 장수(고를 섹션이 모자라면 있는 만큼)
 
@@ -107,6 +119,32 @@ def home_flag(text):
     outside = re.sub(r"```[^\n]*\n.*?```", "", text, flags=re.S)
     m = re.search(r"^\s*[-*]?\s*홈판 글:\s*(예|아니오)", outside, flags=re.M)
     return None if not m else (m.group(1) == "예")
+
+
+def format_id(text):
+    """⓪ 구역(코드 블록 밖)의 '포맷: F11 …' 번호를 읽는다. 없으면(옛 '뼈대:' 원고) None."""
+    outside = re.sub(r"```[^\n]*\n.*?```", "", text, flags=re.S)
+    m = re.search(r"포맷:\s*\**\s*(F(?:0[1-9]|1[0-6])|C[1-6])(?!\d)", outside)
+    return m.group(1) if m else None
+
+
+def summary_place(text):
+    """'요약: …' 배정의 자리: '위' / '끝' / '없음'(옛 '생략' 포함). 줄이 없으면 None."""
+    outside = re.sub(r"```[^\n]*\n.*?```", "", text, flags=re.S)
+    m = re.search(r"요약:\s*([^\s·,|)]+)", outside)
+    if not m:
+        return None
+    return {"끝": "끝", "없음": "없음", "생략": "없음"}.get(m.group(1), "위")
+
+
+def count_tables(lines):
+    n, prev = 0, False
+    for ln in lines:
+        cur = ln.strip().startswith("|")
+        if cur and not prev:
+            n += 1
+        prev = cur
+    return n
 
 
 def summary_assigned(text):
@@ -266,6 +304,15 @@ def check_file(path, links_by_kw, info=None):
     crit = HOME if home else STD
     info["home"] = bool(home)
 
+    fmt = None if home else format_id(text)
+    family = FORMAT_FAMILY.get(fmt)
+    fam = FAMILY.get(family)
+    place = summary_place(text)
+    if fam:
+        add("포맷", "%s (%s)" % (fmt, family), fmt.startswith("C") == (eff == "C"))
+        add("요약 자리", "%s%s" % (place or "배정 없음", " (C 는 늘 위)" if eff == "C" else ""),
+            place is not None and (place == "위" or eff != "C"))
+
     # 1) 분량
     counted = []
     for ln in content:
@@ -279,7 +326,8 @@ def check_file(path, links_by_kw, info=None):
 
     # 2) 소제목 수
     main_heads = []
-    sum_assigned = bool(summary_assigned(text))  # ⓪ 에 '요약: K·다·3' 배정이 있으면 첫 ## 는 요약 블록
+    no_top = bool(fam) and place in ("끝", "없음")  # 새 포맷에서 요약이 도입 아래에 없는 글
+    sum_assigned = bool(summary_assigned(text)) and not no_top  # ⓪ 에 '요약: K·다·3' 배정이 있으면 첫 ## 는 요약 블록
     seen_first = False  # 도입 다음 첫 ## (FAQ 제외) 인지 보는 표시
     for i, ln in enumerate(content):
         if not ln.startswith("## "):
@@ -293,10 +341,12 @@ def check_file(path, links_by_kw, info=None):
             if content[j].strip():
                 nxt = content[j].strip()
                 break
-        if not main_heads and (nxt.startswith("- ✅") or ln[3:].strip() in SUMMARY_NAMES or (sum_assigned and is_first)):
+        if not no_top and not main_heads and (nxt.startswith("- ✅") or ln[3:].strip() in SUMMARY_NAMES or (sum_assigned and is_first)):
             continue  # 요약 블록 소제목
         main_heads.append(ln.strip())
     hlo, hhi = crit["heads"] if home else crit["heads"].get(eff, (4, 6))
+    if fam and eff != "C":
+        hlo, hhi = fam["heads"]
     add("소제목 수", "본문 %d개 (요약·FAQ 제외, 전체 ## %d개) / %s" % (
         len(main_heads), len(heads), ("최대 %d" % hhi) if home else "%d~%d" % (hlo, hhi)),
         hlo <= len(main_heads) <= hhi)
@@ -363,10 +413,22 @@ def check_file(path, links_by_kw, info=None):
             quotes += 1
         prev = is_q
     bolds = len(re.findall(r"\*\*[^*\n]+\*\*", "\n".join(content)))
-    qlo, qhi = crit["quote"]
-    blo, bhi = crit["bold"]
+    qlo, qhi = (fam or crit)["quote"]
+    blo, bhi = (fam or crit)["bold"]
     add("인용구", "%d개 (%d~%d)" % (quotes, qlo, qhi), qlo <= quotes <= qhi)
     add("굵게", "%d개 (%d~%d)" % (bolds, blo, bhi), blo <= bolds <= bhi)
+
+    if fam:
+        # 표 수는 본문 표만 센다(첫 본문 소제목 앞의 요약 미니 표는 뺀다)
+        start = 0
+        if place == "위" and main_heads:
+            start = next(i for i, l in enumerate(content) if l.strip() == main_heads[0])
+        tables = count_tables(content[start:])
+        tlo, thi = fam["table"]
+        add("표", "%d개 (%d~%d, 요약 미니 표 제외)" % (tables, tlo, thi), tlo <= tables <= thi)
+        if family == "목록형":
+            steps = sum(1 for l in content if l.startswith("### "))
+            add("### 단계", "%d개 (최대 %d)" % (steps, STEP_MAX), steps <= STEP_MAX)
 
     # 문단 80자
     longp = long_paragraphs(content + [""] + greet)
