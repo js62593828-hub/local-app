@@ -1,5 +1,5 @@
-**진행 중: W카앤홈 2단계(tools/garage_* 새 파일만 복제, 12/8 TK-X1E)** — 규칙 원본 docs/카앤홈/차고노트-원고지침.md(v0.1 초안). AI 본문 그림 최대 5장, 메뉴 W싼세계 아래, 표지 띠+색 변경.
-다음: garage_rules.md → check → inbox_build → import → writer → 목업 확인 → 커밋.
+**완료: W카앤홈 2단계 — 새 도구만 만듦 (12/8, PC TK-X1E)** — tools/garage_{rules.md, check.py, banned.json, inbox_build.py, import.py, banner.json, banner_upload.py}, .claude/agents/garage-writer.md, pipeline/garage_inbox·garage_drafts/2026-12-21. 앱 코드·데이터 수정 없음. 임시 복사본에서 가짜 이미지로 1편 통과.
+이어갈 것(3단계, 시작 전 화면 이름 'W카앤홈' vs 'W차고노트' 확정): config(CARHOME_WORDPRESS_*), app.py 채널(wordpress_site 필수·SHOP_WP_SITE_CHANNELS 에 넣지 않음·EXTERNAL_IMAGE_CHANNELS 에 추가), **본문 AI 그림 장수 = 원고의 그림 줄 수(0~5)·지정 소제목에 배치**(지금 앱은 새 채널에 자기 방식으로 정함), 빈 content_queue_wp_garage.json([])·articles_wp_garage.json({}), 배너·표지(띠, 색 변경), 사이드바(W싼세계 아래), garage_batch, CLAUDE.md 채널 표, 전후 비교 + reviewer. 메뉴 AI 그림 최대 5장은 지침 2장에 한 줄 추가함.
 
 **완료: W카앤홈(wp_garage) 채널 조사 1단계 (12/8, PC TK-X1E, 코드 수정 없음)** — 보고서 pipeline/carhome_setup_run/01_조사_보고.md
 이어갈 것: 원고지침 문서(7~10절 포함)를 받고 아래 추천 3가지를 확정하면 2단계(tools/garage_*.py 복제). 받은 값(공백 제외 글자 수·링크 수): H 규격 읽는 법 2,500~4,000·0~1 / V 차종별 규격 3,000~4,500·1~3 / M 셀프 교체 2,500~4,000·0~2 / X 증상 해결 2,000~3,500·0. 직접 사진 있는 소제목엔 AI 그림 없음. 추천(미확정): AI 본문 그림은 사진 없는 소제목에 최대 2장, 메뉴는 W싼세계 바로 아래, 표지는 싼세계 띠 모양에 색만 변경. 주의: 숨김 채널로 도구를 돌리면 혜택주머니에 들어감.
