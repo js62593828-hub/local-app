@@ -7,7 +7,7 @@
 
 | 화면 이름 | 안쪽 채널 | 사이트 | 발행 | 담당 Claude 프로젝트 |
 |---|---|---|---|---|
-| 업무도구 | worktools_wp | (도메인 미정) | 아직 없음 | 업무도구 |
+| W 칼툴 | worktools_wp | (도메인 미정) | 아직 없음 | 업무도구 |
 | W혜택주머니 | longterm_wp | info-labs.co.kr | API | W혜택주머니 |
 | N살림노트 | naver_tips | blog.naver.com/beafather | 사람 | N살림노트 |
 | W싼세계 | wp_tips | ssansegae.com | API | W싼세계 |

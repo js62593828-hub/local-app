@@ -412,7 +412,7 @@ def wide_table_max_cols(html: str) -> int:
     return widest if widest >= WIDE_TABLE_MIN_COLS else 0
 
 
-def apply_seo_formatting(body_raw: str, platform: str = "wordpress") -> str:
+def apply_seo_formatting(body_raw: str, platform: str = "wordpress", auto_table: bool = True) -> str:
     """원문(마크다운 형식 텍스트)을 받아 SEO 스타일이 적용된 HTML로 변환합니다.
     platform에 따라 처리를 달리합니다:
     - wordpress/tistory (구글·다음 타겟): 표준 마크다운 변환만 (구조화 데이터/목차는 별도 함수에서 처리)
@@ -423,7 +423,7 @@ def apply_seo_formatting(body_raw: str, platform: str = "wordpress") -> str:
         text = _add_naver_heading_emoji(text)
     text = _strip_heading_markup(text)
     text = ensure_blank_lines_around_blocks(text)  # 목록·인용구가 앞 문단과 붙어 있어도 "- "가 글자로 남지 않게 빈 줄 보정
-    pre_processed = _auto_table(text)
+    pre_processed = _auto_table(text) if auto_table else text  # False: W 칼툴(셀 범위 A2:A11 이 콜론에서 쪼개지지 않게)
     html = md_lib.markdown(pre_processed, extensions=["tables"])
     html = _style_quotes(html, platform)
     html = _style_emphasis(html, platform)

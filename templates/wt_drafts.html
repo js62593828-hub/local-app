@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<title>업무도구 — 원고 목록·규칙</title>
+<title>W 칼툴 — 원고 목록·규칙</title>
 <style>
   * { box-sizing: border-box; }
   body { margin: 0; background: #121212; color: #e5e5e5; font-family: 'Malgun Gothic', sans-serif; }
@@ -23,7 +23,7 @@
   {% include "_sidebar.html" %}
   <div class="main-content"><div class="container">
   {% if view == 'list' %}
-    <h1>업무도구 원고 목록</h1>
+    <h1>W 칼툴 원고 목록</h1>
     <p>기획 {{ total }}편 중 원고 {{ written }}편 · 원고 위치 pipeline/worktools_drafts/</p>
     <p>규칙 문서: {% for key, d in docs.items() %}<a href="/wt-docs/{{ key }}">{{ d[0] }}</a>{{ ' · ' if not loop.last else '' }}{% endfor %}</p>
     {% for cat, rows in groups %}

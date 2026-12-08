@@ -1,3 +1,6 @@
+**완료: 업무도구 화면 이름 → W 칼툴, 원고 15편 앱에 넣음 (12/8)** — tools/wt_import.py(주 2026-12-07, 캡처는 static/generated/worktools/, 같은 제목은 건너뜀). W 칼툴은 최종본 자동 표 변환 끔.
+이어갈 것: 사용자 검토(원고별 확인할 거리), 표지 그림 없음. 발행 기능 만들 때 예제 xlsx 등 내려받기 링크(/static/…)를 워드프레스에 올려 주소 바꾸는 처리가 필요. 켜 둔 앱은 껐다 켜기.
+
 **완료: 앱에 '업무도구' 메뉴 (12/8)** — 맨 위 업무도구(주간 승인·발행 현황·📝 원고 목록·규칙·워드프레스 이력), W혜택주머니·W싼세계는 '올드버전' 묶음으로 위치만 이동. 원고 목록은 읽기 전용(wt_screen.py). 새 빈 데이터 파일 content_queue_worktools_wp.json·articles_worktools_wp.json. 아직 없는 것: 원고를 앱 글로 넣기, 일괄 예약 발행, 사이트 접속 정보(도메인 정한 뒤 app.py worktools_wp 의 wordpress_site). 앱 첫 화면 기본 채널은 그대로 혜택주머니(DEFAULT_CHANNEL). 켜 둔 앱은 껐다 켜야 보임.
 
 **완료: 업무도구 승인 전 1~15번 원고 15편 (12/8 밤, 집 PC TK-X1e, 구글 드라이브 G:)** — 캡처 마무리(글마다 4~16장, 05~15번 UI 샷은 _helpers/ui.py 로 찍어 capture_job.json 에 manual:true → 이 폴더들은 --job 다시 돌리지 말 것), 원고 pipeline/worktools_drafts/승인전/NN_*/원고.md 15편 wt_draft_check 모두 ✔. 검사기 고침(tools/wt_draft_check.py: _xlfn. 접두어 무시, 예제 xlsx 조건부 서식·유효성 규칙과 대조.md·캡처_관찰.md 에 적힌 수식 인정, TRUE/FALSE·백분율·쉼표 소수 표기 인정, 대조.json 없는 수식 없는 글은 대조.md 로 통과; 옛 판 .backup_before_rulefix_20261208).

@@ -209,8 +209,8 @@ CHANNELS = {
         "note": "새 네이버 블로그(속보·계산·실천·정리). 숍글·대가성·하단 추천 없음. 표지·본문 16:9 사진 + 글자 카드(1:1).",
     },
     "worktools_wp": {  # 업무도구 블로그(2026-12-08 메뉴 열림). 도메인이 정해지면 wordpress_site 를 채운다.
-        "label": "업무도구",
-        "short_label": "업무도구",
+        "label": "W 칼툴",
+        "short_label": "W 칼툴",
         "image_folder": "업무도구WP",
         "queue_file": "content_queue_worktools_wp.json",
         "articles_file": "articles_worktools_wp.json",
@@ -5706,7 +5706,7 @@ def generate_final(article_id):
         # 생활레이더·네이버·싼세계는 위에서 따로 처리되고, 이 줄은 지나지 않습니다.
         is_lt_intro = get_active_channel_id() == "longterm_wp"
         html_raw, lt_has_confirm = seo_formatter.split_intro_raw(raw) if is_lt_intro else (raw, False)
-        html = seo_formatter.apply_seo_formatting(html_raw, platform=p)
+        html = seo_formatter.apply_seo_formatting(html_raw, platform=p, auto_table=get_active_channel_id() != "worktools_wp")
         if is_lt_intro:
             html = seo_formatter.style_intro_paragraphs(html, skip_first=lt_has_confirm)
         # 롱텀만: 사진별 소제목 정보(platform_body_image_headings)가 저장돼 있으면 그 소제목 밑에 붙입니다. 없으면(옛 글) 예전 배치.
@@ -7569,7 +7569,7 @@ def view_final(article_id, platform):
         missing_wordpress_vars=(
             config.MISSING_CARHOME_WORDPRESS_VARS
             if active_channel == GARAGE_CHANNEL
-            else ["업무도구 사이트 주소·아이디·앱 비밀번호(도메인 정한 뒤)"]
+            else ["W 칼툴 사이트 주소·아이디·앱 비밀번호(도메인 정한 뒤)"]
             if active_channel == "worktools_wp"
             else config.MISSING_SHOP_WORDPRESS_VARS
             if get_channel_config().get("wordpress_site")
