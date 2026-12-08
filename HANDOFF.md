@@ -1,3 +1,6 @@
+**완료: 업무도구 블로그 1차 준비 (12/8, PC TK-X1E)** — 채널 worktools_wp(숨김), tools/wt_*.py, 작가 worktools-writer, docs/업무도구/(스킬 초안·페이지 5개). 시험 3편은 예제·수식 대조까지 ✔, 캡처는 로그인 전이라 멈춤(원고 없음).
+이어갈 것: 사용자가 `python tools/wt_capture.py --login` 으로 로그인 → 예제 올리기·캡처 완성 → 원고·검사. 앱 입력 도구·실적 분석은 도메인 뒤. 혜택주머니 새 주 작업은 더 돌리지 않음.
+
 **완료: 살림노트 12/14 주 제품 후보 2줄 다시 찾기 (12/8)** — 리스 문걸이 행거·꼭꼬핀, 결과 pipeline/candidates_run/20261214_naver_tips_b/ (시트 pipeline/final/product_search_20261214_b.tsv). 링크 발급·앱 넣기 안 함.
 다음: 사용자가 고름.
 

@@ -189,6 +189,20 @@ CHANNELS = {
         "ready": True,
         "note": "새 네이버 블로그(속보·계산·실천·정리). 숍글·대가성·하단 추천 없음. 표지·본문 16:9 사진 + 글자 카드(1:1).",
     },
+    "worktools_wp": {  # 업무도구 블로그(가칭, 2026-12-08). 도메인이 정해지면 이름·주소를 채우고 hidden 을 푼다.
+        "label": "생산성도구(가칭)",
+        "short_label": "생산성도구",
+        "image_folder": "업무도구WP",
+        "queue_file": "content_queue_worktools_wp.json",
+        "articles_file": "articles_worktools_wp.json",
+        "platforms": ["wordpress"],
+        "queue_builder": "worktools",
+        "categories": ["엑셀", "구글 시트", "문서·PDF", "노션·협업", "AI 업무 활용"],
+        "hidden": True,
+        "ready": False,
+        # 빈 값이라도 dict 를 넣어 둬야 혜택주머니(기본 사이트)로 대신 연결되지 않는다.
+        "wordpress_site": {"url": "", "username": "", "app_password": ""},
+    },
     "tistory": {
         "label": "티스토리",
         "short_label": "티스토리",
