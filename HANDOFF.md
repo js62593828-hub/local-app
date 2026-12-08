@@ -1,3 +1,6 @@
+**완료: 살림노트 12/14 주 제품 후보 2줄 다시 찾기 (12/8)** — 리스 문걸이 행거·꼭꼬핀, 결과 pipeline/candidates_run/20261214_naver_tips_b/ (시트 pipeline/final/product_search_20261214_b.tsv). 링크 발급·앱 넣기 안 함.
+다음: 사용자가 고름.
+
 **완료: 살림노트 12/14 주 제품 후보 수집 (12/8)** — 결과 pipeline/candidates_run/20261214_naver_tips/ (13줄 모두 후보 있음, 단 리스걸이는 수건걸이뿐·달력걸이는 자석 고리뿐). 링크 발급·앱 넣기 안 함.
 다음: 사용자가 앱 /product-check 에서 고름.
 
