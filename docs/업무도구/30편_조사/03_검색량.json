@@ -1,0 +1,1170 @@
+[
+  {
+    "keyword": "엑셀 시간 합계",
+    "pc": 190,
+    "mobile": 80,
+    "total": 270,
+    "rising_pct": -31.2,
+    "tier": "세부가능"
+  },
+  {
+    "keyword": "엑셀 시간 계산",
+    "pc": 280,
+    "mobile": 90,
+    "total": 370,
+    "rising_pct": -8.7,
+    "tier": "세부가능"
+  },
+  {
+    "keyword": "엑셀 근무시간 계산",
+    "pc": 70,
+    "mobile": 30,
+    "total": 100,
+    "rising_pct": -12.5,
+    "tier": "세부가능"
+  },
+  {
+    "keyword": "VLOOKUP",
+    "pc": 2250,
+    "mobile": 1020,
+    "total": 3270,
+    "rising_pct": -2.6,
+    "tier": "대표가능"
+  },
+  {
+    "keyword": "VLOOKUP N/A",
+    "pc": 20,
+    "mobile": 5,
+    "total": 25,
+    "rising_pct": null,
+    "tier": "미달"
+  },
+  {
+    "keyword": "엑셀 VLOOKUP",
+    "pc": 480,
+    "mobile": 190,
+    "total": 670,
+    "rising_pct": -4.1,
+    "tier": "세부가능"
+  },
+  {
+    "keyword": "엑셀 N/A",
+    "pc": 20,
+    "mobile": 10,
+    "total": 30,
+    "rising_pct": null,
+    "tier": "미달"
+  },
+  {
+    "keyword": "엑셀 텍스트 숫자 변환",
+    "pc": 340,
+    "mobile": 130,
+    "total": 470,
+    "rising_pct": 21.0,
+    "tier": "세부가능"
+  },
+  {
+    "keyword": "엑셀 숫자 텍스트 변환",
+    "pc": 110,
+    "mobile": 30,
+    "total": 140,
+    "rising_pct": 3.2,
+    "tier": "세부가능"
+  },
+  {
+    "keyword": "엑셀 합계 0",
+    "pc": 20,
+    "mobile": 5,
+    "total": 25,
+    "rising_pct": null,
+    "tier": "미달"
+  },
+  {
+    "keyword": "엑셀 SUM 0",
+    "pc": 10,
+    "mobile": 5,
+    "total": 15,
+    "rising_pct": null,
+    "tier": "미달"
+  },
+  {
+    "keyword": "엑셀 날짜 변환",
+    "pc": 90,
+    "mobile": 10,
+    "total": 100,
+    "rising_pct": -64.9,
+    "tier": "세부가능"
+  },
+  {
+    "keyword": "엑셀 날짜 형식 변환",
+    "pc": 60,
+    "mobile": 20,
+    "total": 80,
+    "rising_pct": -33.3,
+    "tier": "세부가능"
+  },
+  {
+    "keyword": "엑셀 날짜 텍스트 변환",
+    "pc": 60,
+    "mobile": 10,
+    "total": 70,
+    "rising_pct": null,
+    "tier": "세부가능"
+  },
+  {
+    "keyword": "엑셀 SUMIF",
+    "pc": 630,
+    "mobile": 150,
+    "total": 780,
+    "rising_pct": -2.4,
+    "tier": "세부가능"
+  },
+  {
+    "keyword": "엑셀 SUMIFS",
+    "pc": 220,
+    "mobile": 20,
+    "total": 240,
+    "rising_pct": -24.5,
+    "tier": "세부가능"
+  },
+  {
+    "keyword": "엑셀 조건부 합계",
+    "pc": 130,
+    "mobile": 20,
+    "total": 150,
+    "rising_pct": -20.4,
+    "tier": "세부가능"
+  },
+  {
+    "keyword": "엑셀 드롭다운",
+    "pc": 2020,
+    "mobile": 640,
+    "total": 2660,
+    "rising_pct": -5.0,
+    "tier": "대표가능"
+  },
+  {
+    "keyword": "엑셀 드롭다운 목록",
+    "pc": 50,
+    "mobile": 10,
+    "total": 60,
+    "rising_pct": null,
+    "tier": "세부가능"
+  },
+  {
+    "keyword": "엑셀 목록 만들기",
+    "pc": 60,
+    "mobile": 20,
+    "total": 80,
+    "rising_pct": -53.1,
+    "tier": "세부가능"
+  },
+  {
+    "keyword": "엑셀 틀 고정",
+    "pc": 2550,
+    "mobile": 1000,
+    "total": 3550,
+    "rising_pct": -15.7,
+    "tier": "대표가능"
+  },
+  {
+    "keyword": "엑셀 IF 함수",
+    "pc": 570,
+    "mobile": 170,
+    "total": 740,
+    "rising_pct": -21.6,
+    "tier": "세부가능"
+  },
+  {
+    "keyword": "엑셀 IF 여러 조건",
+    "pc": 5,
+    "mobile": 5,
+    "total": 10,
+    "rising_pct": null,
+    "tier": "미달"
+  },
+  {
+    "keyword": "엑셀 IFS",
+    "pc": 140,
+    "mobile": 20,
+    "total": 160,
+    "rising_pct": -6.3,
+    "tier": "세부가능"
+  },
+  {
+    "keyword": "엑셀 반올림",
+    "pc": 1020,
+    "mobile": 210,
+    "total": 1230,
+    "rising_pct": -11.0,
+    "tier": "대표가능"
+  },
+  {
+    "keyword": "엑셀 ROUNDDOWN",
+    "pc": 90,
+    "mobile": 10,
+    "total": 100,
+    "rising_pct": -17.9,
+    "tier": "세부가능"
+  },
+  {
+    "keyword": "엑셀 절사",
+    "pc": 170,
+    "mobile": 20,
+    "total": 190,
+    "rising_pct": -26.0,
+    "tier": "세부가능"
+  },
+  {
+    "keyword": "엑셀 VALUE 오류",
+    "pc": 10,
+    "mobile": 5,
+    "total": 15,
+    "rising_pct": null,
+    "tier": "미달"
+  },
+  {
+    "keyword": "엑셀 텍스트 합치기",
+    "pc": 980,
+    "mobile": 280,
+    "total": 1260,
+    "rising_pct": -6.5,
+    "tier": "대표가능"
+  },
+  {
+    "keyword": "엑셀 셀 합치기",
+    "pc": 680,
+    "mobile": 480,
+    "total": 1160,
+    "rising_pct": -58.7,
+    "tier": "대표가능"
+  },
+  {
+    "keyword": "엑셀 TEXTJOIN",
+    "pc": 50,
+    "mobile": 10,
+    "total": 60,
+    "rising_pct": null,
+    "tier": "세부가능"
+  },
+  {
+    "keyword": "엑셀 텍스트 나누기",
+    "pc": 670,
+    "mobile": 270,
+    "total": 940,
+    "rising_pct": -7.7,
+    "tier": "세부가능"
+  },
+  {
+    "keyword": "엑셀 문자 추출",
+    "pc": 80,
+    "mobile": 10,
+    "total": 90,
+    "rising_pct": -15.7,
+    "tier": "세부가능"
+  },
+  {
+    "keyword": "엑셀 MID 함수",
+    "pc": 90,
+    "mobile": 20,
+    "total": 110,
+    "rising_pct": -81.0,
+    "tier": "세부가능"
+  },
+  {
+    "keyword": "엑셀 날짜 차이",
+    "pc": 5,
+    "mobile": 5,
+    "total": 10,
+    "rising_pct": null,
+    "tier": "미달"
+  },
+  {
+    "keyword": "엑셀 DATEDIF",
+    "pc": 70,
+    "mobile": 5,
+    "total": 75,
+    "rising_pct": null,
+    "tier": "세부가능"
+  },
+  {
+    "keyword": "엑셀 근속기간 계산",
+    "pc": 80,
+    "mobile": 10,
+    "total": 90,
+    "rising_pct": -67.6,
+    "tier": "세부가능"
+  },
+  {
+    "keyword": "엑셀 순위",
+    "pc": 5,
+    "mobile": 5,
+    "total": 10,
+    "rising_pct": -39.3,
+    "tier": "미달"
+  },
+  {
+    "keyword": "엑셀 RANK",
+    "pc": 70,
+    "mobile": 10,
+    "total": 80,
+    "rising_pct": null,
+    "tier": "세부가능"
+  },
+  {
+    "keyword": "엑셀 증감률",
+    "pc": 20,
+    "mobile": 5,
+    "total": 25,
+    "rising_pct": null,
+    "tier": "미달"
+  },
+  {
+    "keyword": "엑셀 퍼센트 계산",
+    "pc": 380,
+    "mobile": 150,
+    "total": 530,
+    "rising_pct": 3.1,
+    "tier": "세부가능"
+  },
+  {
+    "keyword": "엑셀 COUNTIF",
+    "pc": 560,
+    "mobile": 140,
+    "total": 700,
+    "rising_pct": -9.5,
+    "tier": "세부가능"
+  },
+  {
+    "keyword": "엑셀 XLOOKUP",
+    "pc": 300,
+    "mobile": 60,
+    "total": 360,
+    "rising_pct": 29.1,
+    "tier": "세부가능"
+  },
+  {
+    "keyword": "엑셀 가계부",
+    "pc": 1680,
+    "mobile": 660,
+    "total": 2340,
+    "rising_pct": 8.4,
+    "tier": "대표가능"
+  },
+  {
+    "keyword": "엑셀 가계부 양식",
+    "pc": 790,
+    "mobile": 250,
+    "total": 1040,
+    "rising_pct": -11.6,
+    "tier": "대표가능"
+  },
+  {
+    "keyword": "엑셀 재고관리",
+    "pc": 120,
+    "mobile": 60,
+    "total": 180,
+    "rising_pct": -17.5,
+    "tier": "세부가능"
+  },
+  {
+    "keyword": "엑셀 재고관리 양식",
+    "pc": 110,
+    "mobile": 60,
+    "total": 170,
+    "rising_pct": 54.5,
+    "tier": "세부가능"
+  },
+  {
+    "keyword": "엑셀 견적서 양식",
+    "pc": 370,
+    "mobile": 60,
+    "total": 430,
+    "rising_pct": -37.2,
+    "tier": "세부가능"
+  },
+  {
+    "keyword": "엑셀 근무표",
+    "pc": 30,
+    "mobile": 20,
+    "total": 50,
+    "rising_pct": null,
+    "tier": "세부가능"
+  },
+  {
+    "keyword": "엑셀 근무표 양식",
+    "pc": 20,
+    "mobile": 10,
+    "total": 30,
+    "rising_pct": null,
+    "tier": "미달"
+  },
+  {
+    "keyword": "엑셀 요일 표시",
+    "pc": 360,
+    "mobile": 100,
+    "total": 460,
+    "rising_pct": -10.3,
+    "tier": "세부가능"
+  },
+  {
+    "keyword": "엑셀 요일 함수",
+    "pc": 860,
+    "mobile": 320,
+    "total": 1180,
+    "rising_pct": -10.8,
+    "tier": "대표가능"
+  },
+  {
+    "keyword": "엑셀 0 표시 안하기",
+    "pc": 5,
+    "mobile": 5,
+    "total": 10,
+    "rising_pct": null,
+    "tier": "미달"
+  },
+  {
+    "keyword": "엑셀 피벗테이블",
+    "pc": 3130,
+    "mobile": 2620,
+    "total": 5750,
+    "rising_pct": -8.5,
+    "tier": "대표가능"
+  },
+  {
+    "keyword": "엑셀 조건부서식",
+    "pc": 1180,
+    "mobile": 560,
+    "total": 1740,
+    "rising_pct": -12.4,
+    "tier": "대표가능"
+  },
+  {
+    "keyword": "엑셀 중복값 찾기",
+    "pc": 3050,
+    "mobile": 1040,
+    "total": 4090,
+    "rising_pct": -5.9,
+    "tier": "대표가능"
+  },
+  {
+    "keyword": "엑셀 중복 제거",
+    "pc": 360,
+    "mobile": 140,
+    "total": 500,
+    "rising_pct": -8.9,
+    "tier": "세부가능"
+  },
+  {
+    "keyword": "엑셀 INDEX MATCH",
+    "pc": 90,
+    "mobile": 20,
+    "total": 110,
+    "rising_pct": null,
+    "tier": "세부가능"
+  },
+  {
+    "keyword": "엑셀 SUMPRODUCT",
+    "pc": 690,
+    "mobile": 260,
+    "total": 950,
+    "rising_pct": -14.0,
+    "tier": "세부가능"
+  },
+  {
+    "keyword": "엑셀 주민번호 나이",
+    "pc": 10,
+    "mobile": 5,
+    "total": 15,
+    "rising_pct": null,
+    "tier": "미달"
+  },
+  {
+    "keyword": "엑셀 나이 계산",
+    "pc": 350,
+    "mobile": 40,
+    "total": 390,
+    "rising_pct": -15.3,
+    "tier": "세부가능"
+  },
+  {
+    "keyword": "엑셀 만나이 계산",
+    "pc": 210,
+    "mobile": 20,
+    "total": 230,
+    "rising_pct": 8.2,
+    "tier": "세부가능"
+  },
+  {
+    "keyword": "엑셀 하이픈 넣기",
+    "pc": 70,
+    "mobile": 30,
+    "total": 100,
+    "rising_pct": null,
+    "tier": "세부가능"
+  },
+  {
+    "keyword": "엑셀 전화번호 하이픈",
+    "pc": 5,
+    "mobile": 5,
+    "total": 10,
+    "rising_pct": null,
+    "tier": "미달"
+  },
+  {
+    "keyword": "엑셀 공백 제거",
+    "pc": 310,
+    "mobile": 130,
+    "total": 440,
+    "rising_pct": -3.2,
+    "tier": "세부가능"
+  },
+  {
+    "keyword": "엑셀 TRIM",
+    "pc": 80,
+    "mobile": 20,
+    "total": 100,
+    "rising_pct": null,
+    "tier": "세부가능"
+  },
+  {
+    "keyword": "엑셀 빈칸 채우기",
+    "pc": 300,
+    "mobile": 100,
+    "total": 400,
+    "rising_pct": -10.4,
+    "tier": "세부가능"
+  },
+  {
+    "keyword": "엑셀 빈셀 채우기",
+    "pc": 140,
+    "mobile": 40,
+    "total": 180,
+    "rising_pct": -48.0,
+    "tier": "세부가능"
+  },
+  {
+    "keyword": "구글 시트 중복값 표시",
+    "pc": 20,
+    "mobile": 5,
+    "total": 25,
+    "rising_pct": null,
+    "tier": "미달"
+  },
+  {
+    "keyword": "구글시트 중복",
+    "pc": 5,
+    "mobile": 5,
+    "total": 10,
+    "rising_pct": null,
+    "tier": "미달"
+  },
+  {
+    "keyword": "구글 시트 IMPORTRANGE",
+    "pc": 5,
+    "mobile": 5,
+    "total": 10,
+    "rising_pct": null,
+    "tier": "미달"
+  },
+  {
+    "keyword": "IMPORTRANGE",
+    "pc": 60,
+    "mobile": 10,
+    "total": 70,
+    "rising_pct": null,
+    "tier": "세부가능"
+  },
+  {
+    "keyword": "구글 시트 체크박스",
+    "pc": 80,
+    "mobile": 10,
+    "total": 90,
+    "rising_pct": -46.2,
+    "tier": "세부가능"
+  },
+  {
+    "keyword": "구글 설문지 시트 연동",
+    "pc": 5,
+    "mobile": 5,
+    "total": 10,
+    "rising_pct": null,
+    "tier": "미달"
+  },
+  {
+    "keyword": "구글 설문지 스프레드시트",
+    "pc": 5,
+    "mobile": 5,
+    "total": 10,
+    "rising_pct": null,
+    "tier": "미달"
+  },
+  {
+    "keyword": "구글 시트 QUERY",
+    "pc": 5,
+    "mobile": 5,
+    "total": 10,
+    "rising_pct": null,
+    "tier": "미달"
+  },
+  {
+    "keyword": "구글시트 QUERY 함수",
+    "pc": 5,
+    "mobile": 5,
+    "total": 10,
+    "rising_pct": null,
+    "tier": "미달"
+  },
+  {
+    "keyword": "구글 시트 FILTER",
+    "pc": 5,
+    "mobile": 5,
+    "total": 10,
+    "rising_pct": null,
+    "tier": "미달"
+  },
+  {
+    "keyword": "구글 시트 ARRAYFORMULA",
+    "pc": 5,
+    "mobile": 5,
+    "total": 10,
+    "rising_pct": null,
+    "tier": "미달"
+  },
+  {
+    "keyword": "구글 시트 시트 보호",
+    "pc": 5,
+    "mobile": 5,
+    "total": 10,
+    "rising_pct": null,
+    "tier": "미달"
+  },
+  {
+    "keyword": "구글시트 범위 보호",
+    "pc": 5,
+    "mobile": 5,
+    "total": 10,
+    "rising_pct": null,
+    "tier": "미달"
+  },
+  {
+    "keyword": "구글 시트 버전 기록",
+    "pc": 5,
+    "mobile": 5,
+    "total": 10,
+    "rising_pct": null,
+    "tier": "미달"
+  },
+  {
+    "keyword": "구글시트 엑셀 변환",
+    "pc": 120,
+    "mobile": 40,
+    "total": 160,
+    "rising_pct": 79.3,
+    "tier": "세부가능"
+  },
+  {
+    "keyword": "엑셀 구글시트 변환",
+    "pc": 130,
+    "mobile": 40,
+    "total": 170,
+    "rising_pct": 16.1,
+    "tier": "세부가능"
+  },
+  {
+    "keyword": "구글 시트 드롭다운",
+    "pc": 50,
+    "mobile": 10,
+    "total": 60,
+    "rising_pct": null,
+    "tier": "세부가능"
+  },
+  {
+    "keyword": "구글시트 VLOOKUP",
+    "pc": 10,
+    "mobile": 5,
+    "total": 15,
+    "rising_pct": null,
+    "tier": "미달"
+  },
+  {
+    "keyword": "구글시트 SPLIT",
+    "pc": 5,
+    "mobile": 5,
+    "total": 10,
+    "rising_pct": null,
+    "tier": "미달"
+  },
+  {
+    "keyword": "구글 시트 GOOGLETRANSLATE",
+    "pc": 5,
+    "mobile": 5,
+    "total": 10,
+    "rising_pct": null,
+    "tier": "미달"
+  },
+  {
+    "keyword": "구글시트 조건부서식",
+    "pc": 60,
+    "mobile": 5,
+    "total": 65,
+    "rising_pct": null,
+    "tier": "세부가능"
+  },
+  {
+    "keyword": "CSV 한글 깨짐",
+    "pc": 10,
+    "mobile": 5,
+    "total": 15,
+    "rising_pct": null,
+    "tier": "미달"
+  },
+  {
+    "keyword": "엑셀 CSV 한글 깨짐",
+    "pc": 5,
+    "mobile": 5,
+    "total": 10,
+    "rising_pct": null,
+    "tier": "미달"
+  },
+  {
+    "keyword": "CSV 파일 깨짐",
+    "pc": 80,
+    "mobile": 10,
+    "total": 90,
+    "rising_pct": null,
+    "tier": "세부가능"
+  },
+  {
+    "keyword": "구글 문서 PDF 변환",
+    "pc": 10,
+    "mobile": 40,
+    "total": 50,
+    "rising_pct": null,
+    "tier": "세부가능"
+  },
+  {
+    "keyword": "구글 문서 PDF",
+    "pc": 5,
+    "mobile": 5,
+    "total": 10,
+    "rising_pct": null,
+    "tier": "미달"
+  },
+  {
+    "keyword": "PDF 구글 문서 변환",
+    "pc": 5,
+    "mobile": 5,
+    "total": 10,
+    "rising_pct": null,
+    "tier": "미달"
+  },
+  {
+    "keyword": "PDF 텍스트 추출",
+    "pc": 400,
+    "mobile": 100,
+    "total": 500,
+    "rising_pct": -13.7,
+    "tier": "세부가능"
+  },
+  {
+    "keyword": "PDF 편집",
+    "pc": 16200,
+    "mobile": 2980,
+    "total": 19180,
+    "rising_pct": -3.7,
+    "tier": "대표가능"
+  },
+  {
+    "keyword": "PDF 합치기",
+    "pc": 50900,
+    "mobile": 6510,
+    "total": 57410,
+    "rising_pct": 1.3,
+    "tier": "대표가능"
+  },
+  {
+    "keyword": "구글 문서 목차",
+    "pc": 5,
+    "mobile": 5,
+    "total": 10,
+    "rising_pct": null,
+    "tier": "미달"
+  },
+  {
+    "keyword": "구글 문서 목차 만들기",
+    "pc": 5,
+    "mobile": 5,
+    "total": 10,
+    "rising_pct": null,
+    "tier": "미달"
+  },
+  {
+    "keyword": "구글 문서 페이지 번호",
+    "pc": 5,
+    "mobile": 5,
+    "total": 10,
+    "rising_pct": null,
+    "tier": "미달"
+  },
+  {
+    "keyword": "구글 문서 제안 모드",
+    "pc": 5,
+    "mobile": 5,
+    "total": 10,
+    "rising_pct": null,
+    "tier": "미달"
+  },
+  {
+    "keyword": "워드 구글 문서 변환",
+    "pc": 5,
+    "mobile": 5,
+    "total": 10,
+    "rising_pct": null,
+    "tier": "미달"
+  },
+  {
+    "keyword": "워드 목차 만들기",
+    "pc": 300,
+    "mobile": 100,
+    "total": 400,
+    "rising_pct": 10.4,
+    "tier": "세부가능"
+  },
+  {
+    "keyword": "워드 페이지 번호",
+    "pc": 240,
+    "mobile": 130,
+    "total": 370,
+    "rising_pct": 9.5,
+    "tier": "세부가능"
+  },
+  {
+    "keyword": "구글 문서 표",
+    "pc": 5,
+    "mobile": 5,
+    "total": 10,
+    "rising_pct": null,
+    "tier": "미달"
+  },
+  {
+    "keyword": "구글 문서 세로 쓰기",
+    "pc": 5,
+    "mobile": 5,
+    "total": 10,
+    "rising_pct": null,
+    "tier": "미달"
+  },
+  {
+    "keyword": "구글 문서 가로 페이지",
+    "pc": 5,
+    "mobile": 5,
+    "total": 10,
+    "rising_pct": null,
+    "tier": "미달"
+  },
+  {
+    "keyword": "구글 문서 가로",
+    "pc": 5,
+    "mobile": 5,
+    "total": 10,
+    "rising_pct": null,
+    "tier": "미달"
+  },
+  {
+    "keyword": "노션 수식",
+    "pc": 30,
+    "mobile": 5,
+    "total": 35,
+    "rising_pct": null,
+    "tier": "미달"
+  },
+  {
+    "keyword": "노션 디데이",
+    "pc": 20,
+    "mobile": 5,
+    "total": 25,
+    "rising_pct": null,
+    "tier": "미달"
+  },
+  {
+    "keyword": "노션 데이터베이스",
+    "pc": 80,
+    "mobile": 40,
+    "total": 120,
+    "rising_pct": null,
+    "tier": "세부가능"
+  },
+  {
+    "keyword": "노션 엑셀 가져오기",
+    "pc": 5,
+    "mobile": 5,
+    "total": 10,
+    "rising_pct": null,
+    "tier": "미달"
+  },
+  {
+    "keyword": "노션 CSV",
+    "pc": 5,
+    "mobile": 5,
+    "total": 10,
+    "rising_pct": null,
+    "tier": "미달"
+  },
+  {
+    "keyword": "노션 공유",
+    "pc": 120,
+    "mobile": 90,
+    "total": 210,
+    "rising_pct": -17.1,
+    "tier": "세부가능"
+  },
+  {
+    "keyword": "노션 웹 게시",
+    "pc": 10,
+    "mobile": 10,
+    "total": 20,
+    "rising_pct": null,
+    "tier": "미달"
+  },
+  {
+    "keyword": "노션 페이지 공유",
+    "pc": 40,
+    "mobile": 30,
+    "total": 70,
+    "rising_pct": null,
+    "tier": "세부가능"
+  },
+  {
+    "keyword": "노션 템플릿",
+    "pc": 2730,
+    "mobile": 2040,
+    "total": 4770,
+    "rising_pct": -4.9,
+    "tier": "대표가능"
+  },
+  {
+    "keyword": "노션 업무일지",
+    "pc": 270,
+    "mobile": 120,
+    "total": 390,
+    "rising_pct": -11.6,
+    "tier": "세부가능"
+  },
+  {
+    "keyword": "노션 할일 관리",
+    "pc": 5,
+    "mobile": 5,
+    "total": 10,
+    "rising_pct": null,
+    "tier": "미달"
+  },
+  {
+    "keyword": "노션 캘린더",
+    "pc": 1550,
+    "mobile": 330,
+    "total": 1880,
+    "rising_pct": -7.2,
+    "tier": "대표가능"
+  },
+  {
+    "keyword": "노션 타임라인",
+    "pc": 10,
+    "mobile": 5,
+    "total": 15,
+    "rising_pct": null,
+    "tier": "미달"
+  },
+  {
+    "keyword": "노션 관계형",
+    "pc": 5,
+    "mobile": 5,
+    "total": 10,
+    "rising_pct": null,
+    "tier": "미달"
+  },
+  {
+    "keyword": "노션 롤업",
+    "pc": 5,
+    "mobile": 5,
+    "total": 10,
+    "rising_pct": null,
+    "tier": "미달"
+  },
+  {
+    "keyword": "구글 드라이브 공유",
+    "pc": 1850,
+    "mobile": 2060,
+    "total": 3910,
+    "rising_pct": 3.1,
+    "tier": "대표가능"
+  },
+  {
+    "keyword": "구글 드라이브 공유 권한",
+    "pc": 10,
+    "mobile": 5,
+    "total": 15,
+    "rising_pct": null,
+    "tier": "미달"
+  },
+  {
+    "keyword": "구글 드라이브 링크 공유",
+    "pc": 50,
+    "mobile": 50,
+    "total": 100,
+    "rising_pct": null,
+    "tier": "세부가능"
+  },
+  {
+    "keyword": "구글 캘린더 공유",
+    "pc": 840,
+    "mobile": 1090,
+    "total": 1930,
+    "rising_pct": -6.7,
+    "tier": "대표가능"
+  },
+  {
+    "keyword": "구글 캘린더 일정 공유",
+    "pc": 10,
+    "mobile": 10,
+    "total": 20,
+    "rising_pct": null,
+    "tier": "미달"
+  },
+  {
+    "keyword": "노션 버튼",
+    "pc": 5,
+    "mobile": 5,
+    "total": 10,
+    "rising_pct": null,
+    "tier": "미달"
+  },
+  {
+    "keyword": "ChatGPT 엑셀",
+    "pc": 20,
+    "mobile": 5,
+    "total": 25,
+    "rising_pct": null,
+    "tier": "미달"
+  },
+  {
+    "keyword": "챗GPT 엑셀",
+    "pc": 30,
+    "mobile": 20,
+    "total": 50,
+    "rising_pct": null,
+    "tier": "세부가능"
+  },
+  {
+    "keyword": "챗GPT 엑셀 수식",
+    "pc": 5,
+    "mobile": 5,
+    "total": 10,
+    "rising_pct": null,
+    "tier": "미달"
+  },
+  {
+    "keyword": "ChatGPT 엑셀 함수",
+    "pc": 5,
+    "mobile": 5,
+    "total": 10,
+    "rising_pct": null,
+    "tier": "미달"
+  },
+  {
+    "keyword": "챗GPT 표 만들기",
+    "pc": 5,
+    "mobile": 5,
+    "total": 10,
+    "rising_pct": null,
+    "tier": "미달"
+  },
+  {
+    "keyword": "챗GPT 표 엑셀",
+    "pc": 5,
+    "mobile": 5,
+    "total": 10,
+    "rising_pct": null,
+    "tier": "미달"
+  },
+  {
+    "keyword": "챗GPT 회의록",
+    "pc": 5,
+    "mobile": 5,
+    "total": 10,
+    "rising_pct": null,
+    "tier": "미달"
+  },
+  {
+    "keyword": "AI 회의록",
+    "pc": 260,
+    "mobile": 220,
+    "total": 480,
+    "rising_pct": -16.4,
+    "tier": "세부가능"
+  },
+  {
+    "keyword": "챗GPT 데이터 분석",
+    "pc": 5,
+    "mobile": 5,
+    "total": 10,
+    "rising_pct": null,
+    "tier": "미달"
+  },
+  {
+    "keyword": "챗GPT 엑셀 분석",
+    "pc": 5,
+    "mobile": 5,
+    "total": 10,
+    "rising_pct": null,
+    "tier": "미달"
+  },
+  {
+    "keyword": "챗GPT 엑셀 파일 분석",
+    "pc": 5,
+    "mobile": 5,
+    "total": 10,
+    "rising_pct": null,
+    "tier": "미달"
+  },
+  {
+    "keyword": "구글 시트 AI 함수",
+    "pc": 5,
+    "mobile": 5,
+    "total": 10,
+    "rising_pct": null,
+    "tier": "미달"
+  },
+  {
+    "keyword": "챗GPT 수식 설명",
+    "pc": 5,
+    "mobile": 5,
+    "total": 10,
+    "rising_pct": null,
+    "tier": "미달"
+  },
+  {
+    "keyword": "챗GPT 프롬프트",
+    "pc": 460,
+    "mobile": 1030,
+    "total": 1490,
+    "rising_pct": 1.7,
+    "tier": "대표가능"
+  },
+  {
+    "keyword": "클로드 엑셀",
+    "pc": 490,
+    "mobile": 280,
+    "total": 770,
+    "rising_pct": 34.1,
+    "tier": "세부가능"
+  },
+  {
+    "keyword": "챗GPT 구글 시트",
+    "pc": 5,
+    "mobile": 5,
+    "total": 10,
+    "rising_pct": null,
+    "tier": "미달"
+  }
+]

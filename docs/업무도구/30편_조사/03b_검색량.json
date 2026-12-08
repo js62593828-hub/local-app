@@ -1,0 +1,834 @@
+[
+  {
+    "keyword": "구글 스프레드시트",
+    "pc": 19900,
+    "mobile": 4230,
+    "total": 24130,
+    "rising_pct": -3.0,
+    "tier": "대표가능"
+  },
+  {
+    "keyword": "스프레드시트 중복",
+    "pc": 5,
+    "mobile": 5,
+    "total": 10,
+    "rising_pct": null,
+    "tier": "미달"
+  },
+  {
+    "keyword": "구글 스프레드시트 중복",
+    "pc": 5,
+    "mobile": 5,
+    "total": 10,
+    "rising_pct": null,
+    "tier": "미달"
+  },
+  {
+    "keyword": "스프레드시트 체크박스",
+    "pc": 50,
+    "mobile": 20,
+    "total": 70,
+    "rising_pct": null,
+    "tier": "세부가능"
+  },
+  {
+    "keyword": "구글 스프레드시트 체크박스",
+    "pc": 10,
+    "mobile": 10,
+    "total": 20,
+    "rising_pct": null,
+    "tier": "미달"
+  },
+  {
+    "keyword": "스프레드시트 IMPORTRANGE",
+    "pc": 5,
+    "mobile": 5,
+    "total": 10,
+    "rising_pct": null,
+    "tier": "미달"
+  },
+  {
+    "keyword": "스프레드시트 드롭다운",
+    "pc": 20,
+    "mobile": 10,
+    "total": 30,
+    "rising_pct": null,
+    "tier": "미달"
+  },
+  {
+    "keyword": "구글 스프레드시트 공유",
+    "pc": 420,
+    "mobile": 280,
+    "total": 700,
+    "rising_pct": -14.2,
+    "tier": "세부가능"
+  },
+  {
+    "keyword": "스프레드시트 공유",
+    "pc": 60,
+    "mobile": 30,
+    "total": 90,
+    "rising_pct": null,
+    "tier": "세부가능"
+  },
+  {
+    "keyword": "스프레드시트 QUERY",
+    "pc": 5,
+    "mobile": 5,
+    "total": 10,
+    "rising_pct": null,
+    "tier": "미달"
+  },
+  {
+    "keyword": "스프레드시트 FILTER",
+    "pc": 5,
+    "mobile": 5,
+    "total": 10,
+    "rising_pct": null,
+    "tier": "미달"
+  },
+  {
+    "keyword": "스프레드시트 함수",
+    "pc": 10,
+    "mobile": 20,
+    "total": 30,
+    "rising_pct": null,
+    "tier": "미달"
+  },
+  {
+    "keyword": "구글 스프레드시트 함수",
+    "pc": 20,
+    "mobile": 5,
+    "total": 25,
+    "rising_pct": null,
+    "tier": "미달"
+  },
+  {
+    "keyword": "스프레드시트 VLOOKUP",
+    "pc": 5,
+    "mobile": 5,
+    "total": 10,
+    "rising_pct": null,
+    "tier": "미달"
+  },
+  {
+    "keyword": "스프레드시트 조건부서식",
+    "pc": 30,
+    "mobile": 10,
+    "total": 40,
+    "rising_pct": null,
+    "tier": "미달"
+  },
+  {
+    "keyword": "스프레드시트 엑셀 변환",
+    "pc": 5,
+    "mobile": 5,
+    "total": 10,
+    "rising_pct": null,
+    "tier": "미달"
+  },
+  {
+    "keyword": "스프레드시트 틀고정",
+    "pc": 40,
+    "mobile": 10,
+    "total": 50,
+    "rising_pct": null,
+    "tier": "세부가능"
+  },
+  {
+    "keyword": "스프레드시트 시트 보호",
+    "pc": 5,
+    "mobile": 5,
+    "total": 10,
+    "rising_pct": null,
+    "tier": "미달"
+  },
+  {
+    "keyword": "스프레드시트 버전 기록",
+    "pc": 5,
+    "mobile": 5,
+    "total": 10,
+    "rising_pct": null,
+    "tier": "미달"
+  },
+  {
+    "keyword": "스프레드시트 ARRAYFORMULA",
+    "pc": 5,
+    "mobile": 5,
+    "total": 10,
+    "rising_pct": null,
+    "tier": "미달"
+  },
+  {
+    "keyword": "구글 설문지 응답",
+    "pc": 5,
+    "mobile": 5,
+    "total": 10,
+    "rising_pct": null,
+    "tier": "미달"
+  },
+  {
+    "keyword": "구글폼 스프레드시트",
+    "pc": 5,
+    "mobile": 5,
+    "total": 10,
+    "rising_pct": null,
+    "tier": "미달"
+  },
+  {
+    "keyword": "구글폼 응답 확인",
+    "pc": 120,
+    "mobile": 450,
+    "total": 570,
+    "rising_pct": 5.5,
+    "tier": "세부가능"
+  },
+  {
+    "keyword": "구글 설문지 결과",
+    "pc": 5,
+    "mobile": 5,
+    "total": 10,
+    "rising_pct": null,
+    "tier": "미달"
+  },
+  {
+    "keyword": "스프레드시트 SPLIT",
+    "pc": 5,
+    "mobile": 5,
+    "total": 10,
+    "rising_pct": null,
+    "tier": "미달"
+  },
+  {
+    "keyword": "스프레드시트 번역",
+    "pc": 5,
+    "mobile": 5,
+    "total": 10,
+    "rising_pct": null,
+    "tier": "미달"
+  },
+  {
+    "keyword": "구글 스프레드시트 번역",
+    "pc": 5,
+    "mobile": 5,
+    "total": 10,
+    "rising_pct": null,
+    "tier": "미달"
+  },
+  {
+    "keyword": "스프레드시트 날짜",
+    "pc": 10,
+    "mobile": 5,
+    "total": 15,
+    "rising_pct": null,
+    "tier": "미달"
+  },
+  {
+    "keyword": "구글 문서",
+    "pc": 5510,
+    "mobile": 1050,
+    "total": 6560,
+    "rising_pct": 3.1,
+    "tier": "대표가능"
+  },
+  {
+    "keyword": "구글 독스",
+    "pc": 11700,
+    "mobile": 3590,
+    "total": 15290,
+    "rising_pct": 7.7,
+    "tier": "대표가능"
+  },
+  {
+    "keyword": "구글 문서 PDF 저장",
+    "pc": 5,
+    "mobile": 5,
+    "total": 10,
+    "rising_pct": null,
+    "tier": "미달"
+  },
+  {
+    "keyword": "구글 독스 PDF",
+    "pc": 30,
+    "mobile": 110,
+    "total": 140,
+    "rising_pct": null,
+    "tier": "세부가능"
+  },
+  {
+    "keyword": "PDF 워드 변환",
+    "pc": 1200,
+    "mobile": 250,
+    "total": 1450,
+    "rising_pct": -5.4,
+    "tier": "대표가능"
+  },
+  {
+    "keyword": "PDF 한글 변환",
+    "pc": 1680,
+    "mobile": 260,
+    "total": 1940,
+    "rising_pct": 11.7,
+    "tier": "대표가능"
+  },
+  {
+    "keyword": "PDF 텍스트 복사",
+    "pc": 60,
+    "mobile": 10,
+    "total": 70,
+    "rising_pct": null,
+    "tier": "세부가능"
+  },
+  {
+    "keyword": "PDF 글자 추출",
+    "pc": 150,
+    "mobile": 40,
+    "total": 190,
+    "rising_pct": 50.5,
+    "tier": "세부가능"
+  },
+  {
+    "keyword": "이미지 텍스트 추출",
+    "pc": 590,
+    "mobile": 280,
+    "total": 870,
+    "rising_pct": 8.8,
+    "tier": "세부가능"
+  },
+  {
+    "keyword": "사진 글자 추출",
+    "pc": 100,
+    "mobile": 110,
+    "total": 210,
+    "rising_pct": null,
+    "tier": "세부가능"
+  },
+  {
+    "keyword": "PDF 페이지 분리",
+    "pc": 20,
+    "mobile": 5,
+    "total": 25,
+    "rising_pct": null,
+    "tier": "미달"
+  },
+  {
+    "keyword": "PDF 나누기",
+    "pc": 1560,
+    "mobile": 130,
+    "total": 1690,
+    "rising_pct": 2.0,
+    "tier": "대표가능"
+  },
+  {
+    "keyword": "PDF 용량 줄이기",
+    "pc": 25800,
+    "mobile": 4240,
+    "total": 30040,
+    "rising_pct": 0.6,
+    "tier": "대표가능"
+  },
+  {
+    "keyword": "워드 PDF 변환",
+    "pc": 1440,
+    "mobile": 660,
+    "total": 2100,
+    "rising_pct": -11.0,
+    "tier": "대표가능"
+  },
+  {
+    "keyword": "엑셀 PDF 변환",
+    "pc": 1770,
+    "mobile": 590,
+    "total": 2360,
+    "rising_pct": -4.4,
+    "tier": "대표가능"
+  },
+  {
+    "keyword": "엑셀 PDF 저장",
+    "pc": 370,
+    "mobile": 190,
+    "total": 560,
+    "rising_pct": -4.0,
+    "tier": "세부가능"
+  },
+  {
+    "keyword": "CSV 엑셀 변환",
+    "pc": 10,
+    "mobile": 5,
+    "total": 15,
+    "rising_pct": null,
+    "tier": "미달"
+  },
+  {
+    "keyword": "CSV 깨짐",
+    "pc": 5,
+    "mobile": 5,
+    "total": 10,
+    "rising_pct": null,
+    "tier": "미달"
+  },
+  {
+    "keyword": "엑셀 CSV 깨짐",
+    "pc": 5,
+    "mobile": 5,
+    "total": 10,
+    "rising_pct": null,
+    "tier": "미달"
+  },
+  {
+    "keyword": "CSV 한글",
+    "pc": 5,
+    "mobile": 5,
+    "total": 10,
+    "rising_pct": null,
+    "tier": "미달"
+  },
+  {
+    "keyword": "엑셀 CSV",
+    "pc": 40,
+    "mobile": 30,
+    "total": 70,
+    "rising_pct": null,
+    "tier": "세부가능"
+  },
+  {
+    "keyword": "구글 문서 목차",
+    "pc": 5,
+    "mobile": 5,
+    "total": 10,
+    "rising_pct": null,
+    "tier": "미달"
+  },
+  {
+    "keyword": "워드 목차",
+    "pc": 110,
+    "mobile": 20,
+    "total": 130,
+    "rising_pct": 21.3,
+    "tier": "세부가능"
+  },
+  {
+    "keyword": "구글 문서 공유",
+    "pc": 110,
+    "mobile": 130,
+    "total": 240,
+    "rising_pct": 31.0,
+    "tier": "세부가능"
+  },
+  {
+    "keyword": "노션 표",
+    "pc": 30,
+    "mobile": 20,
+    "total": 50,
+    "rising_pct": null,
+    "tier": "세부가능"
+  },
+  {
+    "keyword": "노션 엑셀",
+    "pc": 40,
+    "mobile": 10,
+    "total": 50,
+    "rising_pct": null,
+    "tier": "세부가능"
+  },
+  {
+    "keyword": "노션 데이터베이스 만들기",
+    "pc": 5,
+    "mobile": 5,
+    "total": 10,
+    "rising_pct": null,
+    "tier": "미달"
+  },
+  {
+    "keyword": "노션 사용법",
+    "pc": 3660,
+    "mobile": 3780,
+    "total": 7440,
+    "rising_pct": 1.0,
+    "tier": "대표가능"
+  },
+  {
+    "keyword": "노션 공유 방법",
+    "pc": 10,
+    "mobile": 20,
+    "total": 30,
+    "rising_pct": null,
+    "tier": "미달"
+  },
+  {
+    "keyword": "노션 웹 게시",
+    "pc": 10,
+    "mobile": 10,
+    "total": 20,
+    "rising_pct": null,
+    "tier": "미달"
+  },
+  {
+    "keyword": "노션 페이지 공개",
+    "pc": 5,
+    "mobile": 5,
+    "total": 10,
+    "rising_pct": null,
+    "tier": "미달"
+  },
+  {
+    "keyword": "노션 체크리스트",
+    "pc": 60,
+    "mobile": 30,
+    "total": 90,
+    "rising_pct": null,
+    "tier": "세부가능"
+  },
+  {
+    "keyword": "노션 가계부",
+    "pc": 610,
+    "mobile": 370,
+    "total": 980,
+    "rising_pct": -6.4,
+    "tier": "세부가능"
+  },
+  {
+    "keyword": "노션 일정 관리",
+    "pc": 110,
+    "mobile": 80,
+    "total": 190,
+    "rising_pct": -4.2,
+    "tier": "세부가능"
+  },
+  {
+    "keyword": "노션 칸반",
+    "pc": 5,
+    "mobile": 5,
+    "total": 10,
+    "rising_pct": null,
+    "tier": "미달"
+  },
+  {
+    "keyword": "노션 갤러리",
+    "pc": 5,
+    "mobile": 5,
+    "total": 10,
+    "rising_pct": null,
+    "tier": "미달"
+  },
+  {
+    "keyword": "구글 캘린더",
+    "pc": 28500,
+    "mobile": 5590,
+    "total": 34090,
+    "rising_pct": 0.3,
+    "tier": "대표가능"
+  },
+  {
+    "keyword": "구글 캘린더 공유 방법",
+    "pc": 150,
+    "mobile": 80,
+    "total": 230,
+    "rising_pct": 5.2,
+    "tier": "세부가능"
+  },
+  {
+    "keyword": "구글 캘린더 다른 사람 일정",
+    "pc": 10,
+    "mobile": 10,
+    "total": 20,
+    "rising_pct": null,
+    "tier": "미달"
+  },
+  {
+    "keyword": "구글 드라이브 공유 방법",
+    "pc": 560,
+    "mobile": 340,
+    "total": 900,
+    "rising_pct": -2.0,
+    "tier": "세부가능"
+  },
+  {
+    "keyword": "구글 드라이브 폴더 공유",
+    "pc": 5,
+    "mobile": 5,
+    "total": 10,
+    "rising_pct": null,
+    "tier": "미달"
+  },
+  {
+    "keyword": "구글 드라이브 다운로드 막기",
+    "pc": 5,
+    "mobile": 5,
+    "total": 10,
+    "rising_pct": null,
+    "tier": "미달"
+  },
+  {
+    "keyword": "구글 드라이브 권한",
+    "pc": 10,
+    "mobile": 10,
+    "total": 20,
+    "rising_pct": null,
+    "tier": "미달"
+  },
+  {
+    "keyword": "GPT 엑셀",
+    "pc": 40,
+    "mobile": 20,
+    "total": 60,
+    "rising_pct": null,
+    "tier": "세부가능"
+  },
+  {
+    "keyword": "AI 엑셀",
+    "pc": 150,
+    "mobile": 140,
+    "total": 290,
+    "rising_pct": -14.0,
+    "tier": "세부가능"
+  },
+  {
+    "keyword": "엑셀 AI",
+    "pc": 620,
+    "mobile": 350,
+    "total": 970,
+    "rising_pct": 19.1,
+    "tier": "세부가능"
+  },
+  {
+    "keyword": "엑셀 수식 AI",
+    "pc": 10,
+    "mobile": 5,
+    "total": 15,
+    "rising_pct": null,
+    "tier": "미달"
+  },
+  {
+    "keyword": "챗GPT 엑셀 함수",
+    "pc": 5,
+    "mobile": 5,
+    "total": 10,
+    "rising_pct": null,
+    "tier": "미달"
+  },
+  {
+    "keyword": "챗지피티 엑셀",
+    "pc": 70,
+    "mobile": 50,
+    "total": 120,
+    "rising_pct": null,
+    "tier": "세부가능"
+  },
+  {
+    "keyword": "챗GPT 회의록 작성",
+    "pc": 5,
+    "mobile": 5,
+    "total": 10,
+    "rising_pct": null,
+    "tier": "미달"
+  },
+  {
+    "keyword": "회의록 요약",
+    "pc": 10,
+    "mobile": 20,
+    "total": 30,
+    "rising_pct": null,
+    "tier": "미달"
+  },
+  {
+    "keyword": "회의록 양식",
+    "pc": 1530,
+    "mobile": 440,
+    "total": 1970,
+    "rising_pct": -10.1,
+    "tier": "대표가능"
+  },
+  {
+    "keyword": "AI 요약",
+    "pc": 70,
+    "mobile": 80,
+    "total": 150,
+    "rising_pct": -15.4,
+    "tier": "세부가능"
+  },
+  {
+    "keyword": "챗GPT 표",
+    "pc": 5,
+    "mobile": 5,
+    "total": 10,
+    "rising_pct": null,
+    "tier": "미달"
+  },
+  {
+    "keyword": "챗GPT 데이터 분석",
+    "pc": 5,
+    "mobile": 5,
+    "total": 10,
+    "rising_pct": null,
+    "tier": "미달"
+  },
+  {
+    "keyword": "클로드 사용법",
+    "pc": 3130,
+    "mobile": 1840,
+    "total": 4970,
+    "rising_pct": 33.2,
+    "tier": "대표가능"
+  },
+  {
+    "keyword": "챗GPT 사용법",
+    "pc": 100,
+    "mobile": 170,
+    "total": 270,
+    "rising_pct": -19.2,
+    "tier": "세부가능"
+  },
+  {
+    "keyword": "제미나이 구글 시트",
+    "pc": 10,
+    "mobile": 5,
+    "total": 15,
+    "rising_pct": null,
+    "tier": "미달"
+  },
+  {
+    "keyword": "제미나이 스프레드시트",
+    "pc": 10,
+    "mobile": 5,
+    "total": 15,
+    "rising_pct": null,
+    "tier": "미달"
+  },
+  {
+    "keyword": "AI 문서 요약",
+    "pc": 5,
+    "mobile": 5,
+    "total": 10,
+    "rising_pct": null,
+    "tier": "미달"
+  },
+  {
+    "keyword": "PDF 요약",
+    "pc": 20,
+    "mobile": 10,
+    "total": 30,
+    "rising_pct": null,
+    "tier": "미달"
+  },
+  {
+    "keyword": "PDF 요약 AI",
+    "pc": 60,
+    "mobile": 60,
+    "total": 120,
+    "rising_pct": null,
+    "tier": "세부가능"
+  },
+  {
+    "keyword": "챗GPT PDF 요약",
+    "pc": 5,
+    "mobile": 5,
+    "total": 10,
+    "rising_pct": null,
+    "tier": "미달"
+  },
+  {
+    "keyword": "엑셀 수식 오류",
+    "pc": 100,
+    "mobile": 20,
+    "total": 120,
+    "rising_pct": -39.4,
+    "tier": "세부가능"
+  },
+  {
+    "keyword": "엑셀 수식 안됨",
+    "pc": 520,
+    "mobile": 150,
+    "total": 670,
+    "rising_pct": 35.5,
+    "tier": "세부가능"
+  },
+  {
+    "keyword": "엑셀 수식 결과 안나옴",
+    "pc": 5,
+    "mobile": 5,
+    "total": 10,
+    "rising_pct": null,
+    "tier": "미달"
+  },
+  {
+    "keyword": "엑셀 자동 계산 안됨",
+    "pc": 40,
+    "mobile": 5,
+    "total": 45,
+    "rising_pct": -52.2,
+    "tier": "미달"
+  },
+  {
+    "keyword": "엑셀 날짜 숫자로 바뀜",
+    "pc": 20,
+    "mobile": 5,
+    "total": 25,
+    "rising_pct": null,
+    "tier": "미달"
+  },
+  {
+    "keyword": "엑셀 숫자 날짜로 바뀜",
+    "pc": 5,
+    "mobile": 5,
+    "total": 10,
+    "rising_pct": null,
+    "tier": "미달"
+  },
+  {
+    "keyword": "엑셀 0 사라짐",
+    "pc": 350,
+    "mobile": 160,
+    "total": 510,
+    "rising_pct": -22.1,
+    "tier": "세부가능"
+  },
+  {
+    "keyword": "엑셀 앞자리 0",
+    "pc": 10,
+    "mobile": 5,
+    "total": 15,
+    "rising_pct": null,
+    "tier": "미달"
+  },
+  {
+    "keyword": "엑셀 E+ 표시",
+    "pc": 5,
+    "mobile": 5,
+    "total": 10,
+    "rising_pct": null,
+    "tier": "미달"
+  },
+  {
+    "keyword": "엑셀 지수 표시",
+    "pc": 5,
+    "mobile": 5,
+    "total": 10,
+    "rising_pct": null,
+    "tier": "미달"
+  },
+  {
+    "keyword": "엑셀 VLOOKUP 다른 시트",
+    "pc": 5,
+    "mobile": 5,
+    "total": 10,
+    "rising_pct": null,
+    "tier": "미달"
+  },
+  {
+    "keyword": "엑셀 시간 더하기",
+    "pc": 320,
+    "mobile": 150,
+    "total": 470,
+    "rising_pct": -22.7,
+    "tier": "세부가능"
+  },
+  {
+    "keyword": "엑셀 근무시간",
+    "pc": 5,
+    "mobile": 5,
+    "total": 10,
+    "rising_pct": null,
+    "tier": "미달"
+  }
+]
