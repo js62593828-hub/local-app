@@ -1,6 +1,7 @@
 **진행 중: N살림노트 글 포맷 22개 규칙 교체 (12/9)** — 1번 조사·5번 FAQ 확인 끝(pipeline/salim_format22_run/report.md). 2·3·4·6번은 첨부 4개(V3.0·V5.5 2개·포맷확장_전후비교_1208.md)가 없어 대기.
 - 다음: 사용자가 4개를 `Claude outputs/살림노트_포맷22/` 에 넣으면 2번부터. 규칙·검사 코드는 아직 안 바꿈.
 - 실행한 명령: git log origin/main..HEAD; git fetch; git status; python -X utf8 tools/salim_check.py --week 2026-12-14; (임시) faq_test.py 로 shop_formatter.parse_sections 호출
+- 12/9 재지시(21편 다시 쓰기): 0번 상태 확인만 함 → 21편 모두 앱에 글·이미지·최종본·발행 날짜까지 들어가 있음(published=False). 첨부 4개 여전히 없어 1번에서 멈춤. 덮어쓰기는 salim_import --force 로 같은 id 가능, 단 발행 날짜가 오늘 이하가 되면 거부(첫 글 12/14).
 
 **완료: N살림노트 12/14 주 21편 앱에 넣기 (12/9, PC TK-X1e)** — 글·이미지(본문 84·표지 21)·최종본·발행일 오류 0, 네이버 발행은 안 함(사람).
 - 백업: *_naver_tips.backup_before_salim_import_{text_20261209_0026,images_20261209_0027,final_20261209_0044}.json. RSS 로 지난 글 7편의 발행 주소만 채워짐.
