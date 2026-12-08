@@ -1,5 +1,5 @@
-진행 중: W카앤홈 3단계 (12/8, PC TK-X1E) — 코드는 넣고 커밋함. 사용 한도로 검증 전에 멈춤.
-남은 것: 기존 채널 4개 전후 비교(임시폴더 snap.py, 없으면 직전 커밋과 비교) → garage_import 시험 1편(--data-dir·--mock-images) → reviewer → CLAUDE.md 채널 표에 W카앤홈 줄 추가. 검증 전에는 카앤홈으로 발행하지 않기.
+완료: W카앤홈 3단계(앱에 채널 넣기) (12/8, PC TK-X1E) — 기존 채널 전후 비교·원고 1편 시험(그림 2장·0장, 가짜)·검수 통과.
+이어갈 것: 4단계 시험 → 사이트 열 때 .env CARHOME_WORDPRESS_URL/USERNAME/APP_PASSWORD, 카테고리 4개, 배너 주소(tools/garage_banner.json), link_check.py '우리 사이트' 목록에 도메인 추가, 테마에 따라 본문 첫 표지 빼기 확인, CLAUDE.md 표 도메인.
 
 **완료: W카앤홈 2단계 — 새 도구만 만듦 (12/8, PC TK-X1E)** — tools/garage_{rules.md, check.py, banned.json, inbox_build.py, import.py, banner.json, banner_upload.py}, .claude/agents/garage-writer.md, pipeline/garage_inbox·garage_drafts/2026-12-21. 앱 코드·데이터 수정 없음. 임시 복사본에서 가짜 이미지로 1편 통과.
 이어갈 것(3단계, 화면 이름은 'W카앤홈'으로 확정): config(CARHOME_WORDPRESS_*), app.py 채널(wordpress_site 필수·SHOP_WP_SITE_CHANNELS 에 넣지 않음·EXTERNAL_IMAGE_CHANNELS 에 추가), **본문 AI 그림 장수 = 원고의 그림 줄 수(0~4)·지정 소제목에 배치**(지금 앱은 새 채널에 자기 방식으로 정함), 빈 content_queue_wp_garage.json([])·articles_wp_garage.json({}), 배너·표지(띠, 색 변경), 사이드바(W싼세계 아래), garage_batch, CLAUDE.md 채널 표, 전후 비교 + reviewer. 본문 AI 그림 최대 4장(표지 제외)은 지침 2장에 한 줄 추가함.

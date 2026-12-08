@@ -8637,8 +8637,8 @@ def product_check_save():
     return jsonify({"ok": True, "saved_at": payload["approved_at"], "count": sum(len(k["picks"]) for k in out)})
 
 
-wp_batch.register_routes(app, sys.modules[__name__])
-garage_batch.register_routes(app, sys.modules[__name__])  # 싼세계 '주간 원고 일괄 처리' 화면(wp_tips 에서만 동작)
+wp_batch.register_routes(app, sys.modules[__name__])  # 싼세계 '주간 원고 일괄 처리' 화면(wp_tips 에서만 동작)
+garage_batch.register_routes(app, sys.modules[__name__])  # 카앤홈 같은 화면(wp_garage 에서만 동작)
 lt_batch.register_routes(app, sys.modules[__name__])  # 혜택주머니 '주간 원고 일괄 처리' 화면(longterm_wp 에서만 동작)
 
 

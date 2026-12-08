@@ -50,6 +50,7 @@ FAILURE_DIRS = ("naver_browser_failures", "wp_browser_failures")
 CHANNELS = [
     {"id": "longterm_wp", "label": "혜택주머니", "articles": "articles.json", "queue": "content_queue.json", "kind": "wordpress"},
     {"id": "wp_tips", "label": "싼세계", "articles": "articles_wp_tips.json", "queue": "content_queue_wp_tips.json", "kind": "wordpress"},
+    {"id": "wp_garage", "label": "카앤홈", "articles": "articles_wp_garage.json", "queue": "content_queue_wp_garage.json", "kind": "wordpress"},
     {"id": "shop_wp", "label": "워드프레스 SHOP (OLD)", "articles": "articles_shop_wp.json", "queue": "content_queue_shop_wp.json", "kind": "wordpress"},
     {"id": "naver_tips", "label": "네이버", "articles": "articles_naver_tips.json", "queue": "content_queue_naver_tips.json", "kind": "naver"},
     {"id": "shop_naver", "label": "네이버 SHOP (OLD)", "articles": "articles_shop_naver.json", "queue": "content_queue_shop_naver.json", "kind": "naver"},
