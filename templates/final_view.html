@@ -529,7 +529,7 @@
   })();
   </script>
 
-  {% if platform == 'wordpress' and active_channel_id not in ('shop_wp', 'wp_tips') and pub_status.level in ('published', 'scheduled') and has_wordpress_post_id %}
+  {% if platform == 'wordpress' and active_channel_id not in ('shop_wp', 'wp_tips', 'wp_garage') and pub_status.level in ('published', 'scheduled') and has_wordpress_post_id %}
   <div class="link-resolve-bar">
     <span>🔄 이미 발행된 글이에요. 그 사이 형제글이 추가로 발행돼서 내부링크가 새로 채워졌을 수 있어요 — 눌러서 최신 상태로 다시 올릴 수 있습니다.</span>
     <form method="POST" action="/article/{{ idx }}/resync-wordpress">
@@ -670,7 +670,9 @@
     </script>
     {%- endif %}
   {% elif platform == 'wordpress' %}
-    {% if active_channel_id in ('shop_wp', 'wp_tips') %}
+    {% if active_channel_id == 'wp_garage' %}
+    <p class="hint" style="margin-bottom:12px; color:#999; font-size:13px;">ℹ️ W카앤홈은 REST API로 발행합니다.</p>
+    {% elif active_channel_id in ('shop_wp', 'wp_tips') %}
     <p class="hint" style="margin-bottom:12px; color:#999; font-size:13px;">ℹ️ {{ '워드프레스 일반(워드프레스 SHOP과 같은 사이트)' if active_channel_id == 'wp_tips' else '워드프레스 SHOP' }}는 REST API로 발행합니다. (브라우저 자동화 발행은 롱텀 사이트로 로그인하는 방식이라 이 채널에서는 숨겼습니다.)</p>
     {% elif wordpress_browser_configured %}
     <div class="publish-box">
@@ -693,8 +695,8 @@
     <div class="publish-warning">⚠ 브라우저 자동발행이 아직 연결 안 됐어요. .env에 다음 값을 채워주세요: {{ missing_wordpress_browser_vars | join(', ') }}</div>
     {% endif %}
 
-    <details class="metadata-box" style="margin-bottom:20px;" {{ 'open' if active_channel_id in ('shop_wp', 'wp_tips') else '' }}>
-      <summary>🔌 REST API로 발행{% if active_channel_id not in ('shop_wp', 'wp_tips') %} (호스팅사가 차단 안 하는 경우에만 사용){% endif %}</summary>
+    <details class="metadata-box" style="margin-bottom:20px;" {{ 'open' if active_channel_id in ('shop_wp', 'wp_tips', 'wp_garage') else '' }}>
+      <summary>🔌 REST API로 발행{% if active_channel_id not in ('shop_wp', 'wp_tips', 'wp_garage') %} (호스팅사가 차단 안 하는 경우에만 사용){% endif %}</summary>
       {% if wordpress_configured %}
       <form method="POST" action="/article/{{ idx }}/publish-to-wordpress" style="margin-top:14px;">
         <div class="row">
@@ -950,7 +952,7 @@ function copyShortLink() {
 // 복사돼서 흰 에디터에 붙여넣으면 "검은 배경 + 흰 글씨"가 됩니다. 그래서 클립보드에 넣을 HTML을
 // 직접 만듭니다: 글자색이 따로 지정 안 된 텍스트는 검정(#111)으로 고정하고, 배경은 지정하지 않으며,
 // 원래 인라인으로 지정된 강조색(금액·퍼센트 등)과 스타일은 그대로 둡니다.
-const IS_SHOP_CHANNEL = {{ 'true' if active_channel_id in ('shop_naver', 'shop_wp', 'wp_tips') else 'false' }};
+const IS_SHOP_CHANNEL = {{ 'true' if active_channel_id in ('shop_naver', 'shop_wp', 'wp_tips', 'wp_garage') else 'false' }};
 
 function buildShopCopyHtml() {
   const box = document.createElement('div');

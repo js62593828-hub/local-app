@@ -1936,6 +1936,11 @@ def _build_style_a_gradient(
 #       + 아래 작은 연회색 보조 문구, 가운데 정렬, 글씨 그림자 없음. 색 8색 랜덤·다른 변형 없음.
 # 숫자를 바꾸고 싶으면 아래 SSAN_COVER_* 만 고치면 됩니다. 다른 채널 표지는 이 값을 쓰지 않습니다.
 SSAN_BAND_CHANNEL = "wp_tips"
+# W카앤홈: 싼세계와 같은 띠 모양에 색만 다름(짙은 회색 + 주황)
+GARAGE_BAND_CHANNEL = "wp_garage"
+GARAGE_COVER_BASE = (24, 28, 32)
+GARAGE_COVER_ACCENT = (255, 138, 31)
+BAND_CHANNELS = (SSAN_BAND_CHANNEL, GARAGE_BAND_CHANNEL)
 SSAN_COVER_NAVY = (11, 31, 58)           # 그라데이션 남색
 SSAN_COVER_ACCENT = (255, 214, 0)        # 배지 바탕·강조 단어 노랑
 SSAN_COVER_BADGE_TEXT = (20, 20, 20)     # 배지 글자(어두운 색)
@@ -1960,7 +1965,7 @@ SSAN_COVER_SUB_SIZE = (38, 28)           # 보조 문구 (시작 크기, 최소 
 
 
 def _build_ssan_cover_gradient(size: tuple[int, int], lighten: float | None = None,
-                               zone_lighten: float | None = None) -> Image.Image:
+                               zone_lighten: float | None = None, color: tuple | None = None) -> Image.Image:
     """싼세계 표지용 남색 그라데이션(RGBA). 모양(시작·끝 높이)은 그대로 두고 진하기만 lighten 배로 줄입니다.
     글씨 구역(SSAN_COVER_TEXT_ZONE_TOP 아래)은 zone_lighten 배를 씁니다(두 값이 같으면 전체가 한 배율)."""
     w, h = size
@@ -1977,7 +1982,7 @@ def _build_ssan_cover_gradient(size: tuple[int, int], lighten: float | None = No
             base = SSAN_COVER_BASE_ALPHA
         factor = lighten if y < zone_px else zone_lighten
         column.putpixel((0, y), round(min(1.0, base * factor) * 255))
-    overlay = Image.new("RGBA", size, SSAN_COVER_NAVY + (0,))
+    overlay = Image.new("RGBA", size, (color or SSAN_COVER_NAVY) + (0,))
     overlay.putalpha(column.resize((w, h)))
     return overlay
 
@@ -1985,14 +1990,15 @@ def _build_ssan_cover_gradient(size: tuple[int, int], lighten: float | None = No
 def _compose_ssan_band_cover(
     base: Image.Image, badge: str, line1: str, line2: str, sub: str, colors: dict | None = None,
     lighten: float | None = None, zone_lighten: float | None = None,
+    base_color: tuple | None = None, accent_color: tuple | None = None,
 ) -> Image.Image:
     """싼세계 표지 한 장(RGB). base는 이미 COVER_OUTPUT_SIZE로 맞춘 RGB 사진. colors 는 받기만 하고 쓰지 않습니다
     (싼세계는 색이 SSAN_COVER_* 로 고정). lighten/zone_lighten 은 시험용으로만 넘깁니다."""
     w, h = base.size
-    img = Image.alpha_composite(base.convert("RGBA"), _build_ssan_cover_gradient((w, h), lighten, zone_lighten))
+    img = Image.alpha_composite(base.convert("RGBA"), _build_ssan_cover_gradient((w, h), lighten, zone_lighten, base_color))
     draw = ImageDraw.Draw(img)
     center_x = w / 2
-    accent = SSAN_COVER_ACCENT
+    accent = accent_color or SSAN_COVER_ACCENT
     if sub:
         runs = [(sub, False)]
         font = _fit_runs_font(draw, runs, SSAN_COVER_MAX_TEXT_W, *SSAN_COVER_SUB_SIZE, label="(싼세계 보조)")
@@ -2041,8 +2047,12 @@ def compose_cover_style_a(
         base = base.resize(COVER_OUTPUT_SIZE, Image.LANCZOS)
     w, h = base.size
 
-    if channel == SSAN_BAND_CHANNEL:  # 싼세계: 한 가지 스타일로 고정(색 랜덤 선택·직전 색 기억을 건드리지 않음)
-        final_img = _compose_ssan_band_cover(base, badge, line1, line2, sub)
+    if channel in BAND_CHANNELS:  # 싼세계: 한 가지 스타일로 고정(색 랜덤 선택·직전 색 기억을 건드리지 않음)
+        garage = channel == GARAGE_BAND_CHANNEL
+        final_img = _compose_ssan_band_cover(
+            base, badge, line1, line2, sub,
+            base_color=GARAGE_COVER_BASE if garage else None, accent_color=GARAGE_COVER_ACCENT if garage else None,
+        )
         filepath = os.path.join(_current_output_dir(), f"{output_id}_cover_final.jpg")
         _save_gen_jpg(final_img, filepath)
         return "/" + filepath.replace(os.sep, "/")
@@ -3033,7 +3043,7 @@ def generate_assets(
             memo_cover_scene = None
         lt_tpl = lt_style["template"] if use_lt_cover else ""
         cover_layout = lt_tpl if lt_tpl in ("B", "C") else "A"  # A-사진형은 숍·꿀팁과 같은 "A" 구도
-        if channel == SSAN_BAND_CHANNEL and scene_from_alt and not use_lt_cover and COVER_STYLE != "legacy":
+        if channel in BAND_CHANNELS and scene_from_alt and not use_lt_cover and COVER_STYLE != "legacy":
             cover_layout = "A_BAND"  # 싼세계: 주인공은 위쪽 절반, 아래 45%는 색 띠가 덮음
         try:
             backgrounds = generate_cover_backgrounds(

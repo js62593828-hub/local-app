@@ -270,7 +270,7 @@
 
   {% if is_old_channel %}
   <span class="sub" style="margin-right:8px;">OLD버전 채널에서는 새 키워드를 불러오지 않습니다.</span>
-  {% elif active_channel_id not in ('naver_tips', 'wp_tips', 'radar_naver') %}
+  {% elif active_channel_id not in ('naver_tips', 'wp_tips', 'radar_naver', 'wp_garage') %}
   <form method="POST" action="/generate" onsubmit="return confirm('이번 주차에 승인 체크 안 된 항목만 새 키워드로 교체됩니다. 계속할까요?');" style="display:inline-block;">
     <input type="hidden" name="week" value="{{ current_week }}">
     <button class="btn" type="submit">이번 주 키워드 새로 불러오기</button>

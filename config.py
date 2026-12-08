@@ -120,6 +120,21 @@ MISSING_SHOP_WORDPRESS_VARS = [
     if not value
 ]
 
+# ---------- W카앤홈(wp_garage) 워드프레스 ----------
+# 사이트를 열기 전에는 비어 있는 것이 정상입니다(비어 있으면 발행 칸에 안내만 나오고 다른 사이트로는 나가지 않음).
+CARHOME_WORDPRESS_URL = os.environ.get("CARHOME_WORDPRESS_URL", "").rstrip("/")
+CARHOME_WORDPRESS_USERNAME = os.environ.get("CARHOME_WORDPRESS_USERNAME", "")
+CARHOME_WORDPRESS_APP_PASSWORD = os.environ.get("CARHOME_WORDPRESS_APP_PASSWORD", "")
+MISSING_CARHOME_WORDPRESS_VARS = [
+    name
+    for name, value in [
+        ("CARHOME_WORDPRESS_URL", CARHOME_WORDPRESS_URL),
+        ("CARHOME_WORDPRESS_USERNAME", CARHOME_WORDPRESS_USERNAME),
+        ("CARHOME_WORDPRESS_APP_PASSWORD", CARHOME_WORDPRESS_APP_PASSWORD),
+    ]
+    if not value
+]
+
 # ---------- 구글 서치콘솔 (성과 루프, 읽기 전용) ----------
 # 서비스 계정 키 파일 경로와 사이트 주소. 키 파일 내용은 코드·로그·화면 어디에도 출력하지 않습니다.
 GSC_KEY_FILE = os.environ.get("GSC_KEY_FILE", "gsc_key.json")

@@ -31,6 +31,8 @@ A: 답변 내용
 """
 import html
 import itertools
+import contextlib
+import contextvars
 import json
 import os
 import random
@@ -1476,9 +1478,22 @@ WPTIPS_STAR_MARK = " ‖별점‖ "
 _WPTIPS_BANNER_FILE = os.environ.get("WP_BANNER_FILE") or os.path.join(os.path.dirname(os.path.abspath(__file__)), "tools", "wp_banner.json")  # 환경 변수는 시험용
 
 
+_BANNER_FILE_OVERRIDE = contextvars.ContextVar("banner_file_override", default=None)  # W카앤홈 배너 파일(그 밖에는 None)
+
+
+@contextlib.contextmanager
+def banner_file(path: str | None):
+    """이 블록 안에서만 배너 설정 파일을 바꿉니다. None 이면 싼세계 파일 그대로."""
+    token = _BANNER_FILE_OVERRIDE.set(path)
+    try:
+        yield
+    finally:
+        _BANNER_FILE_OVERRIDE.reset(token)
+
+
 def _wptips_banner_cfg() -> dict:
     try:
-        with open(_WPTIPS_BANNER_FILE, encoding="utf-8") as f:
+        with open(_BANNER_FILE_OVERRIDE.get() or _WPTIPS_BANNER_FILE, encoding="utf-8") as f:
             cfg = json.load(f)
         return cfg if isinstance(cfg, dict) else {}
     except (OSError, ValueError):

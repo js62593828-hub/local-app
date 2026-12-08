@@ -41,6 +41,7 @@ import shop_judge
 import similarity
 import wp_browser_publisher
 import wp_batch
+import garage_batch
 import lt_batch
 import wp_publisher
 import radar_board
@@ -134,6 +135,23 @@ CHANNELS = {
             "url": config.SHOP_WORDPRESS_URL,
             "username": config.SHOP_WORDPRESS_USERNAME,
             "app_password": config.SHOP_WORDPRESS_APP_PASSWORD,
+        },
+    },
+    "wp_garage": {
+        "label": "W카앤홈",
+        "short_label": "W카앤홈",
+        "image_folder": "카앤홈",
+        "queue_file": "content_queue_wp_garage.json",
+        "articles_file": "articles_wp_garage.json",
+        "platforms": ["wordpress"],
+        "queue_builder": "wp_garage",
+        "ready": True,
+        "note": "자동차 관리·집 수리 글. 원고에 쿠팡 링크가 있으면 대가성 문구·배너. 본문 AI 그림은 원고에 적은 수(0~4장).",
+        # 값이 비어 있어도 이 칸은 지우지 않습니다 — 없으면 W혜택주머니 사이트로 발행됩니다.
+        "wordpress_site": {
+            "url": config.CARHOME_WORDPRESS_URL,
+            "username": config.CARHOME_WORDPRESS_USERNAME,
+            "app_password": config.CARHOME_WORDPRESS_APP_PASSWORD,
         },
     },
     "shop_wp": {
@@ -246,13 +264,18 @@ def get_active_platforms() -> list[str]:
 
 # AI 이미지(표지 1장 + 본문 2장)를 쓰는 일반(정보글) 채널. 이미지 생성·본문 이미지 배치는 이 목록으로 판단합니다.
 # (네이버 복사 버튼·네이버용 "같이 보면 좋은 글" 같은 네이버 전용 동작은 여기에 묶지 않고 naver_tips로만 확인합니다.)
-AI_INFO_IMAGE_CHANNELS = ("naver_tips", "wp_tips")
+AI_INFO_IMAGE_CHANNELS = ("naver_tips", "wp_tips", "wp_garage")
 # 키워드 추천 없이 "새 클러스터 만들기"로 직접 추가만 하고, 붙여넣기·최종본도 채널 자기 플랫폼만 다루는 채널
-MANUAL_KEYWORD_CHANNELS = ("naver_tips", "wp_tips", "radar_naver")
+MANUAL_KEYWORD_CHANNELS = ("naver_tips", "wp_tips", "radar_naver", "wp_garage")
 # 생활레이더(새 네이버 블로그) 전용 동작은 이 목록을 확인하는 새 분기로만 넣습니다 — 기존 채널 분기는 그대로 둡니다.
 RADAR_CHANNELS = ("radar_naver",)
 # 워드프레스 SHOP과 같은 워드프레스 사이트·발행 방식(REST 발행, 블록 형식, 미디어 alt)을 쓰는 채널
 SHOP_WP_SITE_CHANNELS = ("shop_wp", "wp_tips")
+GARAGE_CHANNEL = "wp_garage"  # W카앤홈: 자기 사이트. SHOP_WP_SITE_CHANNELS 에 넣지 않습니다(싼세계 사이트 목록).
+GARAGE_BANNER_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "tools", "garage_banner.json")
+GARAGE_MAX_BODY_IMAGES = 4
+# 브라우저 자동 발행·재동기화(혜택주머니 사이트로 로그인)를 막는 채널
+NO_BROWSER_WP_CHANNELS = SHOP_WP_SITE_CHANNELS + (GARAGE_CHANNEL,)
 
 
 def is_ai_info_channel(channel_id: str | None = None) -> bool:
@@ -1685,6 +1708,10 @@ def gen_images(article_id):
     if is_shopping:
         total_body_images = 0
         images_per_platform = 0
+    elif get_active_channel_id() == GARAGE_CHANNEL:
+        # W카앤홈: 원고 메모에 적은 그림 줄 수만큼(0~4장)
+        images_per_platform = min(len(parsed_memo["body_alt_pairs"]), GARAGE_MAX_BODY_IMAGES)
+        total_body_images = images_per_platform * n_active
     elif is_info_channel:
         # 네이버 일반(꿀팁)·워드프레스 일반은 가벼운 정보 글이라 소제목 수와 무관하게 고정 INFO_BODY_IMAGE_COUNT장입니다.
         images_per_platform = _info_body_image_count(get_active_channel_id())
@@ -4221,7 +4248,7 @@ def set_shop_post(article_id):
 
 # ---------- 싼세계 "외부 이미지 추가" (사용자가 고른 이미지를 지정한 소제목 섹션 끝에 넣기) ----------
 # 네이버는 에디터에서 직접 넣으므로 붙이지 않습니다. 글 데이터의 새 칸 external_images는 사용자가 추가할 때만 생깁니다.
-EXTERNAL_IMAGE_CHANNELS = ("wp_tips",)
+EXTERNAL_IMAGE_CHANNELS = ("wp_tips", GARAGE_CHANNEL)
 EXTERNAL_IMAGE_EXTS = (".jpg", ".jpeg", ".png", ".webp")
 
 
@@ -5552,10 +5579,11 @@ def generate_final(article_id):
         # 워드프레스 일반: 원고 어디에든 쿠팡 링크 줄("링크: https://link.coupang.com/…")이 있으면 쿠팡 대가성 문구를
         # 넣고, 그 링크가 있는 섹션(과 도입부)에만 구매 버튼을 만듭니다. 없으면 네이버 일반처럼 순수 정보 글입니다.
         wp_tips_has_coupang = is_wp_tips and shop_formatter.has_coupang_link(raw)
+        is_garage = get_active_channel_id() == GARAGE_CHANNEL
         # V5: 네이버·싼세계는 글마다 [숍글] 여부(링크가 들어간 글)로 갈립니다 — 값이 없으면 링크 유무로 자동 판정.
         shop_state = _shop_post_state(article, get_active_channel_id(), raw)
         is_shop_post = bool(shop_state and shop_state["effective"])
-        if get_channel_config().get("queue_builder") in ("shopping", "naver_tips", "wp_tips"):
+        if get_channel_config().get("queue_builder") in ("shopping", "naver_tips", "wp_tips", "wp_garage"):
             # 숍(쿠팡파트너스·쇼핑커넥트) 채널은 정책 콘텐츠와 완전히 다른 레이아웃을 씁니다 —
             # 목차 대신 법정 고지문구 + 상품별 이미지·가격·구매 버튼이 한 덩어리인 카드
             # 형태입니다. FAQ는 지원하되("## 자주 묻는 질문" + Q:/A: 형식), 정책 콘텐츠와
@@ -5585,7 +5613,7 @@ def generate_final(article_id):
             # 문제 방지). 워드프레스·티스토리만 API로 직접 넣을 수 있어서 적용합니다.
             if p in ("wordpress", "tistory"):
                 # 워드프레스 일반은 정보 글이라 FAQ 스키마만 씁니다 (Product 없음).
-                product_schema = "" if (is_wp_tips and not is_shop_post) else shop_formatter.build_product_schema(parsed_sections)
+                product_schema = "" if (is_garage or (is_wp_tips and not is_shop_post)) else shop_formatter.build_product_schema(parsed_sections)
                 faq_schema = shop_formatter.build_faq_schema(parsed_sections)
                 article["platform_schema"][p] = "\n".join(s for s in (product_schema, faq_schema) if s)
 
@@ -5610,7 +5638,7 @@ def generate_final(article_id):
                 ]
             if is_naver_tips:
                 related_posts = _naver_tips_related_posts(article_id, article, keyword, shop_formatter.NAVER_RELATED_MAX)
-            elif is_wp_tips:
+            elif is_wp_tips or is_garage:
                 # 워드프레스 "관련 글"은 발행할 때 wp_publisher가 카테고리 기반 블록으로 붙입니다(워드프레스 SHOP과 같음).
                 related_posts = None
             else:
@@ -5632,7 +5660,8 @@ def generate_final(article_id):
             build_raw = raw
             if is_wp_tips and is_shop_post:
                 build_raw = shop_formatter.SHOP_LINE_RE.sub("", raw)  # 숍글에는 {{SHOP:}} 짝 글 연결 줄을 쓰지 않음(남은 줄은 지움)
-            final = shop_formatter.build_shop_html(
+            with shop_formatter.banner_file(GARAGE_BANNER_FILE if is_garage else None):
+              final = shop_formatter.build_shop_html(
                 title=title,
                 cover_img_tag=cover_img_tag,
                 raw=build_raw,
@@ -5642,9 +5671,9 @@ def generate_final(article_id):
                 related_posts=related_posts,
                 # 네이버·싼세계(V5): [숍글]이면 대가성 문구를 넣고, 일반글이면 넣지 않습니다(값이 없으면 링크 유무로 자동 판정).
                 # 옛 숍 채널(OLD)은 예전 그대로 항상 넣습니다.
-                disclosure=is_shop_post if (is_naver_tips or is_wp_tips) else True,
+                disclosure=shop_formatter.has_shop_link(raw, p) if is_garage else (is_shop_post if (is_naver_tips or is_wp_tips) else True),
                 # 네이버·싼세계만: 도입부를 짧은 문단으로 나눔(화면·복사 출력에만 — 원고·저장 데이터는 그대로). 옛 숍 채널·생활레이더는 안 함.
-                split_intro=bool(is_naver_tips or is_wp_tips),
+                split_intro=bool(is_naver_tips or is_wp_tips or is_garage),
                 # 일반글만: {{SHOP:}} 짝 글 연결. 숍글은 연결하지 않습니다(네이버 숍글은 아래 strip으로 {{SHOP:}} 줄이 지워집니다).
                 shop_links=_tips_shop_links(raw, get_active_channel_id(), article_id) if ((is_naver_tips or is_wp_tips) and not is_shop_post) else None,
                 body_images=body_images_param,
@@ -5656,7 +5685,7 @@ def generate_final(article_id):
                 # 네이버 SHOP(OLD)과 네이버 숍글: 링크는 에디터에서 직접 넣으므로 {{SHOP:}} 줄·빈 [구매링크] 버튼을 출력에서 뺍니다.
                 strip_link_placeholders=(get_active_channel_id() == "shop_naver" or (is_naver_tips and is_shop_post)),
                 # 싼세계만: 사용자가 추가한 외부 이미지를 지정한 소제목 섹션 끝에 넣음 (없으면 None = 예전 그대로)
-                external_images=(_external_images(article) or None) if (is_wp_tips and p == "wordpress") else None,
+                external_images=(_external_images(article) or None) if ((is_wp_tips or is_garage) and p == "wordpress") else None,
                 salim_blocks=salim_blocks,
             )
             if is_naver_tips and p == "naver":
@@ -6487,7 +6516,7 @@ def _category_and_tag_for_publish(article: dict, platform: str, form_category: s
     parsed = metadata_parser.parse_metadata_memo(memo_text)
     category = form_category or parsed["category"]
     tag = form_tag or parsed["tag"]
-    if not tag and platform == "wordpress" and get_active_channel_id() in ("shop_wp", "wp_tips"):
+    if not tag and platform == "wordpress" and get_active_channel_id() in ("shop_wp", "wp_tips", GARAGE_CHANNEL):
         # 메타데이터 메모에 "태그 제안"이 없으면, 원고 끝의 "태그: #…" 줄에서 뽑은 태그를 대신 씁니다(# 없이).
         _, raw_tags = shop_formatter.split_tag_line(article["platform_raw"].get("wordpress") or "")
         if raw_tags:
@@ -6526,6 +6555,7 @@ def publish_to_wordpress(article_id):
     date_iso = scheduled_at if status == "future" else None
 
     is_longterm_publish = get_active_channel_id() == "longterm_wp"
+    is_garage_publish = get_active_channel_id() == GARAGE_CHANNEL
     try:
         result = wp_publisher.publish_post(
             title=article["platform_title"].get("wordpress") or item["keyword"],
@@ -6538,19 +6568,22 @@ def publish_to_wordpress(article_id):
             focus_keyword=item["keyword"],
             meta_description=metadata_parser.parse_metadata_memo(article["platform_metadata"].get("wordpress", "")).get("meta_description") or None,
             # 숍 채널(+ 같은 사이트·방식인 워드프레스 일반): 이미지의 alt를 워드프레스 미디어 alt_text·title로 같이 넣고, 본문 이미지 블록에 미디어 ID를 심습니다.
-            set_media_meta=get_channel_config().get("queue_builder") == "shopping" or get_active_channel_id() in SHOP_WP_SITE_CHANNELS,
+            set_media_meta=get_channel_config().get("queue_builder") == "shopping" or get_active_channel_id() in NO_BROWSER_WP_CHANNELS,
             # 숍 채널(+ 워드프레스 일반): 본문·표지·버튼·스키마 등을 전부 표준 블록으로 보내서, 편집기가 통째로 클래식 블록 하나로 읽지 않게 합니다.
-            as_blocks=get_channel_config().get("queue_builder") == "shopping" or get_active_channel_id() in SHOP_WP_SITE_CHANNELS,
+            as_blocks=get_channel_config().get("queue_builder") == "shopping" or get_active_channel_id() in NO_BROWSER_WP_CHANNELS,
             strip_cover=_wp_strip_cover(),
             # 워드프레스 일반(wp_tips) 채널만: "함께 보면 좋은 글"을 ① 이 글 카테고리의 최신 공개 글 ② 모자라면 사이트 전체 최신 글로 채움
             # ③ "기타 리뷰"로 표시한 글(워드프레스 SHOP·워드프레스 일반)은 뺌. (숍·롱텀은 같은 카테고리 기준 그대로)
-            related_site_fill=get_active_channel_id() == "wp_tips",
+            related_site_fill=get_active_channel_id() in ("wp_tips", GARAGE_CHANNEL),
             related_exclude_post_ids=_v4_excluded_wp_post_ids() if get_active_channel_id() == "wp_tips" else None,
             # 싼세계 예약 발행: 공개 시각이 이 글보다 이른 예약 글도 후보에 포함 (정식 주소를 아는 글만; 즉시 발행이면 해당 없음)
             related_future_before=(
-                _publish_dt(scheduled_at[:10], scheduled_at[11:16]) if (get_active_channel_id() == "wp_tips" and status == "future") else None
+                _publish_dt(scheduled_at[:10], scheduled_at[11:16]) if (get_active_channel_id() in ("wp_tips", GARAGE_CHANNEL) and status == "future") else None
             ),
-            related_future_urls=_wp_future_canonical_urls() if (get_active_channel_id() == "wp_tips" and status == "future") else None,
+            related_future_urls=(
+                _wp_future_canonical_urls((GARAGE_CHANNEL,) if is_garage_publish else SHOP_WP_SITE_CHANNELS)
+                if (get_active_channel_id() in ("wp_tips", GARAGE_CHANNEL) and status == "future") else None
+            ),
             # 롱텀만: ① 같은 묶음(cluster_seed)의 이미 공개된 롱텀 글 먼저(자기 자신·예약 중 제외, 최신 발행순) ② 모자라면 같은 카테고리 최신 글
             related_priority_post_ids=(
                 _longterm_same_cluster_post_ids(article_id, item.get("cluster_seed")) if is_longterm_publish else None
@@ -6602,7 +6635,7 @@ def publish_to_wordpress_browser(article_id):
     REST API가 호스팅사 보안 시스템에 막힐 때의 대안 — 실제 브라우저를 띄워서
     사람이 로그인하고 글을 쓰는 것과 동일한 방식으로 발행합니다.
     """
-    if get_active_channel_id() in SHOP_WP_SITE_CHANNELS:
+    if get_active_channel_id() in NO_BROWSER_WP_CHANNELS:
         # 이 경로는 롱텀 사이트(config.WORDPRESS_URL)로 로그인해서 올립니다 — 워드프레스 SHOP(와 같은 사이트를 쓰는
         # 워드프레스 일반) 글이 롱텀 사이트로 잘못 나가지 않도록 막습니다 (이 채널들은 REST 발행을 씁니다).
         return redirect(url_for("view_final", article_id=article_id, platform="wordpress"))
@@ -6894,7 +6927,7 @@ def resync_wordpress(article_id):
     다시 업데이트합니다. 예약발행처럼 형제글들이 며칠에 걸쳐 순차적으로 나갈 때, 매번 이전 글을
     수동으로 다시 여는 대신 이 버튼 하나로 최신 상태로 맞출 수 있습니다.
     """
-    if get_active_channel_id() in SHOP_WP_SITE_CHANNELS:
+    if get_active_channel_id() in NO_BROWSER_WP_CHANNELS:
         # 재동기화의 이미지 재업로드 단계가 롱텀 사이트로 로그인하는 브라우저 자동화라서, 워드프레스 SHOP(와 같은 사이트를
         # 쓰는 워드프레스 일반)에서는 막습니다.
         return redirect(url_for("view_final", article_id=article_id, platform="wordpress"))
@@ -7024,11 +7057,11 @@ def resync_shop_wordpress(article_id):
     )
 
 
-def _wp_future_canonical_urls() -> dict[int, str]:
+def _wp_future_canonical_urls(channel_ids=SHOP_WP_SITE_CHANNELS) -> dict[int, str]:
     """{워드프레스 글 ID: 정식 주소} — 같은 사이트를 쓰는 싼세계·워드프레스 SHOP(OLD)의 저장 데이터에서 읽기만 합니다.
     예약 글은 REST가 "?p=ID" 주소를 줘서 쓸 수 없으니, 발행 때 저장해 둔 정식 주소만 씁니다. ?p= 주소가 저장된 글은 뺍니다."""
     out: dict[int, str] = {}
-    for channel_id in SHOP_WP_SITE_CHANNELS:
+    for channel_id in channel_ids:
         _, arts = _read_channel_data(channel_id)
         for a in arts.values():
             pid = (a.get("platform_post_id") or {}).get("wordpress")
@@ -7312,10 +7345,10 @@ def _lt_plan_view(article: dict) -> dict | None:
     return {"scheduled_at": dt.strftime("%Y-%m-%dT%H:%M"), "category": category, "tag": tag, "label": label, "past": dt < datetime.now()}
 
 
-def _wp_tips_sched_prefill(article_id: str) -> dict | None:
+def _wp_tips_sched_prefill(article_id: str, drafts_folder: str = "wp_drafts") -> dict | None:
     """싼세계(wp_tips) 최종본 화면용: pipeline/wp_drafts/<주>/_예약표.md 에서 이 글(대기열 id)의 예약 날짜·시각을 읽기만 한다.
     입력칸 미리 채우기 전용 — 아무것도 저장하지 않는다(화면을 열어도 앱 데이터가 안 바뀜). 없으면 None."""
-    base = os.path.join(os.path.dirname(os.path.abspath(__file__)), "pipeline", "wp_drafts")
+    base = os.path.join(os.path.dirname(os.path.abspath(__file__)), "pipeline", drafts_folder)
     try:
         weeks = sorted(os.listdir(base), reverse=True)
     except OSError:
@@ -7386,7 +7419,7 @@ def view_final(article_id, platform):
     price_mentions = (
         shop_formatter.find_price_mentions(raw_for_price)
         if get_channel_config().get("queue_builder") == "shopping"
-        or (get_active_channel_id() == "wp_tips" and shop_formatter.has_coupang_link(raw_for_price))
+        or (get_active_channel_id() in ("wp_tips", GARAGE_CHANNEL) and shop_formatter.has_coupang_link(raw_for_price))
         or shop_post_effective
         else []
     )
@@ -7403,7 +7436,7 @@ def view_final(article_id, platform):
     # 워드프레스 3채널(롱텀·숍·일반): 본문 표가 5열 이상이면 모바일에서 화면 밖으로 넘칠 수 있어 화면에만 경고합니다.
     # (템플릿에서만 보여 주므로 복사·발행되는 본문(content/outgoing_content)에는 들어가지 않습니다.)
     wide_table_cols = 0
-    if platform == "wordpress" and get_active_channel_id() in ("longterm_wp", "shop_wp", "wp_tips"):
+    if platform == "wordpress" and get_active_channel_id() in ("longterm_wp", "shop_wp", "wp_tips", GARAGE_CHANNEL):
         wide_table_cols = seo_formatter.wide_table_max_cols(content)
 
     # 워드프레스는 한글 고유주소(슬러그)라 SNS 등에 그냥 복사하면 %EC%9C%A1... 처럼 인코딩된
@@ -7485,6 +7518,10 @@ def view_final(article_id, platform):
     # 싼세계(wp_tips): 원고 메타데이터(카테고리 제안·태그 제안)를 카테고리·태그 입력칸에만 미리 채웁니다(읽기만 — 저장·발행 안 함).
     wp_meta_view = wp_batch.meta_view(article) if (platform == "wordpress" and active_channel == "wp_tips") else None
 
+    if platform == "wordpress" and active_channel == GARAGE_CHANNEL:
+        wp_sched_view = _wp_tips_sched_prefill(article_id, "garage_drafts")
+        wp_meta_view = garage_batch.meta_view(article)
+
     return render_template(
         "final_view.html",
         idx=article_id,
@@ -7529,7 +7566,9 @@ def view_final(article_id, platform):
         remaining=request.args.get("remaining"),
         wordpress_configured=wp_publisher.current_site_configured(),
         missing_wordpress_vars=(
-            config.MISSING_SHOP_WORDPRESS_VARS
+            config.MISSING_CARHOME_WORDPRESS_VARS
+            if active_channel == GARAGE_CHANNEL
+            else config.MISSING_SHOP_WORDPRESS_VARS
             if get_channel_config().get("wordpress_site")
             else config.MISSING_WORDPRESS_VARS
         ),
@@ -8598,7 +8637,8 @@ def product_check_save():
     return jsonify({"ok": True, "saved_at": payload["approved_at"], "count": sum(len(k["picks"]) for k in out)})
 
 
-wp_batch.register_routes(app, sys.modules[__name__])  # 싼세계 '주간 원고 일괄 처리' 화면(wp_tips 에서만 동작)
+wp_batch.register_routes(app, sys.modules[__name__])
+garage_batch.register_routes(app, sys.modules[__name__])  # 싼세계 '주간 원고 일괄 처리' 화면(wp_tips 에서만 동작)
 lt_batch.register_routes(app, sys.modules[__name__])  # 혜택주머니 '주간 원고 일괄 처리' 화면(longterm_wp 에서만 동작)
 
 

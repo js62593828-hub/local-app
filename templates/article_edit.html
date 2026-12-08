@@ -287,7 +287,7 @@ function fillAllPromoDates(datetimeValue) {
     <p class="sub">글쓰기 프롬프트로 받은 <strong>네이버용 응답</strong>(<code>[플랫폼:네이버]</code> + <code>제목: …</code>)을 그대로 복사해서 아래에 붙여넣으세요. 이 채널은 네이버 글만 씁니다 — 워드프레스·티스토리 섹션이 섞여 있어도 무시하고 네이버 부분만 저장합니다.</p>
     {% elif active_channel_id == 'radar_naver' %}
     <p class="sub"><strong>N데스크피커 원고</strong>(<code>[플랫폼:네이버]</code> + <code>제목: …</code>)를 붙여넣으세요. 형식은 기존 네이버 글과 같고(<code>## 소제목</code> · 목록 · 표 · <code>## 자주 묻는 질문</code>의 Q:/A: · 마지막 <code>태그:</code> 줄), 본문 맨 위에 <code>📅 2026.10.12 기준 · 출처: 기관명</code> 줄을 두면 카드 아래 기준일에 쓰입니다. FAQ의 Q/A 쌍 사이와 마무리 문구 앞에는 빈 줄 1개가 있어야 해요. 메타데이터 메모에는 <code>메타 디스크립션:</code> 또는 <code>표지 장면:</code> 줄을 꼭 넣어 주세요.</p>
-    {% elif active_channel_id == 'wp_tips' %}
+    {% elif active_channel_id in ('wp_tips', 'wp_garage') %}
     <p class="sub">글쓰기 프롬프트로 받은 <strong>워드프레스용 응답</strong>(<code>[플랫폼:워드프레스]</code> + <code>제목: …</code>)을 그대로 복사해서 아래에 붙여넣으세요. 이 채널은 워드프레스 글만 씁니다 — 네이버·티스토리 섹션이 섞여 있어도 무시하고 워드프레스 부분만 저장합니다. 쿠팡 상품을 넣을 섹션에만 <code>링크: https://link.coupang.com/…</code> 줄을 적으면 그 섹션에 구매 버튼과 글 위 대가성 문구가 들어갑니다.</p>
     {% else %}
     <p class="sub">글쓰기 프롬프트로 받은 응답을 그대로 복사해서 아래에 붙여넣으세요. 플랫폼 1개짜리든, 3개가 다 들어있는 응답이든 상관없이 자동으로 인식해서 채웁니다. <strong>이미 완료된 다른 플랫폼 내용은 지워지지 않습니다.</strong></p>
@@ -304,7 +304,7 @@ function fillAllPromoDates(datetimeValue) {
       <div class="parse-status fail">
         ⚠ 이번 붙여넣기에서 아무 플랫폼도 인식하지 못했습니다.
         <br><span class="parse-summary">{% if active_channel_id == 'naver_tips' %}"[플랫폼:네이버]" 표시와 "제목: ..." 줄이 정확히 있는지 확인해주세요. (이 채널은 네이버 글만 받습니다)
-        {% elif active_channel_id == 'wp_tips' %}"[플랫폼:워드프레스]" 표시와 "제목: ..." 줄이 정확히 있는지 확인해주세요. (이 채널은 워드프레스 글만 받습니다)
+        {% elif active_channel_id in ('wp_tips', 'wp_garage') %}"[플랫폼:워드프레스]" 표시와 "제목: ..." 줄이 정확히 있는지 확인해주세요. (이 채널은 워드프레스 글만 받습니다)
         {% else %}"[플랫폼:워드프레스]" 같은 표시와 "제목: ..." 줄이 정확히 있는지 확인해주세요.{% endif %}</span>
       </div>
       {% endif %}
@@ -910,7 +910,7 @@ function fillAllPromoDates(datetimeValue) {
   </div>
   {% endif %}
 
-  {% if active_channel_id == 'wp_tips' %}
+  {% if active_channel_id in ('wp_tips', 'wp_garage') %}
   <!-- 2-2. W싼세계 전용: 외부 이미지 추가 (내가 고른 이미지를 지정한 소제목 섹션 끝에 넣기) -->
   <div class="section" id="external-images">
     <h2 class="section-title">②-2 🖼 외부 이미지 추가 <span style="font-size:12px; font-weight:normal; color:#999; margin-left:8px;">선택사항 — 내가 고른 이미지를 원하는 소제목 아래에 넣어요 (AI 표지 1 + 본문 2장은 그대로)</span></h2>
