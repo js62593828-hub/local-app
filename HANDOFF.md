@@ -1,3 +1,11 @@
+**집 PC에서 이어가기 — 업무도구 1~15번 (12/8 회사 PC TK-X1E에서 멈춤, 마지막 커밋 이후)**
+1. 앱 폴더로 가서 `git pull` 먼저(구글 드라이브 동기화로 파일이 이미 와 있어도 pull 로 맞춘다). 집 PC는 구글 드라이브 문자가 G: 가 아닐 수 있다 → 경로는 그 PC의 '내 드라이브\DataBase\local-app' 기준.
+2. 파이썬: flask 가 있는 버전을 쓴다(회사 PC는 `py -3.14`). 필요한 것: `py -m pip install playwright openpyxl fpdf2 pillow`. 크롬이 설치돼 있어야 함(Playwright 가 channel=chrome 사용, `playwright install` 은 안 해도 됨).
+3. 캡처 로그인 다시: 캡처용 크롬 프로필은 PC마다 따로(%LOCALAPPDATA%\local-app-wt-capture). `py tools/wt_capture.py --login` → 구글·마이크로소프트(로그인 상태 유지 '예') 로그인 → 창 모두 닫기 → `py tools/wt_capture.py --check` 둘 다 ✔. (MS는 excel.cloud.microsoft 로 확인함)
+4. 예제 파일은 이미 원드라이브·구글 드라이브에 올라가 있고 doc_url 도 저장돼 있음 → 다시 --upload 하지 말 것(원드라이브에 '이름 1' 중복 생김). 엑셀 설치는 예제를 새로 만들 때(wt_make_example 의 PC 엑셀 계산)만 필요.
+5. 남은 순서: ① 15번 PDF 캡처 1장 이상 더('Google 문서로 열기' 결과, 스캔 PDF; pipeline/worktools_drafts/승인전/_helpers/p15.py, 15_pdf_text/capture_job_v2.json) ② 05~14번 메뉴·대화상자 캡처(승인전/캡처_진행.md 글별 다음 단계; 05번 피벗은 온라인에 만들어 둠) ③ 사진 설명 고치기(04·08번, 캡처_진행.md) ④ 글마다 worktools-writer(Opus)로 원고 → `py tools/wt_draft_check.py <글 폴더>` ⑤ `git add -f pipeline/worktools_drafts/승인전` 후 커밋·push.
+6. 수집·캡처는 Sonnet, 원고는 Opus. 캡처용 크롬은 한 번에 하나만.
+
 **진행 중: 업무도구 승인 전 1~15번 원고 (12/8, PC TK-X1E) — 캡처 도중 멈춤(PC 종료)**
 - 기획표: docs/업무도구/기획표_승인전_30편.md (사용자 [확인] 받음: 5가지 모두 제안대로, 우선 1~15번만 원고). 수집·예제·캡처는 Sonnet, 원고는 Opus(worktools-writer).
 - 끝난 것: 15편 예제·수식 대조 모두 ✔ (pipeline/worktools_drafts/승인전/NN_*/, 설계 specs/). 캡처 도구 tools/wt_capture.py 확장(--upload, 샷별 actions, gdrive/gdoc, MS 로그인 = excel.cloud.microsoft) 실제 시험 통과. 1~14번 doc_url 채움·셀 화면 캡처 4~6장.
