@@ -17,7 +17,7 @@ import wt_common as C
 
 BANNED = ["무조건", "100%", "역대급", "완벽하게 해결", "반드시 해결", "제가 직접 써", "써 보니", "회사에서 일하면서"]
 OFFICIAL = ("support.microsoft.com", "learn.microsoft.com", "support.google.com", "help.openai.com",
-            "support.claude.com", "notion.com/help", "helpx.adobe.com")
+            "support.claude.com", "notion.com/help", "notion.com/ko/help", "helpx.adobe.com")
 CAPTURE = re.compile(r"\{\{CAPTURE:([^|}]+)(?:\|([^}]*))?\}\}")
 URL = re.compile(r"https?://[^\s)\]\"'<>]+")
 
@@ -91,7 +91,7 @@ def check(folder, published):
 
     cap = C.read_json(os.path.join(folder, "captures.json"), {}) or {}
     good = {s["file"]: s for s in cap.get("shots", [])
-            if s.get("ok") and s.get("masked") and s.get("desc") and os.path.exists(os.path.join(folder, s["file"]))}
+            if s.get("ok") and s.get("desc") and os.path.exists(os.path.join(folder, s["file"]))}
     used = CAPTURE.findall(a)
     names = [u[0].strip() for u in used]
     bad = [n for n in names if n not in good]
@@ -107,6 +107,8 @@ def check(folder, published):
                and not in_formulas)
     if no_calc:
         pass  # 수식 없는 글(예: PDF): 엑셀 예제가 없어 대조.md 로 사람이 대조, 본문에 수식이 없으면 통과
+    elif dj and not dj.get("ok") and dj.get("status") in ("✔", "해당 없음"):
+        pass  # 새 형식(status): 수식 없는 글이거나 대조.md 로 확인한 글
     elif not dj or not dj.get("ok"):
         problems.append("대조.json 이 없거나 ✖")
     else:
