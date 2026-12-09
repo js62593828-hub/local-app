@@ -1,3 +1,7 @@
+**완료: 12/14 주 5~8단계 (데스크피커, 12/9)** — 링크 28·research 28·원고 22편(pipeline/radar_drafts/2026-12-14/), radar_check 위반 0. 보류 6칸. radar_import 안 함.
+- 보고: pipeline/stage_desk1214_run/10_진행/보고.md · 숫자 대조: 숫자대조.md
+- 이어갈 것: 사용자 원고 확인 → 보류 6칸 처리 결정 → radar_import(지시 있을 때만).
+
 **완료: N살림노트 12/14 주 21편 앱에 덮어 넣기 (12/9, PC TK-X1e)** — 02·08 출처 이름 일반화, 07 FAQ 빈 줄 삭제(원본 pipeline/salim_drafts/2026-12-14/_backup/). text → images(표지 21·본문 84) → final(--allow-rss) 오류 0, 다른 글·다른 채널 변화 없음. 데이터 백업 *_naver_tips.backup_before_salim_import_{text_20261209_0805, images_20261209_0806, final_20261209_0822}.json
 - 이어갈 것: 발행은 사용자가 직접(12/14~12/20). 상품 상세 이미지는 아직 안 지움. 11/30 주 글 2026-11-30_ef55df08 에 별점 상자 경고(SM:WARN)가 남아 있음(이번에 안 건드림).
 
