@@ -334,6 +334,41 @@ def upload_media(file_path: str, alt_text: str | None = None, title: str | None 
     )
 
 
+def upload_attachment(file_path: str) -> dict:
+    """이미지가 아닌 파일(엑셀·PDF 등 예제 파일)을 압축·변환 없이 그대로 워드프레스 미디어에 올립니다.
+    반환: {"id": 미디어ID, "source_url": 실제 주소}"""
+    import mimetypes
+    if not os.path.exists(file_path):
+        raise WordPressPublishError(f"첨부 파일을 찾을 수 없습니다: {file_path}")
+    filename = os.path.basename(file_path)
+    mime = mimetypes.guess_type(filename)[0] or "application/octet-stream"
+    with open(file_path, "rb") as f:
+        data = f.read()
+    from urllib.parse import quote
+    headers = {
+        **_auth_header(),
+        "Content-Disposition": f"attachment; filename*=UTF-8''{quote(filename)}",
+        "Content-Type": mime,
+    }
+    response = _request("post", _api_url("media"), headers=headers, data=data)
+    _raise_for_status_with_detail(response, f"첨부 파일 업로드({filename})")
+    j = _safe_json(response, f"첨부 파일 업로드({filename})")
+    return {"id": j["id"], "source_url": j["source_url"]}
+
+
+_LOCAL_FILE_HREF = re.compile(r'href="(/static/generated/[^"]+\.(?:xlsx|xls|csv|docx|pptx|pdf|zip|txt))"', re.I)
+
+
+def _replace_local_file_links(html_content: str, static_folder: str, collect: dict | None = None) -> str:
+    """본문 링크 중 /static/generated/... 로 걸린 예제 파일을 워드프레스 미디어에 올리고 그 주소로 바꿉니다."""
+    for src in sorted(set(_LOCAL_FILE_HREF.findall(html_content))):
+        uploaded = upload_attachment(os.path.join(static_folder, src.replace("/static/", "", 1)))
+        html_content = html_content.replace(f'href="{src}"', f'href="{uploaded["source_url"]}"')
+        if collect is not None:
+            collect[src] = uploaded["source_url"]
+    return html_content
+
+
 def resolve_term_ids(names: list[str], taxonomy: str) -> list[int]:
     """카테고리(taxonomy='categories') 또는 태그(taxonomy='tags') 이름을 워드프레스 ID로 바꿔줍니다.
     이미 있으면 그 ID를 쓰고, 없으면 새로 만듭니다."""
@@ -1005,8 +1040,10 @@ def publish_post(
     related_future_urls: dict | None = None,
     cover_fallback: bool = False,
     slug: str | None = None,
+    upload_files: bool = False,
 ) -> dict:
-    """워드프레스에 실제로 글을 만듭니다 (즉시발행 또는 예약발행). 이미지 업로드까지 REST API로
+    """워드프레스에 실제로 글을 만듭니다 (즉시발행 또는 예약발행).
+    upload_files=True(W 칼툴): 본문의 예제 파일 링크(/static/...)도 미디어에 올려 그 주소로 바꿉니다(result["uploaded_files"]). 이미지 업로드까지 REST API로
     한 번에 처리합니다 — 호스팅사가 이미지 업로드 요청을 차단하지 않는 경우에만 쓰세요.
     (그런 경우엔 wp_browser_publisher.py 쪽을 대신 쓰세요.)
     반환: {"id": 글ID, "link": 실제 발행 주소, "status": 최종 상태, "uploaded_images": {로컬주소: 실제주소}}
@@ -1021,6 +1058,18 @@ def publish_post(
     except Exception as e:  # noqa: BLE001 — 일부만 올라간 채로 실패해도, 올라간 것은 호출한 쪽이 기록할 수 있게
         e.uploaded_images = dict(uploaded_images)
         raise
+
+    uploaded_files: dict = {}
+    if upload_files:
+        try:
+            content = _replace_local_file_links(content, static_folder, collect=uploaded_files)
+        except Exception as e:  # noqa: BLE001
+            e.uploaded_images = dict(uploaded_images)
+            raise
+        if "/static/" in content:
+            err = WordPressPublishError("본문에 /static 링크가 남아 있어 발행을 멈췄어요(예제 파일 주소 확인 필요).")
+            err.uploaded_images = dict(uploaded_images)
+            raise err
 
     if cover_fallback and not featured_media_id:
         # 롱텀: 이전 시도에서 이미 올라간 표지 주소가 저장본에 들어 있으면 새로 업로드한 이미지가 없어 대표이미지가 비게 됩니다.
@@ -1054,6 +1103,7 @@ def publish_post(
         e.uploaded_images = dict(uploaded_images)
         raise
     result["uploaded_images"] = uploaded_images
+    result["uploaded_files"] = uploaded_files
     return result
 
 

@@ -5728,7 +5728,9 @@ def generate_final(article_id):
             # <script> 태그를 본문 HTML 안에 그대로 넣으면, 붙여넣기 할 때 브라우저가 보안상
             # 걸러내서 사라지거나, 화면에 스크립트로 인식돼 아예 안 보이는 문제가 있었습니다.
             article["platform_schema"][p] = "\n".join(s for s in (article_schema, faq_schema) if s)
-            final = f"<h1>{title}</h1>{cover_img_tag}{toc_html}{html}"
+            # W 칼툴은 본문 맨 위에 H1 제목을 넣지 않는다(사이트가 제목을 따로 보여 줌, 2026-12-09)
+            h1_html = "" if get_active_channel_id() == "worktools_wp" and p == "wordpress" else f"<h1>{title}</h1>"
+            final = f"{h1_html}{cover_img_tag}{toc_html}{html}"
         else:  # naver
             tags = seo_formatter.extract_naver_tags(raw, keyword)
             tags_html = (
@@ -6599,6 +6601,8 @@ def publish_to_wordpress(article_id):
             ),
             # 롱텀만: 이미 올라간 표지로 다시 발행해도 대표이미지가 비지 않게 보완 (다른 채널은 예전 그대로)
             cover_fallback=is_longterm_publish or get_active_channel_id() == "worktools_wp",
+            # W 칼툴만: 예제 파일(엑셀 등) 링크를 워드프레스 미디어에 올려 그 주소로 바꿈(/static 링크가 남으면 발행 중단)
+            upload_files=get_active_channel_id() == "worktools_wp",
         )
     except Exception as e:  # noqa: BLE001
         uploaded = getattr(e, "uploaded_images", None)
@@ -6629,6 +6633,12 @@ def publish_to_wordpress(article_id):
         for local_src, real_url in (result.get("uploaded_images") or {}).items():
             article["platform_final"]["wordpress"] = article["platform_final"]["wordpress"].replace(
                 f'src="{local_src}"', f'src="{real_url}"'
+            )
+    if get_active_channel_id() == "worktools_wp":
+        # W 칼툴만: 올라간 예제 파일 실제 주소를 저장본에 반영(다시 발행해도 /static 링크로 돌아가지 않게)
+        for local_src, real_url in (result.get("uploaded_files") or {}).items():
+            article["platform_final"]["wordpress"] = article["platform_final"]["wordpress"].replace(
+                f'href="{local_src}"', f'href="{real_url}"'
             )
     set_article(article_id, article)
 
