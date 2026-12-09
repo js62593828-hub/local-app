@@ -42,6 +42,7 @@ import similarity
 import wp_browser_publisher
 import wp_batch
 import garage_batch
+import wt_batch
 import lt_batch
 import wt_screen
 import wp_publisher
@@ -8650,6 +8651,7 @@ def product_check_save():
 wp_batch.register_routes(app, sys.modules[__name__])  # 싼세계 '주간 원고 일괄 처리' 화면(wp_tips 에서만 동작)
 garage_batch.register_routes(app, sys.modules[__name__])  # 카앤홈 같은 화면(wp_garage 에서만 동작)
 lt_batch.register_routes(app, sys.modules[__name__])  # 혜택주머니 '주간 원고 일괄 처리' 화면(longterm_wp 에서만 동작)
+wt_batch.register_routes(app, sys.modules[__name__])  # W 칼툴 '주간 원고 일괄 처리' 화면(worktools_wp 에서만 동작)
 wt_screen.register_routes(app, sys.modules[__name__])  # 업무도구 '원고 목록' 화면(worktools_wp 에서만 동작, 읽기 전용)
 
 
