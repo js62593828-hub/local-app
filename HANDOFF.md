@@ -1,3 +1,6 @@
+**완료: W 칼툴 12/7 주 15편 예약 발행 (12/9, PC TK-X1e)** — 1~10번 12/9 18:00부터 1시간 간격(10번 12/10 03:00), 11~15번 12/10~14 05:30. 워드프레스 글 15편 모두 '예약됨'·표지가 대표이미지+본문 맨 위. 15편 최종본 앞에 표지 칸 추가(백업 articles_worktools_wp.backup_before_cover_in_final_20261209.json), 칼툴 cover_fallback 켬, 슬러그·카테고리 사이트 버그 2건 수정. 중복 사진 지움.
+- 이어갈 것: 12/9 18:00 첫 글이 실제로 공개되는지, 테마가 표지를 두 번 보여 주지 않는지 확인.
+
 **완료: W 칼툴 '주간 원고 일괄 처리' 화면 (12/9, PC TK-X1e)** — wt_batch.py + templates/wt_batch*.html, 사이드바 '📦 주간 원고 일괄 처리'(/wt-batch). 혜택주머니 코드는 안 고침(복제). 대표·세부·묶음 칸 없음, 표지 없으면 표시만. 예약 시각은 platform_published_at/scheduled_time 두 칸(저장 시 백업 articles_worktools_wp.backup_before_wt_batch_*.json). 12/7 주 15편 시각 화면과 일치 확인. 실제 예약 발행 버튼은 안 누름·실발행 경로(카테고리 읽기·단건 발행 호출)는 시험 안 함.
 
 **완료: W 칼툴 표지 15편 (12/9, PC TK-X1e)** — tools/wt_cover.py(--go), 로고 assets/kaltool/. 각 글 폴더에 cover.png 저장, articles_worktools_wp.json 의 covers·cover_alts 에 연결(백업 articles_worktools_wp.backup_before_cover_20261209.json). 발행 안 함. 앱 화면에서 표지 보이는지·발행 시 대표이미지로 올라가는지는 아직 안 봄.
