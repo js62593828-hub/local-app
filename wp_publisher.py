@@ -769,6 +769,8 @@ def create_post_via_rest(
         payload["date"] = date_iso
     if featured_media_id:
         payload["featured_media"] = featured_media_id
+    if slug:
+        payload["slug"] = slug
     category_ids = resolve_term_ids(category_names, "categories") if category_names else []
     if category_ids:
         payload["categories"] = category_ids
@@ -1001,6 +1003,7 @@ def publish_post(
     related_future_before: datetime | None = None,
     related_future_urls: dict | None = None,
     cover_fallback: bool = False,
+    slug: str | None = None,
 ) -> dict:
     """워드프레스에 실제로 글을 만듭니다 (즉시발행 또는 예약발행). 이미지 업로드까지 REST API로
     한 번에 처리합니다 — 호스팅사가 이미지 업로드 요청을 차단하지 않는 경우에만 쓰세요.

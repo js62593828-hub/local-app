@@ -1,3 +1,8 @@
+**완료: W 칼툴 발행 연결 + 15편 발행 정보 (12/9, PC TK-X1e)** — 예약 전송·발행은 안 함. 검색엔진 차단 설정 안 건드림.
+- 코드: config.py·app.py(worktools_wp 사이트 = .env WORKTOOLS_WORDPRESS_URL/USERNAME/APP_PASSWORD), wp_publisher.publish_post(slug), metadata_parser("슬러그:"). 슬러그는 W 칼툴만 전송.
+- 데이터: articles_worktools_wp.json 15편에 슬러그·예약일시 입력(백업 articles_worktools_wp.backup_before_wt_publish_info_20261209.json). 1~10번 12/13 05:30부터 2시간 간격, 11~15번 12/14~18 매일 05:30.
+- 이어갈 것: 사용자가 WORKTOOLS_WORDPRESS_USERNAME·APP_PASSWORD 를 .env 에 넣어 주면 연결 시험(글 만들기 없이 읽기만) → 앱 발행 버튼은 사용자가.
+
 **완료: 데스크피커 12/14 주 검수 반영·보류 살리기·앱 넣기·이미지 (12/9, PC TK-X1e)** — 원고 27편 앱에 넣음(백업 articles_radar_naver.backup_before_radar_import_20261209_120903.json), 12/18-3 비움.
 - 이미지: 표지 27·표·별점·GIF·사진 칸 자동, AI 장면 14칸 생성(research/_ai/, 약 15장 비용). 스크립트 pipeline/stage_desk1214_run/11_이미지/make.py
 - 다음(사용자): 앱 ② 화면에서 사진 확인 → 최종본 → 발행. 최종본은 아직 안 만듦.

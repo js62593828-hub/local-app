@@ -46,6 +46,7 @@ def parse_metadata_memo(text: str) -> dict:
         "meta_description": "",
         "category": "",
         "tag": "",
+        "slug": "",
         "cover_alt": "",
         "body_alts": [],
         "cover_badge": "",
@@ -70,6 +71,7 @@ def parse_metadata_memo(text: str) -> dict:
     result["meta_description"] = _grab(["메타\\s*디스크립션", "메타\\s*설명"])
     result["category"] = _grab(["카테고리\\s*제안", "카테고리"])
     result["tag"] = _grab(["태그\\s*제안", "태그"])
+    result["slug"] = _grab(["슬러그"])  # 업무도구(W 칼툴) 영문 주소. 없으면 빈 문자열
     result["content_type"] = _content_type(_grab([r"글\s*유형"]))
     result["cover_alt"] = _grab([r"대표\s*이미지\(?표지\)?\s*alt\s*텍스트\s*제안", r"표지\s*alt\s*텍스트\s*제안"])
 

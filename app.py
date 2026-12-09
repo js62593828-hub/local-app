@@ -218,9 +218,13 @@ CHANNELS = {
         "queue_builder": "worktools",
         "categories": ["엑셀", "구글 시트", "문서·PDF", "노션·협업", "AI 업무 활용"],
         "ready": True,
-        "note": "업무 도구 사용법 글. 원고는 '원고 목록'에서 봅니다. 사이트(도메인)가 아직 없어 발행은 안 됩니다.",
-        # 빈 값이라도 dict 를 넣어 둬야 혜택주머니(기본 사이트)로 대신 연결되지 않는다.
-        "wordpress_site": {"url": "", "username": "", "app_password": ""},
+        "note": "업무 도구 사용법 글. 원고는 '원고 목록'에서 봅니다. 발행은 kaltool365.com(.env 의 WORKTOOLS_WORDPRESS_*)으로 나갑니다.",
+        # 값이 비어 있어도 dict 는 지우지 않는다 — 지우면 혜택주머니(기본 사이트)로 대신 연결된다.
+        "wordpress_site": {
+            "url": config.WORKTOOLS_WORDPRESS_URL,
+            "username": config.WORKTOOLS_WORDPRESS_USERNAME,
+            "app_password": config.WORKTOOLS_WORDPRESS_APP_PASSWORD,
+        },
     },
     "tistory": {
         "label": "티스토리",
@@ -6573,6 +6577,9 @@ def publish_to_wordpress(article_id):
             # 숍 채널(+ 워드프레스 일반): 본문·표지·버튼·스키마 등을 전부 표준 블록으로 보내서, 편집기가 통째로 클래식 블록 하나로 읽지 않게 합니다.
             as_blocks=get_channel_config().get("queue_builder") == "shopping" or get_active_channel_id() in NO_BROWSER_WP_CHANNELS,
             strip_cover=_wp_strip_cover(),
+            # W 칼툴만: 메타데이터 메모의 "슬러그:" 를 글 주소로 보냅니다(다른 채널은 기존 그대로).
+            slug=(metadata_parser.parse_metadata_memo(article["platform_metadata"].get("wordpress", "")).get("slug") or None)
+            if get_active_channel_id() == "worktools_wp" else None,
             # 워드프레스 일반(wp_tips) 채널만: "함께 보면 좋은 글"을 ① 이 글 카테고리의 최신 공개 글 ② 모자라면 사이트 전체 최신 글로 채움
             # ③ "기타 리뷰"로 표시한 글(워드프레스 SHOP·워드프레스 일반)은 뺌. (숍·롱텀은 같은 카테고리 기준 그대로)
             related_site_fill=get_active_channel_id() in ("wp_tips", GARAGE_CHANNEL),
