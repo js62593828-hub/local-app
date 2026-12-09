@@ -713,6 +713,7 @@ def create_post_via_rest(
     related_future_before: datetime | None = None,
     related_future_urls: dict | None = None,
     ensure_featured: bool = False,
+    slug: str | None = None,
 ) -> dict:
     """
     이미지 업로드는 이미 끝난 상태(본문 안 이미지 주소가 전부 실제 워드프레스 주소로
@@ -1047,6 +1048,7 @@ def publish_post(
             related_future_before=related_future_before,
             related_future_urls=related_future_urls,
             ensure_featured=cover_fallback,
+            slug=slug,
         )
     except Exception as e:  # noqa: BLE001
         e.uploaded_images = dict(uploaded_images)
