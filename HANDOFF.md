@@ -1,3 +1,7 @@
+**완료: 데스크피커 12/14 주 검수 반영·보류 살리기·앱 넣기·이미지 (12/9, PC TK-X1e)** — 원고 27편 앱에 넣음(백업 articles_radar_naver.backup_before_radar_import_20261209_120903.json), 12/18-3 비움.
+- 이미지: 표지 27·표·별점·GIF·사진 칸 자동, AI 장면 14칸 생성(research/_ai/, 약 15장 비용). 스크립트 pipeline/stage_desk1214_run/11_이미지/make.py
+- 다음(사용자): 앱 ② 화면에서 사진 확인 → 최종본 → 발행. 최종본은 아직 안 만듦.
+
 **완료: 12/14 주 5~8단계 (데스크피커, 12/9)** — 링크 28·research 28·원고 22편(pipeline/radar_drafts/2026-12-14/), radar_check 위반 0. 보류 6칸. radar_import 안 함.
 - 보고: pipeline/stage_desk1214_run/10_진행/보고.md · 숫자 대조: 숫자대조.md
 - 이어갈 것: 사용자 원고 확인 → 보류 6칸 처리 결정 → radar_import(지시 있을 때만).
