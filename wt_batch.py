@@ -22,7 +22,7 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 PLAN_ROOT = os.path.join(ROOT, "주간기획")
 CHANNEL = "worktools_wp"
 WEEKDAY = wb.WEEKDAY
-WT_CATS = ["엑셀", "구글 시트", "문서·PDF"]
+WT_CATS = ["엑셀", "구글 시트", "문서·PDF", "노션·협업", "AI 업무 활용"]
 LEAD_MIN = wb.LEAD_MIN
 MIN_GAP_MIN = wb.MIN_GAP_MIN
 

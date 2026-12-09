@@ -10,7 +10,7 @@ import os
 import re
 import shutil
 import sys
-from datetime import date
+from datetime import date, datetime, timedelta
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
@@ -52,12 +52,18 @@ def convert(folder):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--week", required=True, help="월요일 YYYY-MM-DD")
+    ap.add_argument("--week", help="월요일 YYYY-MM-DD (--first-date 를 주면 글마다 그 날짜의 월요일로 자동)")
     ap.add_argument("--apply", action="store_true")
+    ap.add_argument("--only", help="넣을 번호 범위 예: 16-29 (없으면 전부)")
+    ap.add_argument("--first-date", help="--only 의 첫 글 예약 날짜 YYYY-MM-DD, 이후 하루에 1편")
+    ap.add_argument("--time", default="05:30", help="예약 시각 HH:MM")
     a = ap.parse_args()
     sys.stdout.reconfigure(encoding="utf-8")
-    if date.fromisoformat(a.week).weekday() != 0:
+    if not a.week and not a.first_date:
+        sys.exit("--week 또는 --first-date 가 필요합니다.")
+    if a.week and date.fromisoformat(a.week).weekday() != 0:
         sys.exit("--week 는 월요일이어야 합니다.")
+    lo, hi = (map(int, a.only.split("-")) if a.only else (0, 99))
 
     client = appmod.app.test_client()
     client.get(f"/switch-channel/{CHANNEL}")
@@ -78,6 +84,8 @@ def main():
             return fn()
 
     for no, folder in sorted(wt_screen.draft_folders().items()):
+        if not lo <= no <= hi:
+            continue
         title, body, meta, keyword, category, files = convert(folder)
         missing = [f for f in files if not os.path.isfile(f)]
         left = re.findall(r"\{\{[A-Z]+:", body)
@@ -92,9 +100,14 @@ def main():
         for f in files:
             shutil.copy2(f, dest)
 
+        when = None
+        if a.first_date:
+            when = date.fromisoformat(a.first_date) + timedelta(days=no - lo)
+        week = a.week or (when - timedelta(days=when.weekday())).isoformat()
+
         def add():
             queue = appmod.load_queue()
-            item = appmod._make_custom_item(keyword, a.week, keyword, "대표",
+            item = appmod._make_custom_item(keyword, week, keyword, "대표",
                                             plan={"final_title": title}, planned_category=category)
             appmod._insert_custom_item(queue, item)
             appmod.save_queue(queue)
@@ -104,12 +117,29 @@ def main():
         client.post(f"/article/{aid}/paste", data={"raw_paste": f"[플랫폼:워드프레스]\n제목: {title}\n\n{body}"})
         client.post(f"/article/{aid}/save-metadata/wordpress", data={"metadata_text": meta})
         client.post(f"/article/{aid}/generate-final")
+        cover_html = wt_screen._read(os.path.join(wt_screen.DRAFTS, folder, "표지칸.html")).strip()
+        cm = re.search(r'src="([^"]+)"[^>]*alt="([^"]*)"', cover_html)
+
+        def finish():
+            arts = appmod.load_articles()
+            ar = arts[aid]
+            if cover_html and cm:
+                ar["platform_final"]["wordpress"] = cover_html + ar["platform_final"]["wordpress"]
+                ar["covers"]["wordpress"] = cm.group(1)
+                ar["cover_alts"]["wordpress"] = html.unescape(cm.group(2))
+            if when:
+                ar["platform_published_at"]["wordpress"] = when.isoformat()
+                ar["platform_scheduled_time"]["wordpress"] = a.time
+            appmod.save_articles(arts)
+
+        in_channel(finish)
         art = in_channel(appmod.load_articles).get(aid) or {}
         final = (art.get("platform_final") or {}).get("wordpress") or ""
         want = len(CAPTURE_RX.findall(wt_screen._read(os.path.join(wt_screen.DRAFTS, folder, "원고.md"))))
         got = final.count('class="seo-body-img"')
+        h1 = bool(re.match(r"\s*(<img[^>]*>)?\s*<h1", final))
         page = client.get(f"/article/{aid}/final/wordpress").status_code
-        ok = final and got == want and page == 200 and "{{" not in final
+        ok = final and got == want and page == 200 and "{{" not in final and not h1 and "<h1" not in final
         print(f"{no:02d} {'성공' if ok else '확인 필요'} | 사진 {got}/{want} | 최종본 화면 {page} | {aid}")
 
 
