@@ -29,8 +29,13 @@ VIEWPORT = {"width": 1280, "height": 800}
 CHROMES = [r"C:\Program Files\Google\Chrome\Application\chrome.exe",
            r"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe"]
 SITES = {"gsheet": "https://docs.google.com/spreadsheets/u/0/", "excel": "https://excel.cloud.microsoft/",
-         "gdrive": "https://drive.google.com/drive/my-drive", "gdoc": "https://docs.google.com/document/u/0/"}
-LABEL = {"gsheet": "구글 시트", "excel": "Microsoft 365 웹 엑셀", "gdrive": "구글 드라이브", "gdoc": "구글 문서"}
+         "gdrive": "https://drive.google.com/drive/my-drive", "gdoc": "https://docs.google.com/document/u/0/",
+         "gform": "https://docs.google.com/forms/u/0/", "gcal": "https://calendar.google.com/calendar/u/0/r",
+         "word": "https://word.cloud.microsoft/", "notion": "https://www.notion.so/",
+         "claude": "https://claude.ai/new", "chatgpt": "https://chatgpt.com/"}
+LABEL = {"gsheet": "구글 시트", "excel": "Microsoft 365 웹 엑셀", "gdrive": "구글 드라이브", "gdoc": "구글 문서",
+         "gform": "구글 설문지", "gcal": "구글 캘린더", "word": "Microsoft 365 웹 워드", "notion": "노션",
+         "claude": "Claude", "chatgpt": "ChatGPT"}
 FOLDER = "업무도구_예제"
 MIME = {".xlsx": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", ".csv": "text/csv",
         ".pdf": "application/pdf", ".docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"}
@@ -39,9 +44,18 @@ _GACC = 'a[aria-label^="Google 계정:"], a[aria-label^="Google Account:"], a[hr
 ACCOUNT = {
     "gsheet": _GACC, "gdrive": _GACC, "gdoc": _GACC,
     "excel": '[aria-label="계정 관리자 단추"], .header-profile, #mectrl_main_trigger, #O365_MainLink_Me',
+    "gform": _GACC, "gcal": _GACC,
+    "word": '[aria-label="계정 관리자 단추"], .header-profile, #mectrl_main_trigger, #O365_MainLink_Me',
+    # 아래 3개는 화면에서 아직 확인 못 한 추정값 — 처음 찍을 때 계정 자리를 못 찾으면 ✖ 로 멈추니 그때 고친다.
+    "notion": '.notion-sidebar-switcher, [data-testid="workspace-switcher"], [aria-label*="workspace" i]',
+    "claude": '[data-testid="user-menu-button"], [data-testid="user-menu"]',
+    "chatgpt": '[data-testid="accounts-profile-button"], [data-testid="profile-button"]',
 }
 # 로그인한 상태에서 머무는 주소. 로그인 화면(accounts.google.com 등)으로 넘어가면 로그인 안 된 것.
-HOSTS = {"gsheet": ("docs.google.com",), "gdoc": ("docs.google.com",), "gdrive": ("drive.google.com", "docs.google.com"), "excel": ("office.com", "microsoft365.com", "cloud.microsoft", "sharepoint.com", "live.com", "officeapps.live.com")}
+HOSTS = {"gsheet": ("docs.google.com",), "gdoc": ("docs.google.com",), "gdrive": ("drive.google.com", "docs.google.com"), "excel": ("office.com", "microsoft365.com", "cloud.microsoft", "sharepoint.com", "live.com", "officeapps.live.com"),
+         "gform": ("docs.google.com",), "gcal": ("calendar.google.com",),
+         "word": ("office.com", "microsoft365.com", "cloud.microsoft", "sharepoint.com", "live.com", "officeapps.live.com"),
+         "notion": ("notion.so", "notion.com"), "claude": ("claude.ai",), "chatgpt": ("chatgpt.com",)}
 EMAIL = re.compile(r"[\w.+-]+@[\w-]+\.[\w.-]+")
 
 
@@ -58,6 +72,11 @@ def account_boxes(page, tool):
             except Exception:  # noqa: BLE001  (사라진 프레임)
                 pass
     return account, emails
+
+
+def plain_shot(page):
+    """가리지 않은 화면 통째(PIL). 마이크로소프트 화면용: capture_job 의 shot 또는 job 에 "mask": false 를 둘 때만 쓴다."""
+    return Image.open(io.BytesIO(page.screenshot())).convert("RGB")
 
 
 def masked_shot(page, tool):
@@ -478,12 +497,16 @@ def run_job(path):
                         goto_range(page, tool, s["sheet"], s["range"])
                     if s.get("actions"):
                         run_actions(page, s["actions"])
-                    img = masked_shot(page, tool)
-                    if img is None:
-                        row["error"] = "가릴 계정 영역을 찾지 못함"
+                    if s.get("mask", job.get("mask", True)) is False:
+                        plain_shot(page).save(os.path.join(folder, row["file"]), "JPEG", quality=86)
+                        row.update(masked=False, ok=True)
                     else:
-                        img.save(os.path.join(folder, row["file"]), "JPEG", quality=86)
-                        row.update(masked=True, ok=True)
+                        img = masked_shot(page, tool)
+                        if img is None:
+                            row["error"] = "가릴 계정 영역을 찾지 못함"
+                        else:
+                            img.save(os.path.join(folder, row["file"]), "JPEG", quality=86)
+                            row.update(masked=True, ok=True)
                 except Exception as e:  # noqa: BLE001
                     row["error"] = f"{type(e).__name__}: {str(e).splitlines()[0][:150]}"
                 if s.get("after"):  # 찍은 뒤 원래대로 되돌리는 동작(예제 복사본을 깨끗하게 유지)
