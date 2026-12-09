@@ -6638,7 +6638,7 @@ def publish_to_wordpress(article_id):
         # W 칼툴만: 올라간 예제 파일 실제 주소를 저장본에 반영(다시 발행해도 /static 링크로 돌아가지 않게)
         for local_src, real_url in (result.get("uploaded_files") or {}).items():
             article["platform_final"]["wordpress"] = article["platform_final"]["wordpress"].replace(
-                f'href="{local_src}"', f'href="{real_url}"'
+                f'href="{local_src}"', f'href="{real_url}" download'
             )
     set_article(article_id, article)
 

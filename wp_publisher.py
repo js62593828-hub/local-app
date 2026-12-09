@@ -127,7 +127,7 @@ def _apply_schema_dates(schema_text: str, date_str: str, modified_str: str | Non
     return _LD_JSON_RE.sub(repl, schema_text)
 
 
-def _inject_update_date(html_content: str, date_str: str, as_blocks: bool = False) -> str:
+def _inject_update_date(html_content: str, date_str: str, as_blocks: bool = False, cover_first: bool = False) -> str:
     """
     본문 상단에 "최종 업데이트: YYYY-MM-DD"를 실제로 눈에 보이게 넣습니다. 발행/재동기화할
     때마다 이 날짜가 갱신되어, 구글과 독자 모두에게 "발행만 하고 방치한 글이 아니라 꾸준히
@@ -147,6 +147,9 @@ def _inject_update_date(html_content: str, date_str: str, as_blocks: bool = Fals
         cover_block = _COVER_BLOCK_PATTERN.search(html_content)
         if cover_block:
             return html_content[: cover_block.end()] + update_block + html_content[cover_block.end():]
+        raw_cover = _COVER_IMG_PATTERN.search(html_content) if cover_first else None  # W 칼툴: 블록이 아닌 표지 <img> 바로 뒤에
+        if raw_cover:
+            return html_content[: raw_cover.end()] + update_block + html_content[raw_cover.end():]
         return update_block + html_content
     update_line = (
         '<p class="content-update-date" style="color:#767676; font-size:13px; margin:0 0 20px;">'
@@ -341,13 +344,18 @@ def upload_attachment(file_path: str) -> dict:
     if not os.path.exists(file_path):
         raise WordPressPublishError(f"첨부 파일을 찾을 수 없습니다: {file_path}")
     filename = os.path.basename(file_path)
+    if not filename.isascii():
+        # 워드프레스가 Content-Disposition 에 영문 파일 이름만 받는다(한글 이름은 400) → 글 폴더 이름 + 해시로 영문 이름을 만든다
+        import hashlib
+        stem, ext = os.path.splitext(filename)
+        folder = os.path.basename(os.path.dirname(os.path.abspath(file_path)))
+        filename = f"{folder}_example_{hashlib.sha1(stem.encode('utf-8')).hexdigest()[:6]}{ext.lower()}"
     mime = mimetypes.guess_type(filename)[0] or "application/octet-stream"
     with open(file_path, "rb") as f:
         data = f.read()
-    from urllib.parse import quote
     headers = {
         **_auth_header(),
-        "Content-Disposition": f"attachment; filename*=UTF-8''{quote(filename)}",
+        "Content-Disposition": f'attachment; filename="{filename}"',
         "Content-Type": mime,
     }
     response = _request("post", _api_url("media"), headers=headers, data=data)
@@ -363,7 +371,7 @@ def _replace_local_file_links(html_content: str, static_folder: str, collect: di
     """본문 링크 중 /static/generated/... 로 걸린 예제 파일을 워드프레스 미디어에 올리고 그 주소로 바꿉니다."""
     for src in sorted(set(_LOCAL_FILE_HREF.findall(html_content))):
         uploaded = upload_attachment(os.path.join(static_folder, src.replace("/static/", "", 1)))
-        html_content = html_content.replace(f'href="{src}"', f'href="{uploaded["source_url"]}"')
+        html_content = html_content.replace(f'href="{src}"', f'href="{uploaded["source_url"]}" download')
         if collect is not None:
             collect[src] = uploaded["source_url"]
     return html_content
@@ -782,7 +790,7 @@ def create_post_via_rest(
     # 콘텐츠라는 신호를 구글과 독자에게 줍니다. 예약 발행이면 실제로 공개되는 날(예약일)을, 아니면 오늘을
     # 씁니다 (예전엔 항상 오늘이라, 9/22에 올려 9/27로 예약한 글에 "2026-09-22"가 찍히는 문제가 있었습니다).
     effective_date = date_iso[:10] if date_iso else datetime.now().strftime("%Y-%m-%d")
-    html_content = _inject_update_date(html_content, effective_date, as_blocks=as_blocks)
+    html_content = _inject_update_date(html_content, effective_date, as_blocks=as_blocks, cover_first=ensure_featured)
     # 구조화 데이터(Article)의 datePublished/dateModified도 같은 날짜로 맞춥니다.
     schema_text = _apply_schema_dates(schema_text, effective_date)
 
@@ -1051,6 +1059,10 @@ def publish_post(
     """
     _require_site_configured()
 
+    uploaded_files: dict = {}
+    if upload_files:  # 파일 올리기가 실패해도 이미지가 헛되이 올라가지 않게 이미지보다 먼저
+        html_content = _replace_local_file_links(html_content, static_folder, collect=uploaded_files)
+
     # 1) 본문 안의 로컬 이미지를 전부 업로드하고 주소를 실제 워드프레스 주소로 치환
     uploaded_images: dict = {}
     try:
@@ -1059,17 +1071,10 @@ def publish_post(
         e.uploaded_images = dict(uploaded_images)
         raise
 
-    uploaded_files: dict = {}
-    if upload_files:
-        try:
-            content = _replace_local_file_links(content, static_folder, collect=uploaded_files)
-        except Exception as e:  # noqa: BLE001
-            e.uploaded_images = dict(uploaded_images)
-            raise
-        if "/static/" in content:
-            err = WordPressPublishError("본문에 /static 링크가 남아 있어 발행을 멈췄어요(예제 파일 주소 확인 필요).")
-            err.uploaded_images = dict(uploaded_images)
-            raise err
+    if upload_files and "/static/" in content:
+        err = WordPressPublishError("본문에 /static 링크가 남아 있어 발행을 멈췄어요(예제 파일 주소 확인 필요).")
+        err.uploaded_images = dict(uploaded_images)
+        raise err
 
     if cover_fallback and not featured_media_id:
         # 롱텀: 이전 시도에서 이미 올라간 표지 주소가 저장본에 들어 있으면 새로 업로드한 이미지가 없어 대표이미지가 비게 됩니다.
