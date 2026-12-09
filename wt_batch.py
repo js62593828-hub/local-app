@@ -385,6 +385,8 @@ def register_routes(flask_app, m):
 
     def _send_one(it):
         """기존 단건 발행 라우트를 최종본 화면 폼과 똑같은 값으로 부른다: 예약 발행 + 그 시각 + 카테고리 + 태그."""
+        # 실행 스레드는 요청이 아니라서 사이트가 기본(혜택주머니)으로 돌아가 있다 → 칼툴 사이트로 맞춘다
+        m.wp_publisher.set_site_context(m.CHANNELS[CHANNEL].get("wordpress_site"))
         names = (CAT_CHECK or wp_category_names)(m.wp_publisher)
         if names is None or it["category"] not in names:
             return False, f"워드프레스에서 카테고리 '{it['category']}' 를 확인하지 못해 보내지 않음", ""
