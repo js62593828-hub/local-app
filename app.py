@@ -6598,7 +6598,7 @@ def publish_to_wordpress(article_id):
                 _longterm_same_cluster_post_ids(article_id, item.get("cluster_seed")) if is_longterm_publish else None
             ),
             # 롱텀만: 이미 올라간 표지로 다시 발행해도 대표이미지가 비지 않게 보완 (다른 채널은 예전 그대로)
-            cover_fallback=is_longterm_publish,
+            cover_fallback=is_longterm_publish or get_active_channel_id() == "worktools_wp",
         )
     except Exception as e:  # noqa: BLE001
         uploaded = getattr(e, "uploaded_images", None)
@@ -6689,7 +6689,7 @@ def publish_to_wordpress_browser(article_id):
                 _longterm_same_cluster_post_ids(article_id, item.get("cluster_seed"))
                 if get_active_channel_id() == "longterm_wp" else None
             ),
-            cover_fallback=get_active_channel_id() == "longterm_wp",  # 롱텀만: 대표이미지 빠짐 방지 보완
+            cover_fallback=get_active_channel_id() in ("longterm_wp", "worktools_wp"),  # 롱텀·칼툴: 대표이미지 빠짐 방지 보완
         )
     except Exception as e:  # noqa: BLE001
         uploaded = getattr(e, "uploaded_images", None)
