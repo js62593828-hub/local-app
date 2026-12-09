@@ -1,3 +1,5 @@
+**완료: W 칼툴 표지 15편 (12/9, PC TK-X1e)** — tools/wt_cover.py(--go), 로고 assets/kaltool/. 각 글 폴더에 cover.png 저장, articles_worktools_wp.json 의 covers·cover_alts 에 연결(백업 articles_worktools_wp.backup_before_cover_20261209.json). 발행 안 함. 앱 화면에서 표지 보이는지·발행 시 대표이미지로 올라가는지는 아직 안 봄.
+
 **완료: W 칼툴 발행 연결 + 15편 발행 정보 (12/9, PC TK-X1e)** — 예약 전송·발행은 안 함. 검색엔진 차단 설정 안 건드림.
 - 코드: config.py·app.py(worktools_wp 사이트 = .env WORKTOOLS_WORDPRESS_URL/USERNAME/APP_PASSWORD), wp_publisher.publish_post(slug), metadata_parser("슬러그:"). 슬러그는 W 칼툴만 전송.
 - 데이터: articles_worktools_wp.json 15편에 슬러그·예약일시 입력(백업 articles_worktools_wp.backup_before_wt_publish_info_20261209.json). 1~10번 12/13 05:30부터 2시간 간격, 11~15번 12/14~18 매일 05:30.
