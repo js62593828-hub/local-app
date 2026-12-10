@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>N살림노트 네이버 수정 대기</title>
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: 'Malgun Gothic', sans-serif; background: #121212; margin: 0; color: #e5e5e5; }
+  .app-shell { display: flex; min-height: 100vh; }
+  .main-content { flex: 1; min-width: 0; padding: 32px 40px 60px; }
+  .container { max-width: 1180px; margin: 0 auto; }
+  h1 { font-size: 22px; margin-bottom: 6px; color: #f5f5f5; }
+  .lead { color: #aaa; font-size: 13.5px; line-height: 1.7; margin-bottom: 16px; }
+  table { width: 100%; border-collapse: collapse; background: #1e1e1e; border-radius: 8px; overflow: hidden; }
+  th, td { padding: 10px 12px; text-align: left; font-size: 13px; border-bottom: 1px solid #2a2a2a; vertical-align: top; }
+  th { background: #262626; font-weight: 600; color: #f5f5f5; font-size: 12px; }
+  .btn { background: #262626; color: #ddd; border: 1px solid #3a3a3a; padding: 6px 12px; border-radius: 8px; font-size: 12.5px; text-decoration: none; display: inline-block; cursor: pointer; font-family: inherit; margin: 2px 2px 2px 0; }
+  .btn.big { padding: 10px 18px; font-size: 14px; }
+  .btn.go { background: #14532d; border-color: #166534; color: #dcfce7; }
+  .summary { background: #1e1e1e; border-radius: 8px; padding: 14px 18px; font-size: 15px; line-height: 1.9; margin-bottom: 16px; }
+  .warn { color: #fbbf24; } .err { background: #3b1212; color: #fca5a5; border-radius: 8px; padding: 14px 18px; margin-bottom: 16px; }
+  .ok { color: #4ade80; }
+  .tag { display: inline-block; background: #3f2f0b; color: #fbbf24; border-radius: 6px; padding: 1px 7px; font-size: 11.5px; margin-right: 4px; }
+  .place { display: block; line-height: 1.7; }
+  .sub { color: #888; font-size: 12px; }
+  .nourl { color: #888; font-size: 12px; }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  {% include "_sidebar.html" %}
+  <div class="main-content">
+  <div class="container">
+    <h1>✏️ 네이버 수정 대기</h1>
+    <p class="lead">발행 표시된 N살림노트 글 중, 기준 시점(발행 당시 판) 뒤에 앱에서 제목·본문·태그가 바뀐 글이에요. 네이버 글에 고친 내용을 옮겨 넣은 뒤 [반영 완료]를 누르면 목록에서 빠지고, 다시 고치면 다시 떠요.</p>
+
+    {% if error %}
+    <div class="err">{{ error }}</div>
+    {% elif not exists %}
+    <div class="summary">
+      <strong>처음 기준점 만들기</strong> — 발행된 {{ published_count }}편의 지금 내용을 기준으로 저장합니다.<br>
+      <span class="sub">기준 사본은 이 앱 폴더의 salim_editwatch.json 에만 저장돼요. 글 장부·대기열·네이버 글은 바뀌지 않아요. 지금 이 상태가 '네이버에 올라간 판'이라고 보고 시작합니다.</span>
+      <form method="POST" action="/salim-editlist" onsubmit="return confirm('발행된 {{ published_count }}편의 지금 내용을 기준으로 저장할까요?\n(글 장부는 바뀌지 않아요)');" style="margin-top:10px;">
+        <button class="btn big go" type="submit">처음 기준점 만들기</button>
+      </form>
+    </div>
+    {% else %}
+    <div class="summary">수정 대기 <strong class="{{ 'warn' if rows else 'ok' }}">{{ rows|length }}편</strong>
+      {% if msg %}<span class="ok" style="margin-left:12px;">{{ msg }}</span>{% endif %}
+    </div>
+    {% if rows %}
+    <table>
+      <tr><th>제목</th><th>발행일</th><th>고친 날짜</th><th>바뀐 곳</th><th>할 일</th></tr>
+      {% for r in rows %}
+      <tr>
+        <td>{{ r.title }}<span class="sub"> · {{ r.id }}</span></td>
+        <td>{{ r.published_at }}</td>
+        <td>{{ r.edited_at }}</td>
+        <td>
+          {% for f in r.flags %}<span class="tag">{{ f }}</span>{% endfor %}
+          {% for p in r.places %}<span class="place">{{ p.name }} <span class="sub">({{ p.lines }}줄)</span></span>{% endfor %}
+        </td>
+        <td>
+          <a class="btn" href="/salim-editlist/{{ r.id }}">바뀐 부분 보기</a>
+          <a class="btn" href="/article/{{ r.id }}/edit">편집 화면 열기</a>
+          {% if r.url %}<a class="btn" href="{{ r.url }}" target="_blank" rel="noopener">네이버 글 열기</a>{% else %}<span class="nourl">주소 없음 — 주소 채우기 먼저</span>{% endif %}
+          <form method="POST" action="/salim-editlist/{{ r.id }}/done" style="display:inline;" onsubmit="return confirm('네이버 글에 반영을 마쳤나요?\n이 글을 목록에서 뺍니다.');">
+            <button class="btn go" type="submit">반영 완료</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </table>
+    {% else %}
+    <p class="lead">수정 대기 중인 글이 없어요.</p>
+    {% endif %}
+    {% endif %}
+  </div>
+  </div>
+</div>
+</body>
+</html>
