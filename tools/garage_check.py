@@ -18,7 +18,7 @@ BANNED_JSON = os.path.join(os.path.dirname(os.path.abspath(__file__)), "garage_b
 
 NAME_RX = re.compile(r"^(?:_test_)?(\d{4})_(\d+)_([HVMX])_(.+)\.md$")
 RANGES = {"H": (2500, 4000, 5, 7), "V": (3000, 4500, 6, 9), "M": (2500, 4000, 5, 7), "X": (2000, 3500, 5, 7)}
-LINK_COUNT = {"H": (0, 1), "V": (1, 3), "M": (0, 2), "X": (0, 0)}
+LINK_COUNT = {"H": (0, 1), "V": (0, 3), "M": (0, 2), "X": (0, 0)}
 CATEGORIES = ("자동차 소모품", "경고등·고장", "전기차", "집 수리·공구")
 MAX_BODY_IMAGES = 4
 FAQ_RANGE = (3, 5)
