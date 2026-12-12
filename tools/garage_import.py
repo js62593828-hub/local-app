@@ -7,6 +7,8 @@
   → 직접 사진(pipeline/garage_inbox/<주>/photos/) → 이미지 만들기 → 최종본.
 예약 시각: 하루 1편, 07:40 ±10분 랜덤, 같은 주 같은 '시:분' 금지. <원고폴더>/_예약표.md 에만 쓴다(앱에는 안 씀).
 앱에 wp_garage 채널이 없거나 숨김이면 --apply 를 막는다(숨김이면 글이 W혜택주머니에 들어감).
+--sched <예약표.md>: 사람이 만든 '| … | 날짜 | 시각 | 파일 | …' 표의 시각을 그대로 쓴다(하루 1편 규칙·랜덤 시각 안 씀).
+  같은 파일이 _예약표.md 이면 덮어쓰기 전에 _예약표.원본.md 로 남긴다.
 시험용: --data-dir, --mock-images, --drafts, --research, --links, --photos"""
 import argparse
 import json
@@ -92,6 +94,9 @@ def render_sched_table(rows):
 
 
 def write_sched_file(path, week, rows):
+    orig = os.path.join(os.path.dirname(path), "_예약표.원본.md")
+    if os.path.isfile(path) and not os.path.exists(orig) and not read_sched_table(path):
+        shutil.copy2(path, orig)  # 사람이 만든 표(다른 형식)는 덮어쓰기 전에 남긴다
     text = (f"# 카앤홈 예약표 (주 {week})\n\n예약 날짜·시각은 이 표를 보고 최종본 화면에서 사람이 입력한다. 앱 데이터에는 저장하지 않는다.\n\n"
             + render_sched_table(rows) + "\n")
     tmp = path + ".tmp"
@@ -114,6 +119,20 @@ def rj(path, default=None):
             return json.load(f)
     except (OSError, ValueError):
         return default
+
+
+def read_given_sched(path):
+    """사람이 만든 예약표에서 {원고 파일 이름: (날짜, 시각)}. 한 줄에 날짜·시각·*.md 칸이 다 있는 줄만 읽는다."""
+    out = {}
+    with open(path, encoding="utf-8") as f:
+        for ln in f.read().splitlines():
+            cells = [c.strip() for c in ln.strip().strip("|").split("|")]
+            d = next((c for c in cells if re.fullmatch(r"\d{4}-\d{2}-\d{2}", c)), "")
+            t = next((c for c in cells if re.fullmatch(r"\d{2}:\d{2}", c)), "")
+            fn = next((c for c in cells if c.lower().endswith(".md")), "")
+            if d and t and fn:
+                out[fn] = (d, t)
+    return out
 
 
 def load_app(data_dir):
@@ -270,6 +289,7 @@ def main():
     ap.add_argument("--reroll", action="store_true", help="예약 시각을 새로 뽑는다(기본은 주차 문자열 시드라 다시 돌려도 같음)")
     ap.add_argument("--mock-images", action="store_true", help="시험용: 가짜 이미지(비용 0)")
     ap.add_argument("--write-sched", action="store_true", help="미리보기에서도 _예약표.md 를 다시 만들고 _import_result.md 에 미리보기 절을 덧붙인다(앱 데이터는 안 씀)")
+    ap.add_argument("--sched", default="", help="시각을 그대로 쓸 예약표(날짜·시각·파일 칸). 주면 하루 1편 규칙을 쓰지 않는다")
     a = ap.parse_args()
     for st in (sys.stdout, sys.stderr):
         try:
@@ -285,7 +305,7 @@ def main():
     photos = os.path.abspath(a.photos or os.path.join(ROOT, "pipeline", "garage_inbox", week, "photos"))
     if not os.path.isdir(drafts):
         sys.exit(f"원고 폴더가 없어요: {drafts}")
-    files = sorted(f for f in os.listdir(drafts) if f.lower().endswith(".md") and not f.lower().endswith(".facts.md") and f not in ("_import_result.md", SCHED_FILE))
+    files = sorted(f for f in os.listdir(drafts) if f.lower().endswith(".md") and not f.lower().endswith(".facts.md") and (f.startswith("_test_") or not f.startswith("_")))
     if a.only:
         files = [f for f in files if a.only in f]
     conv_dir = os.path.join(drafts, "_converted")
@@ -375,6 +395,16 @@ def main():
     # ── 예약 날짜·시각 배정 (v1.4 11장) — 앱에는 쓰지 않고 _예약표.md 에만 남긴다
     week_days = {(date.fromisoformat(week) + timedelta(days=i)).isoformat() for i in range(7)}
     sched_path = os.path.join(drafts, SCHED_FILE)
+    given = None
+    if a.sched:
+        if not os.path.isfile(a.sched):
+            sys.exit("--sched 파일이 없어요: " + a.sched)
+        given = read_given_sched(a.sched)
+        if not given:  # 이미 앱 형식으로 바뀐 뒤 다시 돌리는 경우: 남겨 둔 원본을 읽는다
+            orig = os.path.join(drafts, "_예약표.원본.md")
+            given = read_given_sched(orig) if os.path.isfile(orig) else {}
+        if not given:
+            sys.exit("--sched 에서 날짜·시각·파일이 있는 줄을 못 읽었어요: " + a.sched)
     saved_rows = read_sched_table(sched_path)
     saved_by_key = {(r["title"], r["frame"]): r for r in saved_rows}  # 같은 제목이어도 틀이 다르면 다른 글
     own_ids = {it["existing"]["id"] for it in plan if it["existing"]}
@@ -393,6 +423,25 @@ def main():
     todo_sched, day_used = [], {}
     for it in plan:
         it["sched_date"], it["sched_time"], it["sched_note"] = "", "", ""
+        if given is not None:
+            d_, t_ = given.get(it["fn"], ("", ""))
+            why = ""
+            if not d_:
+                why = "지정한 예약표에 이 파일이 없음"
+            elif d_ not in week_days:
+                why = f"지정한 날짜 {d_} 가 {week} 주(월~일) 밖"
+            elif (d_, t_) in day_used:
+                why = f"같은 날짜·시각이 이미 있음({day_used[(d_, t_)]})"
+            elif t_ in taken and not it["existing"] and (it["title"], it["frame"]) not in saved_by_key:
+                why = f"이 주에 이미 잡힌 시:분 {t_}"
+            if why:
+                it["errs"].append("예약 시각: " + why)
+                if it["status"] == "넣을 예정":
+                    it["status"] = "문제 — 건너뜀"
+                continue
+            day_used[(d_, t_)] = it["fn"]
+            it["sched_date"], it["sched_time"], it["sched_note"] = d_, t_, "지정한 예약표 시각"
+            continue
         dd = draft_date(it["fn"], week)
         if it["frame"] not in BASE_TIMES or dd is None:
             why = "틀(H|V|M|X)을 못 읽음" if it["frame"] not in BASE_TIMES else f"파일 이름 날짜가 {week} 주(월~일) 밖이거나 못 읽음"
@@ -436,7 +485,8 @@ def main():
         if it.get("warns"):
             res += " / " + "; ".join(it["warns"])
         print(f"| {it['fn']} | {it['title']} | {it['frame']} | {it['category']} | {it['nlink']} | {res} | {it['status']} |")
-    print(f"\n예약표 ({SCHED_FILE}) — 같은 시:분 금지·하루 1편 07:40 ±{JITTER_MIN}분" + "".join(f"\n  · {it['fn']}: {it['sched_note']}" for it in plan if it["sched_note"]))
+    rule = "지정한 예약표 시각 그대로" if a.sched else f"같은 시:분 금지·하루 1편 07:40 ±{JITTER_MIN}분"
+    print(f"\n예약표 ({SCHED_FILE}) — {rule}" + "".join(f"\n  · {it['fn']}: {it['sched_note']}" for it in plan if it["sched_note"]))
     print(render_sched_table(build_rows()))
     todo = [it for it in plan if it["status"] == "넣을 예정"]
     nbody = sum(it["images"] for it in todo)
