@@ -2026,19 +2026,25 @@ def _compose_ssan_band_cover(
 
 
 # ── N살림노트(naver_tips) 전용 표지 새 틀 v5 (2026-12-13 확정) ─────────────────────────────────────
-# 모양: 사진(밝기 1.18·대비 0.95) + 아래 크림 띠(투명도 50%) + 띠 위 딥그린 선 + 큰 글씨(1줄)·작은 글씨(2줄) 흰 테두리
+# 모양: 사진(밝기 1.18·대비 0.95) + 아래 검은 띠(투명도 60%) + 띠 위 밝은 초록 선 + 큰 글씨 흰색·작은 글씨 연회색(짙은 테두리)
 #       + 왼쪽 위 흰 둥근 배지(딥그린 글자). 보조 문구·표지 색(7색)은 쓰지 않습니다. 숫자는 1536×864 기준이고
 #       COVER_OUTPUT_SIZE 에 맞춰 비율로 바꿉니다. 다른 채널은 이 값을 쓰지 않습니다.
 SALIM_V5_CREAM = (247, 242, 233)
 SALIM_V5_GREEN = (31, 77, 58)
 SALIM_V5_INK = (34, 34, 34)
 SALIM_V5_INK2 = (45, 45, 45)
+# 12/13 검은 띠: 띠 검정 60%·띠 위 밝은 초록 선·1줄 흰 글씨([강조] 밝은 초록)·2줄 연회색, 테두리는 짙은 회색
+SALIM_V5_BAND = (0, 0, 0)
+SALIM_V5_LIGHT_GREEN = (134, 214, 160)
+SALIM_V5_L1_INK = (255, 255, 255)
+SALIM_V5_L2_INK = (225, 225, 225)
+SALIM_V5_STROKE = (20, 20, 20)
 SALIM_V5_BAND_TOP = 520 / 864        # 띠가 시작하는 세로 위치(비율)
-SALIM_V5_BAND_ALPHA = 128            # 띠 투명도 50%
-SALIM_V5_LINE_PX = 6                 # 띠 맨 위 딥그린 선 두께
-SALIM_V5_L1 = (124, 96, 160, 4)      # 1줄: (시작 크기, 최소 크기, 기준선=띠 위끝+, 흰 테두리)
+SALIM_V5_BAND_ALPHA = 102            # 띠 투명도 60%(검정)
+SALIM_V5_LINE_PX = 6                 # 띠 맨 위 밝은 초록 선 두께
+SALIM_V5_L1 = (124, 96, 160, 2)      # 1줄: (시작 크기, 최소 크기, 기준선=띠 위끝+, 테두리 두께)
 SALIM_V5_L1_TWO_MIN = 80             # 1줄이 96px로도 넘쳐 두 줄로 나눌 때 최소 크기
-SALIM_V5_L2 = (52, 40, 262, 3)       # 2줄
+SALIM_V5_L2 = (52, 40, 262, 2)       # 2줄
 SALIM_V5_MAX_W = 840                 # 글씨 최대 폭: 정사각 썸네일 가운데 864px 안(좌우 여유 12px)
 SALIM_V5_CHIP = (68, 34, 40, 24, 28)  # 배지: (높이, 반지름, 글자 크기, 안쪽 여백, 위·왼쪽 여백)
 SALIM_V5_FIT_LOG: list[dict] = []    # 글씨를 줄였거나 최소 크기로도 넘친 기록(보고용, 앱이 켜져 있는 동안만)
@@ -2092,8 +2098,8 @@ def _compose_salim_v5_cover(base: Image.Image, badge: str, line1: str, line2: st
     band_top = round(h * SALIM_V5_BAND_TOP)
     overlay = Image.new("RGBA", (w, h), (0, 0, 0, 0))
     od = ImageDraw.Draw(overlay)
-    od.rectangle((0, band_top, w, h), fill=SALIM_V5_CREAM + (SALIM_V5_BAND_ALPHA,))
-    od.rectangle((0, band_top, w, band_top + round(SALIM_V5_LINE_PX * s)), fill=SALIM_V5_GREEN + (255,))
+    od.rectangle((0, band_top, w, h), fill=SALIM_V5_BAND + (SALIM_V5_BAND_ALPHA,))
+    od.rectangle((0, band_top, w, band_top + round(SALIM_V5_LINE_PX * s)), fill=SALIM_V5_LIGHT_GREEN + (255,))
     img = Image.alpha_composite(canvas, overlay).convert("RGB")
     draw = ImageDraw.Draw(img)
     max_w = SALIM_V5_MAX_W * s
@@ -2101,10 +2107,10 @@ def _compose_salim_v5_cover(base: Image.Image, badge: str, line1: str, line2: st
     def ctext(y, parts, font, stroke):
         x = (w - sum(font.getlength(t) for t, _ in parts)) / 2
         for t, c in parts:
-            draw.text((x, y), t, font=font, fill=c, anchor="ls", stroke_width=stroke, stroke_fill=(255, 255, 255))
+            draw.text((x, y), t, font=font, fill=c, anchor="ls", stroke_width=stroke, stroke_fill=SALIM_V5_STROKE)
             x += font.getlength(t)
 
-    color = lambda runs: [(t, SALIM_V5_GREEN if emph else SALIM_V5_INK) for t, emph in runs]
+    color = lambda runs: [(t, SALIM_V5_LIGHT_GREEN if emph else SALIM_V5_L1_INK) for t, emph in runs]
     line2_y = band_top + SALIM_V5_L2[2] * s  # 한 줄일 때 작은 글씨 자리(그대로)
     if line1:
         runs = [(t, emph) for t, emph in _split_emphasis_runs(line1) if t]
@@ -2137,7 +2143,7 @@ def _compose_salim_v5_cover(base: Image.Image, badge: str, line1: str, line2: st
         if text2:
             start, minimum, dy, stroke = SALIM_V5_L2
             font = _salim_v5_fit([(text2, False)], start, minimum, max_w, s, "2줄")
-            ctext(line2_y, [(text2, SALIM_V5_INK2)], font, round(stroke * s))
+            ctext(line2_y, [(text2, SALIM_V5_L2_INK)], font, round(stroke * s))
     badge = (badge or "").strip()
     if badge:
         chip_h, radius, size, pad, margin = SALIM_V5_CHIP
