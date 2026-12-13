@@ -49,6 +49,7 @@ import wp_publisher
 import radar_board
 import radar_cards
 import radar_screen
+import salim_editlist
 import salim_upload
 import salim_urlfill
 import shop_wp_resync
@@ -5117,6 +5118,109 @@ def salim_url_save():
             r["result"], r["ref"], r["found"] = "못 찾음", "미리 보기와 달라져 채우지 않음(다시 눌러 확인해 주세요)", ""
     count, backup = salim_urlfill.apply(rows, CHANNELS["naver_tips"]["articles_file"], _read_text_retry, _save_data_guarded)
     return render_template("salim_url_autofill.html", rss_failed=False, rows=rows, saved={"count": count, "backup": os.path.basename(backup)}, back_url=back)
+
+
+# ---------- N살림노트 '네이버 수정 대기' (새 화면 — 기존 라우트·훅은 안 건드림) ----------
+# 판정·저장 모양은 salim_editlist.py 설명 참고. 기준 사본은 옆 파일 salim_editwatch.json 에만 저장(장부·대기열 무변경).
+
+@app.before_request
+def _salim_editlist_hook():
+    """발행 표시된 N살림노트 글을 고치는 요청(붙여넣기·메타 저장·최종본 만들기·발행일 입력) 직전에 기준 사본을 남기고
+    고친 시각을 갱신. 기준점 파일이 아직 없으면 아무것도 안 쓰고, 오류가 나도 원래 요청은 그대로 진행(로그만)."""
+    article_id = salim_editlist.edit_article_id(request.path, request.method)
+    if not article_id:
+        return None
+    try:
+        if get_active_channel_id() != "naver_tips":
+            return None
+        watch = salim_editlist.load_watch(_read_text_retry)
+        if watch is None:
+            return None
+        article = load_articles().get(article_id)
+        if salim_editlist.on_edit(watch, article_id, article, salim_editlist.today_str(), salim_editlist.now_str()):
+            _save_data_guarded(salim_editlist.WATCH_FILE, watch)
+    except Exception as e:  # 수정 대기 기록 실패가 원래 저장을 막으면 안 됨
+        print(f"[수정 대기 훅] 건너뜀: {e}", file=sys.stderr)
+    return None
+
+
+_SALIM_EDITLIST_CACHE: dict = {}
+
+
+def _salim_editlist_badge() -> str:
+    """index·status 의 [✏️ 네이버 수정 대기 (N)] 에 들어갈 글자: 수정 대기 편수, 파일이 없으면 '기준점 필요'."""
+    try:
+        wf, af = salim_editlist.WATCH_FILE, CHANNELS["naver_tips"]["articles_file"]
+        if not os.path.exists(wf):
+            return "기준점 필요"
+        key = (os.path.getmtime(wf), os.path.getmtime(af), salim_editlist.today_str())
+        if _SALIM_EDITLIST_CACHE.get("key") != key:
+            queue, articles = _read_channel_data("naver_tips")
+            watch = salim_editlist.load_watch(_read_text_retry)
+            _SALIM_EDITLIST_CACHE.update(key=key, n=len(salim_editlist.build_list(watch, articles, queue, salim_editlist.today_str())))
+        return str(_SALIM_EDITLIST_CACHE["n"])
+    except Exception:
+        return "?"
+
+
+app.jinja_env.globals["salim_editlist_badge"] = _salim_editlist_badge
+
+
+@app.route("/salim-editlist", methods=["GET", "POST"])
+def salim_editlist_page():
+    """수정 대기 목록(GET). 기준점 파일이 없으면 [처음 기준점 만들기] 안내(POST 로 만듦)."""
+    if get_active_channel_id() != "naver_tips":
+        return redirect(url_for("index"))
+    today = salim_editlist.today_str()
+    queue, articles = _read_channel_data("naver_tips")
+    try:
+        watch = salim_editlist.load_watch(_read_text_retry)
+        if request.method == "POST":
+            if watch is None and any(salim_editlist.is_published(a, today) for a in articles.values()):  # 이미 있으면 덮어쓰지 않음, 글 장부가 비어 보이면(동기화 중) 만들지 않음
+                _save_data_guarded(salim_editlist.WATCH_FILE, salim_editlist.make_initial(articles, today, salim_editlist.now_str()))
+            return redirect(url_for("salim_editlist_page"))
+    except RuntimeError as e:
+        return render_template("salim_editlist.html", error=str(e), exists=False, rows=[], published_count=0, msg="")
+    published_count = sum(1 for a in articles.values() if salim_editlist.is_published(a, today))
+    rows = salim_editlist.build_list(watch, articles, queue, today)
+    msg = "반영 완료로 처리했어요" if request.args.get("done") else ""
+    return render_template("salim_editlist.html", error="", exists=watch is not None, rows=rows, published_count=published_count, msg=msg)
+
+
+@app.route("/salim-editlist/<article_id>")
+def salim_editlist_view(article_id):
+    """바뀐 부분 보기: 기준 판 ↔ 지금 판 나란히(읽기만)."""
+    if get_active_channel_id() != "naver_tips":
+        return redirect(url_for("index"))
+    _queue, articles = _read_channel_data("naver_tips")
+    try:
+        watch = salim_editlist.load_watch(_read_text_retry)
+    except RuntimeError:
+        return redirect(url_for("salim_editlist_page"))
+    ent = (watch or {}).get(article_id) or {}
+    art = articles.get(article_id)
+    if not art or not ent.get("base"):
+        return redirect(url_for("salim_editlist_page"))
+    base, cur = ent["base"], salim_editlist.snapshot(art)
+    url = (art.get("platform_published_url") or {}).get("naver")
+    return render_template(
+        "salim_editlist_view.html", article_id=article_id, title=cur["title"] or article_id, base=base, cur=cur,
+        cmp=salim_editlist.compare(base, cur), base_kind=base.get("kind", ""), base_saved=base.get("saved_at", ""),
+        url=url if salim_editlist.good_url(url) else "")
+
+
+@app.route("/salim-editlist/<article_id>/done", methods=["POST"])
+def salim_editlist_done(article_id):
+    """[반영 완료]: 기준 사본을 지금 내용으로 바꾸고(kind 반영후) 반영 날짜를 남김 → 목록에서 빠짐."""
+    if get_active_channel_id() != "naver_tips":
+        return redirect(url_for("index"))
+    _queue, articles = _read_channel_data("naver_tips")
+    watch = salim_editlist.load_watch(_read_text_retry)
+    art = articles.get(article_id)
+    if watch is not None and art:
+        salim_editlist.mark_done(watch, article_id, art, salim_editlist.now_str())
+        _save_data_guarded(salim_editlist.WATCH_FILE, watch)
+    return redirect(url_for("salim_editlist_page", done=1))
 
 
 @app.route("/article/<article_id>/radar/desk/cover", methods=["POST"])
