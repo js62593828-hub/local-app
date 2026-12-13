@@ -3,10 +3,9 @@
 - 대기열 넣기는 코드 수정 없이 가능: 4편짜리 계획 파일 → `tools/push_plan.py --plan … `(미리 보기) → "넣어" 뒤 `--apply`. 시각은 원고 파일 이름에서.
 - 기존 21편 점검: 01·03·06 80자 넘는 문단, 21 확정 링크 빠짐(전부터 알던 것). 아래 재배치 apply 는 아직.
 
-**대기 중: N살림노트 12/14 주 재배치 — 미리 보기까지 끝 (12/13, PC TK-X1e)** — 원고 파일명 20편·예고 문장 16개 고침(원본 `_backup/before_move_1213/`). 앱·대기열·작업지시 표는 아직 안 씀. 이월 기록 pipeline/final/carryover_20261221.txt
-- 사용자가 "넣어" 하면 **12/13 안에**: `python -X utf8 pipeline/salim_move_1213/move.py apply` (백업 → 대기열·원고작업지시 표 → salim_import text·final --apply --force --allow-rss → 극세사 날짜 비우기). 끝나면 다른 채널 해시 비교·docs 커밋·push.
-- 미리 보기 다시: `python -X utf8 pipeline/salim_move_1213/move.py preview`
-- 확인할 것: 01·03·06 마지막 문단이 80자 넘음(새 예고 문장 때문), 21 확정 링크 검사 1건(전부터), 최종본 '함께 보면' 링크가 다시 골라짐. 지시문 2(새 글 22~25)는 아직.
+**완료: N살림노트 12/14 주 재배치 적용 (12/13 10:35, PC TK-X1e)** — 20편 새 날짜·시각 + 최종본 다시, 극세사는 예비(날짜 비움). 이월 7·13·2번(12/24·26·28), 기록 pipeline/final/carryover_20261221.txt
+- 그림·살림노트 다른 글 변화 0. 백업: content_queue_naver_tips / articles_naver_tips `.backup_before_salim_move_20261213_1033.json`.
+- 이어갈 것: 네이버에 예약을 이미 걸어 둔 글이 있으면 새 시각으로 바꿀 것(네이버는 사람이 함). 새 글 22~25는 위 "멈춤" 참고.
 
 **완료: 소제목 앞 빈 줄 2줄(naver_tips·radar_naver) (12/13, PC TK-X1e)** — 결과 pipeline/heading_gap_1213_run/report.md
 - 전후 비교 10편 통과(다른 채널 변화 0)·테스트 13개 통과·reviewer 문제 없음. 앱 데이터 수정 0.
