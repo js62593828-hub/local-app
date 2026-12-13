@@ -290,6 +290,30 @@ def is_ai_info_channel(channel_id: str | None = None) -> bool:
     return (channel_id or get_active_channel_id()) in AI_INFO_IMAGE_CHANNELS
 
 
+# 주간 승인("/")을 주차 없이 열면 '다음 주'를 보여 주는 채널. 다른 채널은 이번 주 그대로.
+NEXT_WEEK_CHANNELS = ("naver_tips", "radar_naver")
+
+
+def _default_board_week(channel_id: str) -> str:
+    """주간 승인 화면의 기본 주차. 화면 전용 — 기획·내보내기의 engine.get_week_label() 과는 별개입니다."""
+    week = engine.get_week_label()
+    return engine.shift_week(week, 1) if channel_id in NEXT_WEEK_CHANNELS else week
+
+
+def _board_url_keep_week(**params) -> str:
+    """버튼을 누른 뒤 돌아갈 주간 승인 주소. NEXT_WEEK_CHANNELS 만 보고 있던 주차를 붙입니다
+    (주소의 week, 없으면 누른 화면("/?week=…")의 week). 다른 채널은 예전 그대로."""
+    if get_active_channel_id() in NEXT_WEEK_CHANNELS:
+        week = request.args.get("week", "")
+        if not week:
+            ref = urlparse(request.referrer or "")
+            if ref.path == "/":
+                week = parse_qs(ref.query).get("week", [""])[0]
+        if re.fullmatch(r"\d{4}-\d{2}-\d{2}", week):
+            params["week"] = week
+    return url_for("index", **params)
+
+
 @app.route("/switch-channel/<channel_id>")
 def switch_channel(channel_id):
     """상단 채널 전환 버튼. 큐·글 데이터가 채널별로 완전히 분리되어 있어서, 전환하면
@@ -922,7 +946,7 @@ def index():
         )
 
     queue = load_queue()
-    current_week = request.args.get("week") or engine.get_week_label()
+    current_week = request.args.get("week") or _default_board_week(active_channel_id)
 
     all_weeks = sorted({item["week"] for item in queue}, reverse=True)
     if current_week not in all_weeks:
@@ -2704,7 +2728,7 @@ def naver_url_autofill_all():
     """"🔗 네이버 글 주소 자동 채우기" — 네이버 일반·네이버 SHOP 두 채널 전체 대상."""
     if get_active_channel_id() not in NAVER_AUTOFILL_CHANNELS:
         return redirect(url_for("index"))
-    back = url_for("status") if request.form.get("back") == "status" else url_for("index")
+    back = url_for("status") if request.form.get("back") == "status" else _board_url_keep_week()
     return _naver_autofill_response(None, back)
 
 
@@ -2883,7 +2907,7 @@ def radar_url_autofill_preview():
     """"🔗 글 주소 자동 채우기" — 미리보기만(아무것도 저장하지 않음). N데스크피커 전용."""
     if get_active_channel_id() != RADAR_AUTOFILL_CHANNEL:
         return redirect(url_for("index"))
-    back = url_for("status") if request.form.get("back") == "status" else url_for("index")
+    back = url_for("status") if request.form.get("back") == "status" else _board_url_keep_week()
     rss = _fetch_radar_rss()
     rows, old_skipped = ([], 0) if rss is None else _radar_autofill_plan(rss)
     bad_rss = [r for r in (rss or []) if not r.get("link")]
@@ -2895,7 +2919,7 @@ def radar_url_autofill_apply():
     """미리보기에서 [확인하고 저장]을 눌렀을 때만 저장. 화면에서 넘어온 값(글 id|주소)을 믿지 않고 다시 계산해, 둘 다 같은 행만 저장합니다."""
     if get_active_channel_id() != RADAR_AUTOFILL_CHANNEL:
         return redirect(url_for("index"))
-    back = url_for("status") if request.form.get("back") == "status" else url_for("index")
+    back = url_for("status") if request.form.get("back") == "status" else _board_url_keep_week()
     rss = _fetch_radar_rss()
     if rss is None:
         return render_template("radar_url_autofill.html", rss_failed=True, rows=[], saved=None, back_url=back)
@@ -3321,7 +3345,7 @@ def export_shop_posts():
         f.write("\n".join(lines) + "\n")
     tips_total = _export_tips_posts(now)
     _export_blog_posts(now)  # 블로그별 목록(naver_blog_posts.md · ssansegae_posts.md)도 같이 만듭니다
-    return redirect(url_for("index", exported=total, exported_tips=tips_total))
+    return redirect(_board_url_keep_week(exported=total, exported_tips=tips_total))
 
 
 TIPS_POSTS_EXPORT_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "Claude outputs", "tips_posts_list.md")
@@ -5092,7 +5116,7 @@ def salim_url_check():
     """N살림노트 [발행 주소 확인]: RSS(beafather)를 1회 읽어 표만 보여 준다(아무것도 저장하지 않음)."""
     if get_active_channel_id() != "naver_tips":
         return redirect(url_for("index"))
-    back = url_for("status") if request.form.get("back") == "status" else url_for("index")
+    back = url_for("status") if request.form.get("back") == "status" else _board_url_keep_week()
     rss = salim_urlfill.fetch_rss()
     rows = []
     if rss is not None:
@@ -5106,7 +5130,7 @@ def salim_url_save():
     """[채움만 저장]: 화면 값을 믿지 않고 RSS 를 다시 읽어 계산해, 미리 보기와 같은 '채움' 행만 저장(저장 전 백업)."""
     if get_active_channel_id() != "naver_tips":
         return redirect(url_for("index"))
-    back = url_for("status") if request.form.get("back") == "status" else url_for("index")
+    back = url_for("status") if request.form.get("back") == "status" else _board_url_keep_week()
     rss = salim_urlfill.fetch_rss()
     if rss is None:
         return render_template("salim_url_autofill.html", rss_failed=True, rows=[], saved=None, back_url=back)
@@ -7509,6 +7533,14 @@ def _wp_tips_sched_prefill(article_id: str, drafts_folder: str = "wp_drafts") ->
     return None
 
 
+def _final_board_url(item: dict):
+    """최종본 화면 [🏠 대시보드] 주소(그 글의 주차). NEXT_WEEK_CHANNELS 만 — 다른 채널은 None(버튼 없음)."""
+    if get_active_channel_id() not in NEXT_WEEK_CHANNELS:
+        return None
+    week = str(item.get("week") or "")
+    return url_for("index", week=week) if re.fullmatch(r"\d{4}-\d{2}-\d{2}", week) else url_for("index")
+
+
 @app.route("/article/<article_id>/final/<platform>")
 def view_final(article_id, platform):
     queue = load_queue()
@@ -7691,6 +7723,7 @@ def view_final(article_id, platform):
         metadata_text=article["platform_metadata"].get(platform) or "",
         schema_text=article["platform_schema"].get(platform) or "",
         pub_status=platform_status(article, platform),
+        board_url=_final_board_url(item),
         pending_links=pending_links,
         price_mentions=price_mentions,
         cta_warnings=cta_warnings,

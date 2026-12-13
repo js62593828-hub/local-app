@@ -56,7 +56,7 @@
       {% endfor %}
     </table>
     {% if saved is none %}
-    <form method="POST" action="/radar-url-autofill/apply" style="margin-top:14px;" onsubmit="return confirm('위 {{ filled_rows | length }}개 글의 발행 주소를 저장합니다. 저장 전에 백업 파일을 만듭니다. 계속할까요?');">
+    <form method="POST" action="/radar-url-autofill/apply{% if '?' in back_url %}?{{ back_url.split('?')[1] }}{% endif %}" style="margin-top:14px;" onsubmit="return confirm('위 {{ filled_rows | length }}개 글의 발행 주소를 저장합니다. 저장 전에 백업 파일을 만듭니다. 계속할까요?');">
       <input type="hidden" name="back" value="{{ 'status' if 'status' in back_url else 'index' }}">
       {% for r in filled_rows %}<input type="hidden" name="pair" value="{{ r.id }}|{{ r.found }}">{% endfor %}
       <button class="btn" type="submit" style="cursor:pointer;">✅ 확인하고 저장 ({{ filled_rows | length }}개)</button>

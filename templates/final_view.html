@@ -216,7 +216,7 @@
         <input class="pub-date-input" type="date" name="published_date" value="{{ published_date }}" onclick="try{this.showPicker()}catch(e){}">
         <input class="pub-url-input" type="text" name="published_url" placeholder="실제 발행 주소(URL)" value="{{ published_url }}">
         <button class="pub-save-btn" type="submit">저장</button>
-        <span class="pub-status-label {{ pub_status.level }}">{{ pub_status.status }}</span>
+        <span class="pub-status-label {{ pub_status.level }}">{{ pub_status.status }}</span>{% if board_url %} <a class="pub-save-btn" id="board-link" href="{{ board_url }}" style="text-decoration:none; white-space:nowrap;">🏠 대시보드</a>{% endif %}
       </form>
     </div>
   </div>
