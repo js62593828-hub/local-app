@@ -2040,7 +2040,7 @@ SALIM_V5_L1_INK = (255, 255, 255)
 SALIM_V5_L2_INK = (225, 225, 225)
 SALIM_V5_STROKE = (20, 20, 20)
 SALIM_V5_BAND_TOP = 520 / 864        # 띠가 시작하는 세로 위치(비율)
-SALIM_V5_BAND_ALPHA = 102            # 띠 투명도 60%(검정)
+SALIM_V5_BAND_ALPHA = 64             # 띠 투명도 75%(검정, 불투명도 25%)
 SALIM_V5_LINE_PX = 6                 # 띠 맨 위 밝은 초록 선 두께
 SALIM_V5_L1 = (124, 96, 160, 2)      # 1줄: (시작 크기, 최소 크기, 기준선=띠 위끝+, 테두리 두께)
 SALIM_V5_L1_TWO_MIN = 80             # 1줄이 96px로도 넘쳐 두 줄로 나눌 때 최소 크기
