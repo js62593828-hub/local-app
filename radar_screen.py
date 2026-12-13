@@ -666,6 +666,48 @@ def choose_slot(pdir, number, src):
     return True, f"{number}번 칸에 {base} 를 골랐어요"
 
 
+MY_PHOTO_DIR = "_my_photos"  # 사람이 직접 넣은 사진 원본을 글 사진 폴더 안에 보관(업로드 폴더에는 slot 파일만 들어감)
+MY_PHOTO_SOURCE = "내 사진(직접 넣음)"
+
+
+def choose_slot_upload(pdir, number, filename, data):
+    """② 사진 칸 [내 사진 넣기]: 사람이 가진 그림 파일을 그 칸 사진으로 넣는다.
+    원본은 글 사진 폴더/_my_photos/ 에 두고, 자동 사진과 같은 방식(slot<번호>_...)으로 칸 파일을 만든다(600KB 넘으면 줄임)."""
+    base = os.path.basename((filename or "").replace("\\", "/")).strip()
+    ext = os.path.splitext(base)[1].lower()
+    if not data:
+        return False, "파일이 비어 있어요"
+    if ext not in IMG_EXT:
+        return False, "jpg · jpeg · png · webp 파일만 넣을 수 있어요"
+    stem = re.sub(r"[^\w가-힣.-]+", "-", os.path.splitext(base)[0]).strip("-.")[:40] or "photo"
+    try:
+        from PIL import Image
+        with Image.open(io.BytesIO(data)) as im:
+            im.verify()
+    except ImportError:
+        pass
+    except Exception:  # noqa: BLE001
+        return False, "그림 파일로 열 수 없어요(깨졌거나 다른 형식)"
+    keep = os.path.join(pdir, MY_PHOTO_DIR)
+    os.makedirs(keep, exist_ok=True)
+    src = os.path.join(keep, f"{number}_{datetime.now().strftime('%H%M%S')}_mine-{stem}{ext}")
+    with open(src, "wb") as f:
+        f.write(data)
+    st = load_state(pdir)
+    key = str(number)
+    st["skip_slots"] = [x for x in st["skip_slots"] if x != key]
+    st["auto_slots"] = [x for x in st["auto_slots"] if x != key]
+    st["auto_off"] = [x for x in st["auto_off"] if x != key]
+    old = st["slots"].get(key)
+    dst_name = _copy_slot_photo(src, pdir, number)
+    if old and old != dst_name and _exists(pdir, old):
+        os.remove(os.path.join(pdir, old))
+    st["slots"][key] = dst_name
+    st["slot_sources"][key] = f"{MY_PHOTO_SOURCE}: {base}"
+    save_state(pdir, st)
+    return True, f"{number}번 칸에 내 사진 {base} 를 넣었어요"
+
+
 def make_product_gif(pdir, name, raw, memo):
     """② '상품별 GIF' 칸의 [GIF 만들기(0원)]: 이미 받아 둔 상품 사진(research/_img/<상품id>/)으로 GIF 를 만든다(Pillow, 이미지 생성 API 없음).
     갈래·짧은 이름은 그 폴더 images.json 에서 읽는다. 이미 GIF 가 있으면 새로 만들지 않는다. 글 사진 폴더로 가져오는 건 [GIF 가져오기]."""
@@ -683,7 +725,7 @@ def make_product_gif(pdir, name, raw, memo):
     if not os.path.exists(os.path.join(d, "images.json")):
         return False, "상품 사진을 받은 기록(images.json)이 없어서 만들 수 없어요(자료 수집이 먼저 필요해요)"
     meta = _read_json(os.path.join(d, "images.json")) or {}
-    cmd = [sys.executable, "-I", os.path.join("tools", "radar_gif.py"), "--src", d, "--out", os.path.join(d, pid),
+    cmd = [sys.executable, "-E", "-P", os.path.join("tools", "radar_gif.py"), "--src", d, "--out", os.path.join(d, pid),
            "--genre", meta.get("갈래", "") or "", "--name", meta.get("짧은 이름", "") or ""]
     try:
         r = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=600)
@@ -2103,14 +2145,14 @@ def build_final_html(raw, title, pdir, related=None, product_links=None, line_br
     banner_state = {"n": 0}
 
     cover_tag = ""
-    if _exists(pdir, st["cover"]):
-        cover_tag = mark(add_upload(st["cover"], "표지"))
-    # 쇼핑커넥트 필수 표기: 표지 바로 아래 📷 줄(원고에 안내 문장이 있든 없든 항상). 이미지는 크기 그대로 복사.
+    # 쇼핑커넥트 필수 표기: 글 맨 위(표지보다 먼저) 📷 줄(원고에 안내 문장이 있든 없든 항상). 크기는 RADAR_NOTICE_WIDTH/TEXT_PX 로 줄임.
     notice_src = notice_image_path()
     if notice_src:
         cover_tag += mark(add_upload("", _NOTICE_IMG_MARK, resize="notice", src=notice_src))
     else:
         cover_tag += '<p style="text-align:center; color:#D32F2F; font-weight:bold; font-size:16px;">필수 표기 이미지 없음 (static/radar/notice_shoppingconnect.jpg)</p>'
+    if _exists(pdir, st["cover"]):
+        cover_tag += mark(add_upload(st["cover"], "표지"))
     final = shop_formatter.build_shop_html(
         title=title, cover_img_tag=cover_tag, raw=body, product_images=[], platform="naver",
         bottom_images=None, related_posts=None, disclosure=False, body_images=None,

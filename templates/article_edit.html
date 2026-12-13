@@ -465,6 +465,12 @@ function fillAllPromoDates(datetimeValue) {
       {% else %}
       <div class="sub" style="margin:6px 0; color:#fbbf24;">{% if s.skipped %}{% elif s.chosen_missing %}저장된 사진 파일이 없어요 — 다시 골라 주세요{% else %}아직 안 골랐어요(안 골라도 다음으로 넘어가요){% endif %}</div>
       {% endif %}
+      <form method="POST" action="/article/{{ idx }}/radar/desk/slot-upload" enctype="multipart/form-data" style="margin:6px 0; display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+        <input type="hidden" name="slot" value="{{ s.number }}">
+        <span class="sub">📁 내 사진 넣기:</span>
+        <input type="file" name="photo" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" required onchange="if(this.files.length) this.form.submit()" style="font-size:12px;">
+        <span class="sub" style="color:#999;">(파일을 고르면 바로 이 칸에 들어가요 · jpg/png/webp)</span>
+      </form>
       {% macro cand_group(g, s) %}
         <div class="sub" style="margin:8px 0 4px;"><strong>{{ g.label }}</strong> <span style="color:#999;">({{ g.name[:30] }})</span> · 제외 규칙(뱃지·글자 많음·확인 필요)으로 뺀 사진 {{ g.excluded }}장{% if not g['items'] %} · <span style="color:#fbbf24;">쓸 수 있는 후보 없음</span>{% endif %}</div>
         <div style="display:flex; flex-wrap:wrap; gap:6px;">

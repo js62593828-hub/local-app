@@ -5251,6 +5251,19 @@ def radar_desk_slot(article_id):
     return _radar_desk_back(article_id, ok, msg)
 
 
+@app.route("/article/<article_id>/radar/desk/slot-upload", methods=["POST"])
+def radar_desk_slot_upload(article_id):
+    """② 사진 칸 [내 사진 넣기]: 사람이 고른 파일을 그 칸 사진으로 넣는다(글 사진 폴더에만 씀, 대기열·장부 json 은 안 건드림)."""
+    ctx = _radar_desk_context(article_id)
+    if not ctx or not (request.form.get("slot") or "").isdigit():
+        return redirect(url_for("index"))
+    f = request.files.get("photo")
+    if not f or not f.filename:
+        return _radar_desk_back(article_id, False, "넣을 사진 파일을 먼저 고르세요")
+    ok, msg = radar_screen.choose_slot_upload(ctx[2], int(request.form["slot"]), f.filename, f.read())
+    return _radar_desk_back(article_id, ok, msg)
+
+
 @app.route("/article/<article_id>/radar/desk/skip", methods=["POST"])
 def radar_desk_skip(article_id):
     ctx = _radar_desk_context(article_id)

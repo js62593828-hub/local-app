@@ -253,7 +253,7 @@ RADAR_FRAME_FILL = "#FFFFFF"
 # RADAR_NOTICE_TEXT_PX: 이미지 속 한글 글자 줄 높이(윗끝~아랫끝)가 이 px 이 되게 가로·세로를 같이 줄임(본문 15px 보다 약간 작게 14).
 # RADAR_NOTICE_WIDTH: 숫자를 주면 그 가로(px)로 맞춤(둘 다 있으면 WIDTH 우선). None 이면 안 씀.
 RADAR_NOTICE_TEXT_PX = 14
-RADAR_NOTICE_WIDTH = None
+RADAR_NOTICE_WIDTH = 197  # 2026-12-13 사용자 요청: 예전 결과(가로 394)의 절반. 되돌리려면 None
 # 숫자+단위 자동 강조(굵게+RADAR_EM_BOLD_COLOR). False 면 끔.
 RADAR_AUTO_EM_NUMBERS = True
 RADAR_AUTO_EM_UNITS = ["mAh", "Wh", "W", "V", "A", "g", "kg", "mm", "cm", "m", "인치", "Hz", "dB", "%", "원", "만원", "점",
