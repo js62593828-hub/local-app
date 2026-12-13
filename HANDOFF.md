@@ -1,3 +1,8 @@
+**멈춤: N살림노트 12/14 주 제철 4편(지시문 2) — 원고 파일 없음 (12/13, PC TK-X1e)**
+- `Claude outputs/살림노트_20261214/제철4편_원고_1213.md` 가 이 PC·드라이브 검색에 없음. 4편 저장·대기열·앱 넣기 안 함.
+- 대기열 넣기는 코드 수정 없이 가능: 4편짜리 계획 파일 → `tools/push_plan.py --plan … `(미리 보기) → "넣어" 뒤 `--apply`. 시각은 원고 파일 이름에서.
+- 기존 21편 점검: 01·03·06 80자 넘는 문단, 21 확정 링크 빠짐(전부터 알던 것). 아래 재배치 apply 는 아직.
+
 **대기 중: N살림노트 12/14 주 재배치 — 미리 보기까지 끝 (12/13, PC TK-X1e)** — 원고 파일명 20편·예고 문장 16개 고침(원본 `_backup/before_move_1213/`). 앱·대기열·작업지시 표는 아직 안 씀. 이월 기록 pipeline/final/carryover_20261221.txt
 - 사용자가 "넣어" 하면 **12/13 안에**: `python -X utf8 pipeline/salim_move_1213/move.py apply` (백업 → 대기열·원고작업지시 표 → salim_import text·final --apply --force --allow-rss → 극세사 날짜 비우기). 끝나면 다른 채널 해시 비교·docs 커밋·push.
 - 미리 보기 다시: `python -X utf8 pipeline/salim_move_1213/move.py preview`
