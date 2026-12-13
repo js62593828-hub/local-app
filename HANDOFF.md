@@ -1,3 +1,8 @@
+**대기 중: N살림노트 12/14 주 재배치 — 미리 보기까지 끝 (12/13, PC TK-X1e)** — 원고 파일명 20편·예고 문장 16개 고침(원본 `_backup/before_move_1213/`). 앱·대기열·작업지시 표는 아직 안 씀. 이월 기록 pipeline/final/carryover_20261221.txt
+- 사용자가 "넣어" 하면 **12/13 안에**: `python -X utf8 pipeline/salim_move_1213/move.py apply` (백업 → 대기열·원고작업지시 표 → salim_import text·final --apply --force --allow-rss → 극세사 날짜 비우기). 끝나면 다른 채널 해시 비교·docs 커밋·push.
+- 미리 보기 다시: `python -X utf8 pipeline/salim_move_1213/move.py preview`
+- 확인할 것: 01·03·06 마지막 문단이 80자 넘음(새 예고 문장 때문), 21 확정 링크 검사 1건(전부터), 최종본 '함께 보면' 링크가 다시 골라짐. 지시문 2(새 글 22~25)는 아직.
+
 **완료: 소제목 앞 빈 줄 2줄(naver_tips·radar_naver) (12/13, PC TK-X1e)** — 결과 pipeline/heading_gap_1213_run/report.md
 - 전후 비교 10편 통과(다른 채널 변화 0)·테스트 13개 통과·reviewer 문제 없음. 앱 데이터 수정 0.
 - 이어갈 것: 앱 껐다 켜기 → 다음에 최종본을 만드는 글부터 적용(저장된 최종본은 그대로). 네이버에 한 번 붙여넣어 빈 줄 2개 확인.
