@@ -70,8 +70,16 @@ CTA_BUTTON_TEXT = {
 }
 
 
+# N살림노트(naver_tips) 최종본을 만드는 동안만 True (build_shop_html(salim_final=True)). 다른 채널은 늘 False 라 예전 그대로입니다.
+_salim_ctx: ContextVar = ContextVar("salim_final", default=False)
+# N살림노트 숍글: 필수 표기를 글자 대신 그림으로. 이 자리표시는 salim_upload.finalize 가 '📷 NN_대가성표기.png' 줄로 바꿉니다.
+SALIM_DISCLOSURE_TOKEN = "<p>{{SMD:0}}</p>"
+
+
 def _disclosure_html(platform: str) -> str:
     text = DISCLOSURE_TEXT.get(platform, DISCLOSURE_TEXT["wordpress"])
+    if platform == "naver" and _salim_ctx.get():
+        return f"{SALIM_DISCLOSURE_TOKEN}{NAVER_GAP}"
     if platform == "naver":
         # 본문과 같은 크기·색, 굵게 없음(규정: 본문보다 작거나 식별이 어렵지 않게). 네이버 에디터가 테두리·박스를
         # 지우므로 박스는 쓰지 않고 <p> 가운데 정렬만 씁니다. 두 줄(쉼표·💡 없음). 문구 아래 빈 줄 1개(NAVER_GAP)도 같이 붙입니다.
@@ -544,6 +552,12 @@ def _emphasize(text: str, platform: str = "wordpress") -> str:
 
 _UL_ITEM_RE = re.compile(r"^[-*][ \t]+(.+)$")
 _OL_ITEM_RE = re.compile(r"^\d+[.)][ \t]+(.+)$")
+_OL_NUM_RE = re.compile(r"^(\d+)[.)]")
+
+
+class _OlItems(list):
+    """번호 목록 항목(글자 목록 그대로)에 원고에 적힌 번호(numbers)를 같이 들고 다닙니다. 목록으로 읽는 곳은 예전과 같습니다."""
+    numbers: list = []
 
 
 # "### 소제목"·"#### 소제목" (작은 소제목). "## "(큰 소제목)은 parse_sections가 섹션으로 나누므로 여기엔 오지 않습니다.
@@ -620,7 +634,9 @@ def _split_paragraphs(text: str) -> list[tuple[str, object]]:
         elif all(_UL_ITEM_RE.match(l) for l in lines):
             result.append(("ul", [_UL_ITEM_RE.match(l).group(1).strip() for l in lines]))
         elif all(_OL_ITEM_RE.match(l) for l in lines):
-            result.append(("ol", [_OL_ITEM_RE.match(l).group(1).strip() for l in lines]))
+            items = _OlItems(_OL_ITEM_RE.match(l).group(1).strip() for l in lines)
+            items.numbers = [int(_OL_NUM_RE.match(l).group(1)) for l in lines]
+            result.append(("ol", items))
         else:
             result.append(("p", block))
     return result
@@ -1004,7 +1020,10 @@ def _paragraphs_plain(text: str) -> str:
             inner = "<br>".join(f'• {_emphasize(item, "naver")}' for item in payload)
             rendered.append(f'<p style="{JUSTIFY_STYLE}">{inner}</p>')
         elif kind == "ol":
-            inner = "<br>".join(f'{i + 1}. {_emphasize(item, "naver")}' for i, item in enumerate(payload))
+            # N살림노트: 원고에 적힌 번호를 그대로 씁니다(빈 줄로 나뉜 "1. / 2. / 3." 이 문단마다 1. 로 다시 시작하지 않게).
+            nums = getattr(payload, "numbers", None) if _salim_ctx.get() else None
+            nums = nums if nums and len(nums) == len(payload) else [i + 1 for i in range(len(payload))]
+            inner = "<br>".join(f'{n}. {_emphasize(item, "naver")}' for n, item in zip(nums, payload))
             rendered.append(f'<p style="{JUSTIFY_STYLE}">{inner}</p>')
         else:
             rendered.append(f'<p style="{JUSTIFY_STYLE}">{_emphasize(payload, "naver")}</p>')
@@ -2071,6 +2090,7 @@ def _build_shop_html(
     split_intro: bool = False,
     salim_blocks: list | None = None,
     double_heading_gap: bool = False,
+    salim_final: bool = False,
 ) -> str:
     """
     숍 채널용(그리고 이 레이아웃을 재사용하는 "네이버 일반"·"워드프레스 일반" 정보 글용) 최종 HTML을 만듭니다.
@@ -2097,6 +2117,22 @@ def _build_shop_html(
     붙여넣기 테스트에서 <h2>·<div>·박스 스타일이 전부 사라지는 걸 확인했기 때문에
     "굵게+색깔 텍스트 + 실제 줄바꿈"만으로 최대한 단순하게 구성합니다.
     """
+    if salim_final and platform == "naver":  # N살림노트 전용: 번호 목록은 원고 번호 그대로, 숍글 필수 표기는 그림 자리표시
+        token = _salim_ctx.set(True)
+        try:
+            return _build_shop_html_inner(title, cover_img_tag, raw, product_images, platform, bottom_images, related_posts, disclosure,
+                                          body_images, product_link_prefix, wp_cta_banner_url, strip_link_placeholders, external_images,
+                                          body_image_seed, split_intro, salim_blocks, double_heading_gap)
+        finally:
+            _salim_ctx.reset(token)
+    return _build_shop_html_inner(title, cover_img_tag, raw, product_images, platform, bottom_images, related_posts, disclosure,
+                                  body_images, product_link_prefix, wp_cta_banner_url, strip_link_placeholders, external_images,
+                                  body_image_seed, split_intro, salim_blocks, double_heading_gap)
+
+
+def _build_shop_html_inner(title, cover_img_tag, raw, product_images, platform, bottom_images, related_posts, disclosure,
+                           body_images, product_link_prefix, wp_cta_banner_url, strip_link_placeholders, external_images,
+                           body_image_seed, split_intro, salim_blocks, double_heading_gap) -> str:
     raw = (raw or "").replace("\r\n", "\n").replace("\r", "\n")  # 원고 줄바꿈을 먼저 통일(윈도우 \r\n 대비)
     product_images = product_images or []
     if platform in ("naver", "wordpress"):
@@ -2211,6 +2247,7 @@ def build_shop_html(
     split_intro: bool = False,
     salim_blocks: list | None = None,
     double_heading_gap: bool = False,
+    salim_final: bool = False,
 ) -> str:
     """_build_shop_html(위 설명 참고)에 "내 숍 추천 글" 연결({{SHOP:키워드|문구}}) 처리를 더한 진입점입니다.
     shop_links: {키워드: {"title","url","rule"} 또는 None(못 찾음)} — 네이버 일반·워드프레스 일반이 넘깁니다.
@@ -2220,7 +2257,7 @@ def build_shop_html(
         bottom_images=bottom_images, related_posts=related_posts, disclosure=disclosure, body_images=body_images,
         product_link_prefix=product_link_prefix, wp_cta_banner_url=wp_cta_banner_url,
         strip_link_placeholders=strip_link_placeholders, external_images=external_images, body_image_seed=body_image_seed,
-        split_intro=split_intro, salim_blocks=salim_blocks, double_heading_gap=double_heading_gap,
+        split_intro=split_intro, salim_blocks=salim_blocks, double_heading_gap=double_heading_gap, salim_final=salim_final,
     )
     if shop_links is None:
         return _build_shop_html(**kwargs)

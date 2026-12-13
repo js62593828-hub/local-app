@@ -5836,6 +5836,7 @@ def generate_final(article_id):
                 external_images=(_external_images(article) or None) if ((is_wp_tips or is_garage) and p == "wordpress") else None,
                 salim_blocks=salim_blocks,
                 double_heading_gap=is_naver_tips,  # N살림노트만: 소제목 앞 빈 줄 2개
+                salim_final=is_naver_tips,  # N살림노트만: 번호 목록 원고 번호 그대로 · 숍글 필수 표기 그림 자리
             )
             if is_naver_tips and p == "naver":
                 # 사진 자리(표지·본문·상품 사진·별점·배너)를 번호 붙은 "📷 NN_이름.jpg" 한 줄로 바꾸고 naver_upload 폴더를 만듭니다.
@@ -5845,6 +5846,7 @@ def generate_final(article_id):
                     salim_ok = not salim_info.get("error")
                 except Exception as e:  # noqa: BLE001
                     print(f"[naver_tips] 업로드 폴더 만들기 실패: {e}")
+                    final = final.replace(shop_formatter.SALIM_DISCLOSURE_TOKEN, salim_upload.text_disclosure_p())  # 필수 표기는 글자로 되돌림
                     final = re.sub(r"<p>\{\{SM[PSB]:\d+\}\}</p>", "", final)
                     final += salim_upload.WARN_MARK % ("업로드 폴더 만들기 실패 " + type(e).__name__)
             article["platform_final"][p] = final
