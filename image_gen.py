@@ -15,7 +15,7 @@ import textwrap
 import threading
 
 import requests
-from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont, ImageOps
+from PIL import Image, ImageChops, ImageDraw, ImageEnhance, ImageFilter, ImageFont, ImageOps
 
 OPENAI_API_KEY = os.environ.get("OPENAI_API_KEY", "")
 USE_MOCK = not OPENAI_API_KEY
@@ -2025,6 +2025,87 @@ def _compose_ssan_band_cover(
     return img.convert("RGB")
 
 
+# ── N살림노트(naver_tips) 전용 표지 새 틀 v5 (2026-12-13 확정) ─────────────────────────────────────
+# 모양: 사진(밝기 1.18·대비 0.95) + 아래 크림 띠(투명도 50%) + 띠 위 딥그린 선 + 큰 글씨(1줄)·작은 글씨(2줄) 흰 테두리
+#       + 왼쪽 위 흰 둥근 배지(딥그린 글자). 보조 문구·표지 색(7색)은 쓰지 않습니다. 숫자는 1536×864 기준이고
+#       COVER_OUTPUT_SIZE 에 맞춰 비율로 바꿉니다. 다른 채널은 이 값을 쓰지 않습니다.
+SALIM_V5_CREAM = (247, 242, 233)
+SALIM_V5_GREEN = (31, 77, 58)
+SALIM_V5_INK = (34, 34, 34)
+SALIM_V5_INK2 = (45, 45, 45)
+SALIM_V5_BAND_TOP = 520 / 864        # 띠가 시작하는 세로 위치(비율)
+SALIM_V5_BAND_ALPHA = 128            # 띠 투명도 50%
+SALIM_V5_LINE_PX = 6                 # 띠 맨 위 딥그린 선 두께
+SALIM_V5_L1 = (124, 92, 160, 4)      # 1줄: (시작 크기, 최소 크기, 기준선=띠 위끝+, 흰 테두리)
+SALIM_V5_L2 = (52, 40, 262, 3)       # 2줄
+SALIM_V5_SIDE = 60                   # 글씨 최대 폭 = 폭 - 2×60
+SALIM_V5_CHIP = (68, 34, 40, 24, 28)  # 배지: (높이, 반지름, 글자 크기, 안쪽 여백, 위·왼쪽 여백)
+SALIM_V5_FIT_LOG: list[dict] = []    # 글씨를 줄였거나 최소 크기로도 넘친 기록(보고용, 앱이 켜져 있는 동안만)
+
+
+def _salim_v5_fit(runs, start: int, minimum: int, max_w: float, scale: float, label: str):
+    """runs 가 max_w 안에 들어올 때까지 1px씩 줄입니다(최소 minimum). 줄였으면 SALIM_V5_FIT_LOG 에 남깁니다."""
+    size = round(start * scale)
+    floor = round(minimum * scale)
+    while True:
+        font = _load_bold_font(size)
+        width = sum(font.getlength(t) for t, _ in runs)
+        if width <= max_w or size <= floor:
+            break
+        size -= 1
+    if size != round(start * scale) or width > max_w:
+        SALIM_V5_FIT_LOG.append({
+            "label": label, "text": "".join(t for t, _ in runs), "size": size, "start": round(start * scale),
+            "overflow": width > max_w,
+        })
+    return font
+
+
+def _compose_salim_v5_cover(base: Image.Image, badge: str, line1: str, line2: str) -> Image.Image:
+    """N살림노트 표지 새 틀 한 장(RGB). base 는 원본 사진(크기 상관없음) — 밝기·대비를 먼저 바꾼 뒤 COVER_OUTPUT_SIZE 로 맞춥니다."""
+    w, h = COVER_OUTPUT_SIZE
+    s = h / 864
+    src = ImageEnhance.Brightness(base.convert("RGB")).enhance(1.18)
+    src = ImageEnhance.Contrast(src).enhance(0.95)
+    canvas = src.resize((w, h)).convert("RGBA")
+    band_top = round(h * SALIM_V5_BAND_TOP)
+    overlay = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    od = ImageDraw.Draw(overlay)
+    od.rectangle((0, band_top, w, h), fill=SALIM_V5_CREAM + (SALIM_V5_BAND_ALPHA,))
+    od.rectangle((0, band_top, w, band_top + round(SALIM_V5_LINE_PX * s)), fill=SALIM_V5_GREEN + (255,))
+    img = Image.alpha_composite(canvas, overlay).convert("RGB")
+    draw = ImageDraw.Draw(img)
+    max_w = w - 2 * SALIM_V5_SIDE * s
+
+    def ctext(y, parts, font, stroke):
+        x = (w - sum(font.getlength(t) for t, _ in parts)) / 2
+        for t, c in parts:
+            draw.text((x, y), t, font=font, fill=c, anchor="ls", stroke_width=stroke, stroke_fill=(255, 255, 255))
+            x += font.getlength(t)
+
+    if line1:
+        runs = [(t, emph) for t, emph in _split_emphasis_runs(line1) if t]
+        start, minimum, dy, stroke = SALIM_V5_L1
+        font = _salim_v5_fit(runs, start, minimum, max_w, s, "1줄")
+        ctext(band_top + dy * s, [(t, SALIM_V5_GREEN if emph else SALIM_V5_INK) for t, emph in runs], font, round(stroke * s))
+    if line2:
+        text2 = "".join(t for t, _ in _split_emphasis_runs(line2))  # 대괄호만 지우고 색 강조 없음
+        if text2:
+            start, minimum, dy, stroke = SALIM_V5_L2
+            font = _salim_v5_fit([(text2, False)], start, minimum, max_w, s, "2줄")
+            ctext(band_top + dy * s, [(text2, SALIM_V5_INK2)], font, round(stroke * s))
+    badge = (badge or "").strip()
+    if badge:
+        chip_h, radius, size, pad, margin = SALIM_V5_CHIP
+        chip_font = _load_bold_font(round(size * s))
+        tw = chip_font.getlength(badge)
+        x0 = (w - round(864 * s)) // 2 + round(margin * s)
+        y0 = round(margin * s)
+        draw.rounded_rectangle((x0, y0, x0 + tw + 2 * pad * s, y0 + chip_h * s), radius=round(radius * s), fill=(255, 255, 255))
+        draw.text((x0 + pad * s, y0 + 50 * s), badge, font=chip_font, fill=SALIM_V5_GREEN, anchor="ls")
+    return img
+
+
 def compose_cover_style_a(
     base_filepath: str,
     badge: str,
@@ -2043,6 +2124,11 @@ def compose_cover_style_a(
     반환: 웹 경로("/static/...").
     """
     base = Image.open(base_filepath).convert("RGB")
+    if channel == NAVER_COVER_CHANNEL:  # N살림노트: 12/13 확정 새 틀(보조 문구·표지 색 안 씀, 직전 색 기억을 건드리지 않음)
+        final_img = _compose_salim_v5_cover(base, badge, line1, line2)
+        filepath = os.path.join(_current_output_dir(), f"{output_id}_cover_final.jpg")
+        _save_gen_jpg(final_img, filepath)
+        return "/" + filepath.replace(os.sep, "/")
     if base.size != COVER_OUTPUT_SIZE:
         base = base.resize(COVER_OUTPUT_SIZE, Image.LANCZOS)
     w, h = base.size
