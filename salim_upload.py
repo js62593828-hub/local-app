@@ -25,7 +25,7 @@ DISCLOSURE_COLOR = "#555555"  # 표지 아래 필수 표기 글자색(진한 회
 DISCLOSURE_IMG = os.path.join("static", "salim", "naver_shop_disclosure.png")
 DISCLOSURE_IMG_50 = os.path.join("static", "salim", "naver_shop_disclosure_50.png")
 DISCLOSURE_LABEL = "대가성표기"
-STAR_SCALE = 0.7  # 별점 상자 그림 크기(가로 400 의 70%)
+STAR_SCALE = 0.525  # 별점 상자 그림 크기(가로 400 의 52.5% = 예전 70% 의 75%, 12/13 사용자 요청)
 OVERRIDE_DIR = None  # 시험용: 지정하면 업로드 폴더·별점 그림을 이 폴더에만 만든다(글 사진 폴더는 안 건드림)
 
 _MARK_STYLE = "text-align:center; color:#1565C0; font-weight:bold; font-size:18px;"
@@ -160,7 +160,7 @@ def blocks_for(plan, banner_ok=False):
         if row["photo"]:
             html += "<p>{{SMP:%d}}</p>" % n
         if row["link"] and shop_formatter.classify_link_value(row["link"]) != "empty":
-            html += f'<p style="text-align:left;">{_html.escape(row["link"], quote=True)}</p>'
+            html += f'<p style="text-align:center;">{_html.escape(row["link"], quote=True)}</p>'  # 쇼핑커넥트 링크 줄: 가운데(12/13)
         else:
             row["warns"].append(f"{row['n']}번째 상품: 링크 값이 비어 있어요")
         blocks.append(html + gap)
@@ -307,8 +307,8 @@ def screen_html(final, base):
         if not fp or not os.path.isfile(fp):
             return f'<p style="text-align:center; color:#D32F2F; font-weight:bold; font-size:16px;">사진 없음: {_html.escape(name)}</p>'
         url = "/" + quote(fp.replace("\\", "/").lstrip("/")) + f"?v={int(os.path.getmtime(fp))}"
-        if DISCLOSURE_LABEL in name:
-            # 필수 표기 그림: 50% 사본을 원래 크기(338x56)로, 가운데. 드래그 복사 때 크기가 따라가도록 width·height 속성도 같이 넣는다.
+        if DISCLOSURE_LABEL in name or "별점" in name:
+            # 필수 표기 그림(50% 사본, 338x56)·별점 상자(210x61): 파일 크기 그대로, 가운데. 드래그 복사 때 크기가 따라가도록 width·height 속성도 같이 넣는다.
             w, h = _img_size(fp)
             wh = f' width="{w}" height="{h}"' if w else ""
             return (f'<div style="text-align:center; margin:12px 0;"><img src="{_html.escape(url, quote=True)}" alt="{_html.escape(name, quote=True)}"{wh} '

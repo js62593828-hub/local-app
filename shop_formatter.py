@@ -1068,7 +1068,8 @@ def _product_card_html(section: dict, image_tag: str, platform: str, drop_empty_
             f'style="color:#03c75a; font-weight:700; text-decoration:underline;">{CTA_BUTTON_TEXT["naver"]}</a>'
         )
         if head_html is not None:  # N살림노트 새 순서: 소제목 → head_html(사진·별점·배너·링크 줄) → 본문 (끝 링크 없음)
-            return heading_line + head_html + price_line + body_text + NAVER_GAP + "▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬" + NAVER_GAP
+            # 끝 구분선(▬)은 넣지 않음(12/13 사용자 요청). 다음 소제목 앞 빈 줄은 widen_heading_gaps 가 2개로 맞춘다.
+            return heading_line + head_html + price_line + body_text + NAVER_GAP
         cta_part = "" if drop_empty_cta and classify_link_value(section["link"]) == "empty" else cta + NAVER_GAP
         return (
             f"{heading_line}"
