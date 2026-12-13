@@ -2036,9 +2036,10 @@ SALIM_V5_INK2 = (45, 45, 45)
 SALIM_V5_BAND_TOP = 520 / 864        # 띠가 시작하는 세로 위치(비율)
 SALIM_V5_BAND_ALPHA = 128            # 띠 투명도 50%
 SALIM_V5_LINE_PX = 6                 # 띠 맨 위 딥그린 선 두께
-SALIM_V5_L1 = (124, 92, 160, 4)      # 1줄: (시작 크기, 최소 크기, 기준선=띠 위끝+, 흰 테두리)
+SALIM_V5_L1 = (124, 96, 160, 4)      # 1줄: (시작 크기, 최소 크기, 기준선=띠 위끝+, 흰 테두리)
+SALIM_V5_L1_TWO_MIN = 80             # 1줄이 96px로도 넘쳐 두 줄로 나눌 때 최소 크기
 SALIM_V5_L2 = (52, 40, 262, 3)       # 2줄
-SALIM_V5_SIDE = 60                   # 글씨 최대 폭 = 폭 - 2×60
+SALIM_V5_MAX_W = 840                 # 글씨 최대 폭: 정사각 썸네일 가운데 864px 안(좌우 여유 12px)
 SALIM_V5_CHIP = (68, 34, 40, 24, 28)  # 배지: (높이, 반지름, 글자 크기, 안쪽 여백, 위·왼쪽 여백)
 SALIM_V5_FIT_LOG: list[dict] = []    # 글씨를 줄였거나 최소 크기로도 넘친 기록(보고용, 앱이 켜져 있는 동안만)
 
@@ -2061,6 +2062,26 @@ def _salim_v5_fit(runs, start: int, minimum: int, max_w: float, scale: float, la
     return font
 
 
+def _salim_v5_split(runs):
+    """강조 표시를 지키며 글자 수 가운데에 가장 가까운 띄어쓰기에서 runs 를 두 줄로 나눕니다(띄어쓰기가 없으면 글자 가운데)."""
+    chars = [(ch, emph) for t, emph in runs for ch in t]
+    spaces = [i for i, (ch, _) in enumerate(chars) if ch == " "]
+    mid = len(chars) / 2
+    cut = min(spaces, key=lambda i: abs(i - mid)) if spaces else len(chars) // 2
+
+    def regroup(part):
+        out = []
+        for ch, emph in part:
+            if out and out[-1][1] == emph:
+                out[-1] = (out[-1][0] + ch, emph)
+            else:
+                out.append((ch, emph))
+        return out
+    top = chars[:cut]
+    bottom = chars[cut + 1:] if spaces else chars[cut:]
+    return regroup(top), regroup(bottom)
+
+
 def _compose_salim_v5_cover(base: Image.Image, badge: str, line1: str, line2: str) -> Image.Image:
     """N살림노트 표지 새 틀 한 장(RGB). base 는 원본 사진(크기 상관없음) — 밝기·대비를 먼저 바꾼 뒤 COVER_OUTPUT_SIZE 로 맞춥니다."""
     w, h = COVER_OUTPUT_SIZE
@@ -2075,7 +2096,7 @@ def _compose_salim_v5_cover(base: Image.Image, badge: str, line1: str, line2: st
     od.rectangle((0, band_top, w, band_top + round(SALIM_V5_LINE_PX * s)), fill=SALIM_V5_GREEN + (255,))
     img = Image.alpha_composite(canvas, overlay).convert("RGB")
     draw = ImageDraw.Draw(img)
-    max_w = w - 2 * SALIM_V5_SIDE * s
+    max_w = SALIM_V5_MAX_W * s
 
     def ctext(y, parts, font, stroke):
         x = (w - sum(font.getlength(t) for t, _ in parts)) / 2
@@ -2083,17 +2104,40 @@ def _compose_salim_v5_cover(base: Image.Image, badge: str, line1: str, line2: st
             draw.text((x, y), t, font=font, fill=c, anchor="ls", stroke_width=stroke, stroke_fill=(255, 255, 255))
             x += font.getlength(t)
 
+    color = lambda runs: [(t, SALIM_V5_GREEN if emph else SALIM_V5_INK) for t, emph in runs]
+    line2_y = band_top + SALIM_V5_L2[2] * s  # 한 줄일 때 작은 글씨 자리(그대로)
     if line1:
         runs = [(t, emph) for t, emph in _split_emphasis_runs(line1) if t]
         start, minimum, dy, stroke = SALIM_V5_L1
-        font = _salim_v5_fit(runs, start, minimum, max_w, s, "1줄")
-        ctext(band_top + dy * s, [(t, SALIM_V5_GREEN if emph else SALIM_V5_INK) for t, emph in runs], font, round(stroke * s))
+        font = _load_bold_font(round(minimum * s))
+        if sum(font.getlength(t) for t, _ in runs) <= max_w:  # 한 줄로 들어감(필요하면 줄여서)
+            font = _salim_v5_fit(runs, start, minimum, max_w, s, "1줄")
+            ctext(band_top + dy * s, color(runs), font, round(stroke * s))
+        else:  # 96px로도 넘침 → 가운데 가까운 띄어쓰기에서 두 줄
+            top, bottom = _salim_v5_split(runs)
+            size = round(minimum * s)
+            while size > round(SALIM_V5_L1_TWO_MIN * s):
+                f = _load_bold_font(size)
+                if max(sum(f.getlength(t) for t, _ in part) for part in (top, bottom)) <= max_w:
+                    break
+                size -= 1
+            font = _load_bold_font(size)
+            widest = max(sum(font.getlength(t) for t, _ in part) for part in (top, bottom))
+            SALIM_V5_FIT_LOG.append({
+                "label": "1줄 두 줄", "text": "".join(t for t, _ in top) + " / " + "".join(t for t, _ in bottom),
+                "size": size, "start": round(start * s), "overflow": widest > max_w,
+            })
+            y1 = band_top + 30 * s + 0.82 * size
+            y2 = y1 + 1.08 * size
+            ctext(y1, color(top), font, round(stroke * s))
+            ctext(y2, color(bottom), font, round(stroke * s))
+            line2_y = y2 + 0.22 * size + 65 * s
     if line2:
         text2 = "".join(t for t, _ in _split_emphasis_runs(line2))  # 대괄호만 지우고 색 강조 없음
         if text2:
             start, minimum, dy, stroke = SALIM_V5_L2
             font = _salim_v5_fit([(text2, False)], start, minimum, max_w, s, "2줄")
-            ctext(band_top + dy * s, [(text2, SALIM_V5_INK2)], font, round(stroke * s))
+            ctext(line2_y, [(text2, SALIM_V5_INK2)], font, round(stroke * s))
     badge = (badge or "").strip()
     if badge:
         chip_h, radius, size, pad, margin = SALIM_V5_CHIP
