@@ -1541,6 +1541,7 @@ def edit_article(article_id):
 
     return render_template(
         "article_edit.html",
+        board_url=_final_board_url(item),
         idx=article_id,
         keyword=item["keyword"],
         article=article,
@@ -7534,7 +7535,7 @@ def _wp_tips_sched_prefill(article_id: str, drafts_folder: str = "wp_drafts") ->
 
 
 def _final_board_url(item: dict):
-    """최종본 화면 [🏠 대시보드] 주소(그 글의 주차). NEXT_WEEK_CHANNELS 만 — 다른 채널은 None(버튼 없음)."""
+    """최종본 [🏠 대시보드]·편집 화면 "대시보드로 돌아가기" 주소(그 글의 주차). NEXT_WEEK_CHANNELS 만 — 다른 채널은 None(예전 화면)."""
     if get_active_channel_id() not in NEXT_WEEK_CHANNELS:
         return None
     week = str(item.get("week") or "")

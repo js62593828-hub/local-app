@@ -105,6 +105,26 @@ class BoardButton(Base):
             self.assertNotIn("🏠 대시보드", self.final(ch, "2026-11-23"), ch)
 
 
+class EditBackLink(Base):
+    def edit(self, channel, week):
+        item = {"id": "t_1", "week": week, "keyword": "시험", "approved": True, "cluster_seed": "시험", "cluster_role": "대표"}
+        self.patch(app, "load_queue", lambda *a, **k: [item])
+        self.patch(app, "load_articles", lambda *a, **k: {})
+        self.patch(app, "_radar_desk_context", lambda *a, **k: None)
+        r = self.client(channel).get("/article/t_1/edit")
+        self.assertEqual(r.status_code, 200, channel)
+        return re.search(r'<a class="back" href="([^"]*)">← 대시보드로 돌아가기</a>', r.get_data(as_text=True)).group(1)
+
+    def test_next_week_channels_go_to_article_week(self):
+        for ch in NEXT:
+            self.assertEqual(self.edit(ch, "2026-11-23"), "/?week=2026-11-23", ch)
+            self.assertEqual(self.edit(ch, ""), "/", ch)
+
+    def test_other_channels_unchanged(self):
+        for ch in OTHERS:
+            self.assertEqual(self.edit(ch, "2026-11-23"), "/", ch)
+
+
 class KeepViewedWeek(Base):
     """버튼을 누른 뒤에도 보고 있던 주로 돌아온다(두 채널만)."""
 
