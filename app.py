@@ -5797,6 +5797,7 @@ def generate_final(article_id):
                 # 싼세계만: 사용자가 추가한 외부 이미지를 지정한 소제목 섹션 끝에 넣음 (없으면 None = 예전 그대로)
                 external_images=(_external_images(article) or None) if ((is_wp_tips or is_garage) and p == "wordpress") else None,
                 salim_blocks=salim_blocks,
+                double_heading_gap=is_naver_tips,  # N살림노트만: 소제목 앞 빈 줄 2개
             )
             if is_naver_tips and p == "naver":
                 # 사진 자리(표지·본문·상품 사진·별점·배너)를 번호 붙은 "📷 NN_이름.jpg" 한 줄로 바꾸고 naver_upload 폴더를 만듭니다.

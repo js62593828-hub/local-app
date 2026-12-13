@@ -252,6 +252,29 @@ def _naver_heading_html(text: str) -> str:
     return "".join(parts)
 
 
+# 네이버 "## 소제목" 덩어리의 시작(❝ 줄). 정렬은 왼쪽·가운데 둘 다(데스크피커 center 방식).
+NAVER_HEADING_START = r'<p style="text-align:(?:left|center);"><strong style="color:#aaaaaa; font-size:26px; font-weight:bold;">❝</strong></p>'
+_NAVER_HEADING_START_RE = re.compile(NAVER_HEADING_START)
+_TITLE_ONLY_RE = re.compile(r"\s*(?:<h1[^>]*>.*?</h1>)?\s*", re.S)
+
+
+def widen_heading_gaps(content: str, start_re=_NAVER_HEADING_START_RE, keep_one_after=None) -> str:
+    """N살림노트·N데스크피커 전용: 소제목(start_re) 바로 앞 빈 줄을 2개로 맞춥니다. 빈 줄을 1개로 줄이는 정리가 모두 끝난 뒤에 불러야 합니다.
+    앞에 아무 내용이 없으면(제목 <h1> 만 있어도) 넣지 않고, 앞 내용이 keep_one_after 로 끝나면 1개만 둡니다."""
+    for m in reversed(list(start_re.finditer(content))):  # 뒤에서부터 고쳐야 앞쪽 위치가 안 밀립니다
+        before = content[: m.start()]
+        while before.endswith(NAVER_GAP):
+            before = before[: -len(NAVER_GAP)]
+        if _TITLE_ONLY_RE.fullmatch(before):
+            count = 0
+        elif keep_one_after is not None and keep_one_after.search(before):
+            count = 1
+        else:
+            count = 2
+        content = before + NAVER_GAP * count + content[m.start():]
+    return content
+
+
 _TABLE_SEP_RE = re.compile(r"^\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?$")
 
 
@@ -2047,6 +2070,7 @@ def _build_shop_html(
     body_image_seed: str = "",
     split_intro: bool = False,
     salim_blocks: list | None = None,
+    double_heading_gap: bool = False,
 ) -> str:
     """
     숍 채널용(그리고 이 레이아웃을 재사용하는 "네이버 일반"·"워드프레스 일반" 정보 글용) 최종 HTML을 만듭니다.
@@ -2163,6 +2187,8 @@ def _build_shop_html(
     )
     if strip_link_placeholders and platform == "naver":
         final_html = _sweep_link_placeholders_naver(final_html)
+    if double_heading_gap and platform == "naver":  # N살림노트 전용: 정리 뒤에 소제목 앞 빈 줄 2개
+        final_html = widen_heading_gaps(final_html)
     return final_html
 
 
@@ -2184,6 +2210,7 @@ def build_shop_html(
     body_image_seed: str = "",
     split_intro: bool = False,
     salim_blocks: list | None = None,
+    double_heading_gap: bool = False,
 ) -> str:
     """_build_shop_html(위 설명 참고)에 "내 숍 추천 글" 연결({{SHOP:키워드|문구}}) 처리를 더한 진입점입니다.
     shop_links: {키워드: {"title","url","rule"} 또는 None(못 찾음)} — 네이버 일반·워드프레스 일반이 넘깁니다.
@@ -2193,7 +2220,7 @@ def build_shop_html(
         bottom_images=bottom_images, related_posts=related_posts, disclosure=disclosure, body_images=body_images,
         product_link_prefix=product_link_prefix, wp_cta_banner_url=wp_cta_banner_url,
         strip_link_placeholders=strip_link_placeholders, external_images=external_images, body_image_seed=body_image_seed,
-        split_intro=split_intro, salim_blocks=salim_blocks,
+        split_intro=split_intro, salim_blocks=salim_blocks, double_heading_gap=double_heading_gap,
     )
     if shop_links is None:
         return _build_shop_html(**kwargs)

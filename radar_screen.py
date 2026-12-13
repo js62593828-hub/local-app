@@ -1272,8 +1272,13 @@ def _left_headings(final):
     return final
 
 
+# 소제목 앞 빈 줄 2개: "## 소제목"(❝ 줄)과 "### 제품 소제목"(34px 글자). ### 가 ## 덩어리(─ 선 + 빈 줄) 바로 다음이면 1개.
+_HEAD_START_RE = re.compile(shop_formatter.NAVER_HEADING_START + r'|<p style="text-align:(?:left|center);"><strong style="color:#22262B; font-size:34px;')
+_AFTER_H2_RE = re.compile(r'<span style="color:#cccccc;">─+</span></p>\Z')
+
+
 def _fix_blank_lines(final):
-    """빈 줄은 한 개만. 📷 줄과 naver.me 줄은 앞뒤에 빈 줄 하나(맨 앞·맨 뒤는 제외)."""
+    """빈 줄은 한 개만(소제목 앞은 이 정리 뒤에 finish_final 이 2개로 맞춤). 📷 줄과 naver.me 줄은 앞뒤에 빈 줄 하나(맨 앞·맨 뒤는 제외)."""
     gap = re.escape(_GAP)
     final = re.sub("(?:" + gap + "){2,}", _GAP, final)
     mark = r'(<p style="[^"]*">(?:📷 [^<]*|https://naver\.me/[^<\s]*)</p>)'
@@ -1309,6 +1314,7 @@ def finish_final(final, mode="sentence", align=None):
         final = final.replace("text-align:justify !important;", "text-align:center;")
         final = _center_all(final)
     final = _fix_blank_lines(final)
+    final = shop_formatter.widen_heading_gaps(final, _HEAD_START_RE, _AFTER_H2_RE)
     return _apply_emphasis(final)
 
 
