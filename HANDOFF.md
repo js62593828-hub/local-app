@@ -1,7 +1,6 @@
-**멈춤: N살림노트 12/14 주 제철 4편(지시문 2) — 원고 파일 없음 (12/13, PC TK-X1e)**
-- `Claude outputs/살림노트_20261214/제철4편_원고_1213.md` 가 이 PC·드라이브 검색에 없음. 4편 저장·대기열·앱 넣기 안 함.
-- 대기열 넣기는 코드 수정 없이 가능: 4편짜리 계획 파일 → `tools/push_plan.py --plan … `(미리 보기) → "넣어" 뒤 `--apply`. 시각은 원고 파일 이름에서.
-- 기존 21편 점검: 01·03·06 80자 넘는 문단, 21 확정 링크 빠짐(전부터 알던 것). 아래 재배치 apply 는 아직.
+**대기 중: N살림노트 12/14 주 제철 4편(22~25) — 미리 보기까지 끝 (12/13, PC TK-X1e)** — 원고 4파일 저장·계획 파일 pipeline/final/plan_20261214_jecheol4.json. 대기열·앱은 아직 안 씀.
+- "넣어" 뒤 순서: `python -X utf8 tools/push_plan.py --plan pipeline/final/plan_20261214_jecheol4.json --categories pipeline/final/categories_20261214.json --apply` → `python -X utf8 tools/salim_import.py --week 2026-12-14 --only 22,23,24,25 --apply --stage text` → `python -X utf8 tools/salim_import.py --week 2026-12-14 --only 22,23,24,25 --apply --stage images`(그림 AI 호출 20번) → `python -X utf8 tools/salim_import.py --week 2026-12-14 --only 22,23,24,25 --apply --stage final` (--allow-rss 없이).
+- 점검에서 걸린 것(원고 안 고침): 홈판 글 줄 없음·분량 3,000자 미만(4편), 80자 넘는 문단(22·24·25).
 
 **완료: N살림노트 12/14 주 재배치 적용 (12/13 10:35, PC TK-X1e)** — 20편 새 날짜·시각 + 최종본 다시, 극세사는 예비(날짜 비움). 이월 7·13·2번(12/24·26·28), 기록 pipeline/final/carryover_20261221.txt
 - 그림·살림노트 다른 글 변화 0. 백업: content_queue_naver_tips / articles_naver_tips `.backup_before_salim_move_20261213_1033.json`.
