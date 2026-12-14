@@ -798,6 +798,10 @@ def _pick_auto_photo(kind, want, groups, main_pid, used):
     detail = [it for it in items if it["kind"] == "상세"]
     plain = [it for it in items if it["kind"] != "상세"]
     pool = (detail or plain) if kind == "캡처" else (plain or detail)
+    if kind != "캡처" and plain and detail and all(used.get(it["path"], 0) for it in plain):
+        # 메인 사진을 다 썼으면 같은 사진을 되풀이하기 전에 상세페이지 조각(tools/radar_detail_pieces.py)을 쓴다 (2026-12-14 사용자 요청)
+        fresh = [it for it in detail if not used.get(it["path"], 0)]
+        pool = fresh or pool
     if not pool:
         return None
 
@@ -2150,7 +2154,7 @@ def build_final_html(raw, title, pdir, related=None, product_links=None, line_br
     if notice_src:
         cover_tag += mark(add_upload("", _NOTICE_IMG_MARK, resize="notice", src=notice_src))
     else:
-        cover_tag += '<p style="text-align:center; color:#D32F2F; font-weight:bold; font-size:16px;">필수 표기 이미지 없음 (static/radar/notice_shoppingconnect.jpg)</p>'
+        cover_tag += '<p style="text-align:center; color:#D32F2F; font-weight:bold; font-size:16px;">필수 표기 이미지 없음 (' + _html.escape(str(_cfg("RADAR_NOTICE_IMAGE", ""))) + ')</p>'
     if _exists(pdir, st["cover"]):
         cover_tag += mark(add_upload(st["cover"], "표지"))
     final = shop_formatter.build_shop_html(

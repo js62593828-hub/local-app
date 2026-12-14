@@ -559,6 +559,27 @@ def _sort_by_publish_date(items: list[dict], articles_data: dict | None = None) 
     return [it for _, it in sorted(enumerate(items), key=key)]
 
 
+def _sort_radar_by_publish(items: list[dict], articles_data: dict, queue: list) -> list[dict]:
+    """N데스크피커 대시보드 정렬(표시만): ① 발행 날짜(저장한 날짜 > 계획 날짜) ② 발행 시각(저장한 시각 > 기본 시간표, ③ 화면과 같음,
+    시각 없는 글은 그날 맨 뒤) ③ 지금 순서. 날짜 없는 글은 맨 아래."""
+    def key(pair):
+        n, it = pair
+        art = (articles_data or {}).get(it.get("id")) or {}
+        stored = ((art.get("platform_published_at") or {}).get("naver") or "")
+        date = str(stored or ((it.get("plan") or {}).get("publish_date")) or "").strip()[:10]
+        if not date:
+            return (1, "", 1, "", n)
+        try:
+            tm = str(radar_screen.publish_info(art, it, queue).get("time") or "").strip()
+        except Exception:
+            tm = ""
+        m = re.fullmatch(r"(\d{1,2}):(\d{2})", tm)
+        tm = f"{int(m.group(1)):02d}:{m.group(2)}" if m else ""
+        return (0, date, 0 if tm else 1, tm, n)
+
+    return [it for _, it in sorted(enumerate(items), key=key)]
+
+
 def group_by_cluster_by_seed(items: list[dict]) -> list[dict]:
     """같은 cluster_seed 를 (떨어져 있어도) 한 묶음으로. 묶음 자리는 그 안 첫 글(이미 정렬됨 = 가장 이른 발행일) 기준. seed 없는 글은 각자 한 묶음."""
     sections: list[dict] = []
@@ -1000,6 +1021,10 @@ def index():
         # 승인 묶음 앞으로 올리기는 하지 않습니다(발행 예정 순서 그대로). 파일은 바꾸지 않습니다.
         week_items = _sort_by_publish_date(week_items, articles_data)
         sections = group_by_cluster_by_seed(week_items)
+    elif active_channel_id == "radar_naver":
+        # 화면 표시 순서만 (N데스크피커 전용, 2026-12-14 사용자 요청): 발행 날짜 → 발행 시각(③ 화면과 같은 값). 승인 묶음 앞으로 올리기 없음. 파일은 안 바꿈.
+        week_items = _sort_radar_by_publish(week_items, articles_data, queue)
+        sections = group_by_cluster(week_items)
     else:
         sections = group_by_cluster(week_items)
         # 화면 표시 순서만: 승인된 항목이 하나라도 있는 묶음을 앞으로 (sorted는 안정 정렬이라 각 그룹 안 점수 순서는 유지)
