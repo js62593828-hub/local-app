@@ -1,3 +1,9 @@
+**완료: N데스크피커 대가성 표기 그림·대시보드 정렬·상세 사진 조각 (12/14, PC TK-X1e, 커밋 6b2fed3)**
+- 대가성 표기: config RADAR_NOTICE_IMAGE → static/radar/notice_deskpicker_20261214.png(사용자 첨부 00_대가성표기.png, 338×56 투명) 그대로(줄임 끔). 옛 jpg 는 남김. 다음 '③ 최종본 만들기'부터 반영.
+- 대시보드(radar_naver): 발행 날짜(저장 > 계획) → 발행 시각(저장 > 기본 시간표, ③ 화면과 같음) 순. 승인 묶음 앞으로 올리기 없음.
+- 사진: tools/radar_detail_pieces.py(메인 사진 5장 미만 상품 → 상세 s*.jpg 에서 글자 적은 사진 조각 → _detail/<id>/pieces/). 자동 채우기는 메인 사진 다 쓴 뒤 조각 사용. 12/21 주 미리보기 9개 상품 해당, --go 는 아직 안 함. 데스크주간.md 4단계에 적음.
+- 이어갈 것: 앱 껐다 켜기 → `python tools/radar_detail_pieces.py 20261221_radar_naver --go` (사용자 확인 뒤) → 앱 ② 에서 빈 사진 칸 확인.
+
 **완료: N살림노트 대시보드 목표 28·발행일 정렬 (12/14, PC TK-X1e, 커밋 f2fbb33, main 에 합침·push 안 함)** — 보고 `pipeline/dashboard_1214_run/report.md`
 - v4_board 목표 표에 12/21 주부터 naver 28 추가, app.py naver_tips 글 목록은 발행일→예약 시각→plan 순서로 정렬. 다른 채널 화면 diff 0, 테스트 28개 통과, reviewer 문제 없음
 - 이어갈 것: 앱을 껐다 켜야 반영(debug=False). 발행 시간표·하루 편수 경고는 아직 하루 3칸 → 4칸으로 늘릴지 사용자가 정함
