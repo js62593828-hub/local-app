@@ -1,4 +1,4 @@
-**진행 중: W 칼툴 31~60편 기획표→원고 초안 (12/14, PC TK-X1e)** — 규칙 반영(표지 카테고리 색 wt_cover --draft, AI=클로드, 내부 링크 link_targets.json) 끝. 다음: 1단계 키워드(Sonnet) → 2단계 예제·대조 → 3단계 캡처 → 4단계 원고(worktools-writer) → 5단계 표지. 글 폴더 pipeline/worktools_drafts/승인전/31_*~60_*.
+**완료: W 칼툴 31~60편 기획표→원고 초안 (12/15, PC TK-X1e)** — 원고 ✔+표지(static/generated/worktools/폴더/cover.png) 25편: 32~39·41~46·48~55·58~60 (글 폴더 pipeline/worktools_drafts/승인전/). 46은 예비4(웹 워드 표 머리글 반복)로 교체. ✖ 5편: 31·40·47·56(claude.ai 캡차 → 사람이 클로드 화면 캡처 필요), 57(줄바꿈 오류 재현 안 됨 → 주제 바꿔야). 앱 입력·예약 안 함("넣어" 할 때). 이어갈 것: 사용자 검토 → 31·40·47·56 사람 캡처 → 57 교체 결정 → 58 03a 캡처 captures.json 등록 여부. 계정에 남은 시험 사본(원드라이브·구글·노션) 정리 필요.
 
 **완료: N데스크피커 대가성 표기 그림·대시보드 정렬·상세 사진 조각 (12/14, PC TK-X1e, 커밋 6b2fed3)**
 - 대가성 표기: config RADAR_NOTICE_IMAGE → static/radar/notice_deskpicker_20261214.png(사용자 첨부 00_대가성표기.png, 338×56 투명) 그대로(줄임 끔). 옛 jpg 는 남김. 다음 '③ 최종본 만들기'부터 반영.
