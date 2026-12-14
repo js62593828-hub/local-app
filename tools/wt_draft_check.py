@@ -181,9 +181,14 @@ def main():
     if not folders:
         sys.exit(__doc__)
     published = C.read_json(os.path.join(C.DRAFTS, "published.json"), []) or []
+    # 31편부터: link_targets.json 중 이 글보다 앞 번호 글만 링크 가능(예약 글 포함, 이 글보다 먼저 공개됨)
+    targets = C.read_json(os.path.join(C.DRAFTS, "link_targets.json"), []) or []
     fails = 0
     for folder in folders:
-        items, chars = check(folder, published)
+        m = re.match(r"(\d+)_", os.path.basename(os.path.normpath(folder)))
+        n = int(m.group(1)) if m else 0
+        allowed = [t for t in targets if t.get("url") and t["num"] < n] if n >= 31 else published
+        items, chars = check(folder, allowed)
         bad = sum(not i[1] for i in items)
         fails += bad
         print(f"{'✖' if bad else '✔'} {os.path.basename(os.path.normpath(folder))} · "

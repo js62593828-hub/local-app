@@ -1,3 +1,5 @@
+**진행 중: W 칼툴 31~60편 기획표→원고 초안 (12/14, PC TK-X1e)** — 규칙 반영(표지 카테고리 색 wt_cover --draft, AI=클로드, 내부 링크 link_targets.json) 끝. 다음: 1단계 키워드(Sonnet) → 2단계 예제·대조 → 3단계 캡처 → 4단계 원고(worktools-writer) → 5단계 표지. 글 폴더 pipeline/worktools_drafts/승인전/31_*~60_*.
+
 **완료: N데스크피커 대가성 표기 그림·대시보드 정렬·상세 사진 조각 (12/14, PC TK-X1e, 커밋 6b2fed3)**
 - 대가성 표기: config RADAR_NOTICE_IMAGE → static/radar/notice_deskpicker_20261214.png(사용자 첨부 00_대가성표기.png, 338×56 투명) 그대로(줄임 끔). 옛 jpg 는 남김. 다음 '③ 최종본 만들기'부터 반영.
 - 대시보드(radar_naver): 발행 날짜(저장 > 계획) → 발행 시각(저장 > 기본 시간표, ③ 화면과 같음) 순. 승인 묶음 앞으로 올리기 없음.
