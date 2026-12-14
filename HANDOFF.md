@@ -1,3 +1,36 @@
+**완료: N살림노트 대시보드 목표 28·발행일 정렬 (12/14, PC TK-X1e, 커밋 f2fbb33, main 에 합침·push 안 함)** — 보고 `pipeline/dashboard_1214_run/report.md`
+- v4_board 목표 표에 12/21 주부터 naver 28 추가, app.py naver_tips 글 목록은 발행일→예약 시각→plan 순서로 정렬. 다른 채널 화면 diff 0, 테스트 28개 통과, reviewer 문제 없음
+- 이어갈 것: 앱을 껐다 켜야 반영(debug=False). 발행 시간표·하루 편수 경고는 아직 하루 3칸 → 4칸으로 늘릴지 사용자가 정함
+
+**완료: 데스크피커 12/21 주 원고 28편 앱 넣기 (12/14 23:00, PC TK-X1e, 프로젝트 스레드가 직접 실행)** — 진행 자료 `pipeline/stage_desk1221_run/10_진행/`
+- 제목 값 확인(오브보 제목만 '…250ml, 원룸 책상 위 용량·스틱 사용법 정리'로 바꿈, 백업 tools/_backup/) → push_plan --apply 28편 → product_candidates(09_제품후보/검색어28.tsv) → approved.json(사용자 요청으로 Claude 가 고름, 원목펜꽂이에서 MDF 올지 뺌 → 41개) → radar_issue_links 42개 → collect_research → 상세 이미지(ego 스크립트 C:/Users/js625/ego/desk-detail-20261214/, research/_detail/<id>/ 에 s*.jpg·_seg·ocr.txt) → 평가 요약·사양 단락(헤이홈·페블2·페블V2 는 제조사 공식 페이지) → 원고 28편(규칙 10_진행/원고지침_v4.1_20261214.md) → radar_check 위반 0 → radar_import --apply 28편(백업 articles_radar_naver.backup_before_radar_import_20261214_230006.json)
+- 안 된 것: radar_gif(이 PC python 에 PIL 이 -I 로는 안 보임 → GIF 0개). 숫자 대조표·9단계 채팅 검수는 안 함.
+- 이어갈 것: 앱 껐다 켜기 → ② 사진·표지 → 예약(사용자). 다 올라간 뒤 shrink_detail --clean --go(먼저 묻기).
+
+**완료: N살림노트 규칙 사본 V5.6·V3.1 반영 (12/14 17:00, PC TK-X1e, 프로젝트 스레드가 직접 실행)**
+- docs/살림노트/원고지침_네이버_AB.md·원고지침_네이버_C.md V5.5→V5.6, 글뼈대규칙.md V3.0→V3.1(주 28편·하루 4편 숫자, 뉴스 근거 금지, A·B 브랜드 금지, 써 본 척 말, 손만 튀어나오는 표지 금지, PC research 자료 규칙, 검사 도구 3,060자 목표). 줄 끝 CRLF 유지
+- 원본: docs/archive/2026-12/N살림노트/글뼈대규칙_V3.0.md·원고지침_네이버_AB_V5.5.md·원고지침_네이버_C_V5.5.md
+- tools/salim_check.py: 주 편수·하루 편수를 전제로 한 배정 검사(계열·포맷 수·도입·요약 비율)가 없음 → 고치지 않음. 같은 날짜 검사(소제목·경험 장면 겹침)는 편수와 무관. --week 2026-12-21 ✖ 0
+- .claude/agents/salim-writer.md 는 그대로(내용 모순 없음, 'V5.5·V3.0' 판 표기만 옛것)
+
+**멈춤: 데스크피커 12/21 주 기획 — push_plan dry-run 까지 (12/14 16:30, PC TK-X1e, 프로젝트 스레드가 직접 실행)** — 보고 `pipeline/stage_desk1221_run/데스크피커-1221주-기획보고_v1.0_20261214.md`
+- 0단계: 블로그 통계 5주·글별 유입 검색어(12/7 주 66편)·쇼핑커넥트(클릭 99·주문 6·예상 수익 6.0만 원) → `pipeline/stage_desk1221_run/01_실적원자료/`, 분석 `02_실적분석.md`. 장부 다시 만듦(156줄, 백업 _backup/).
+- 1단계: `tools/assign_cells_20261221.json` → assign_candidates init·akw·search·pick·cat·mvol(실행 폴더 `pipeline/keyword_run/2026-12-21_radar_naver/assign_run_20261214_135507/`) → plan_28.json 직접 작성 → finalize_assign(`tools/assign_confirm_20261221.json`) → plan_28_final.json(검사 위반 0). 충전기는 사용자 결정으로 모란카노.
+- 2단계: push_plan --channel radar_naver dry-run 만(28편). 앱 데이터 해시 전후 같음. git 안 건드림.
+- 이어갈 것: 제목 궁금증 값 확인(상세 이미지) → 필요한 제목만 고쳐 finalize 다시 → `python tools/push_plan.py --channel radar_naver --plan pipeline/keyword_run/2026-12-21_radar_naver/assign_run_20261214_135507/plan_28_final.json --apply` → 3단계.
+
+**완료: N살림노트 12/21 주 28편 앱 넣기 끝 (12/14 13:30, PC TK-X1e, 프로젝트 채팅이 직접 실행)** — 새 글 26편 + 이월 2편, 하루 4편(평일 07·12·16·20시, 주말 09:30·14:00·17:00·20:30)
+- 링크 20개 발급(pipeline/candidates_run/20261221_naver_tips/links.json), 자료 수집(collect_research: 경로는 폴더 이름만, PIL 없어 한 번 멈춤 → --parse-only 로 마무리), 대기열 제품 연결, 확정 목록 Claude outputs/weekly_final_2026-12-21.md
+- 원고 pipeline/salim_drafts/2026-12-21/ 26편(22편 Opus·4편 Fable, 검사 ✖ 0). 이월 07·13 예고 문장 고침(원본 12-14/_backup/before_carry_1214/)
+- 앱: salim_import text→images→final --apply(26편 오류 0, 그림 130장), 이월 07·13 text·final --force. 백업 *.backup_before_salim_import_{text|images|final}_20261214_13xx.json. 다른 채널 json 해시 같음
+- 원고작업지시 3장에 12/21 주 시각 표 추가(백업 docs/살림노트/원고작업지시_Claude-Code.backup_before_1221times_20261214.md)
+- 이어갈 것: 사용자가 네이버 예약(예약표 Claude outputs/살림노트_20261221/예약표_1221.md), 이번 주 기록 이번주기록_20261221.md
+
+**멈춤: N살림노트 12/21 주 기획(주 28편 시험) — 확정 파일·앱 넣기 미리 보기까지 (12/14, PC TK-X1e, 프로젝트 채팅이 직접 실행)** — 보고 `Claude outputs/살림노트_20261221/기획보고_1221.md`
+- 12/7 주 통계 수집: perf_inbox/2026-12-07/ (조회 612=화면 합계, 클릭 13·주문 2, 글별 99편, 홈판 4.6%). 지표 다운로드는 iframe 주소(blog.stat.naver.com/blog/download?blogId=beafather)를 직접 열어야 받아짐(스크립트 C:/Users/taeky/ego/weekly-collect-20261214/round-07.mjs). 성적표 주간기획/살림_20261221/01_성적표.md
+- 계획: 새 글 26 + 이월 2(케이크 12/24·와인 12/26) = 28편(하루 4편), 예비 5, 숍글 11. pipeline/final/plan_20261221.json·edits·categories·must. **대기열에는 안 넣음** — 사용자 "넣어" 뒤 `python tools/push_plan.py --plan pipeline/final/plan_20261221.json --categories pipeline/final/categories_20261221.json --apply`
+- 실행: weekly_plan --week 2026-12-21 --seeds/--skip/--must pipeline/final/*_20261221.txt --theme-cap 6 --out pipeline/stage_w1221_run --cache-from pipeline/stage_w1221_sig → --finalize --edits pipeline/final/edits_20261221.json --out pipeline/stage_w1221_run → push_plan 미리 보기(dry-run). 신호 측정 pipeline/stage_w1221_sig·sig2(measure.py). 앱 데이터 해시 전후 같음, git 안 건드림.
+
 **완료: N살림노트 표지 검은 띠 투명도 75% + 예약 안 한 15편 표지·최종본 다시 (12/13, PC TK-X1e)** — 띠 검정 alpha 102→64(불투명도 25%). 선·글씨·배지·크기·위치 그대로, AI 호출 0
 - 대상: 발행일 12/14 이후 + platform_published_url 비어 있음 15편(12/17~12/28). 네이버 예약 9편(12/14~16)은 그대로(내용 같음 확인). 최종본은 최신 코드(링크 가운데·▬ 없음·별점 210x61·표기 그림)로 다시 만듦, RSS 주소 채우기는 막음
 - 다른 채널 표지 9가지 픽셀 같음, 다른 채널 articles·content_queue 해시 같음. 미리보기 `Claude outputs/살림노트_20261214/표지새틀/미리보기_1213d/`
