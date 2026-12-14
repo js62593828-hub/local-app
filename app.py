@@ -533,18 +533,28 @@ def _plan_file_order(plan_file: str, cache: dict) -> dict:
     return cache[plan_file]
 
 
-def _sort_by_publish_date(items: list[dict]) -> list[dict]:
-    """N살림노트 승인 화면용 정렬(표시만): ① plan.publish_date 오름차순 ② 같은 날은 plan 파일 순서 ③ 발행일 없는 글은 맨 아래(지금 순서 유지)."""
+def _naver_sched_time(article: dict) -> str:
+    """글 데이터의 네이버 예약 시각("HH:MM")을 두 자리로 맞춰 돌려줍니다. 없거나 모양이 틀리면 ""."""
+    raw = str(((article or {}).get("platform_scheduled_time") or {}).get("naver") or "").strip()
+    m = re.fullmatch(r"(\d{1,2}):(\d{2})", raw)
+    return f"{int(m.group(1)):02d}:{m.group(2)}" if m else ""
+
+
+def _sort_by_publish_date(items: list[dict], articles_data: dict | None = None) -> list[dict]:
+    """N살림노트 승인 화면용 정렬(표시만): ① plan.publish_date 오름차순 ② 같은 날은 네이버 예약 시각 오름차순(시각 없는 글은 그날 맨 뒤)
+    ③ 그다음 plan 파일 순서 ④ 발행일 없는 글은 맨 아래(지금 순서 유지)."""
     cache: dict = {}
+    articles_data = articles_data or {}
 
     def key(pair):
         n, it = pair
         pl = it.get("plan") if isinstance(it.get("plan"), dict) else {}
         date = str(pl.get("publish_date") or "")
         if not date:
-            return (1, "", 0, n)
+            return (1, "", 1, "", 0, n)
+        tm = _naver_sched_time(articles_data.get(it.get("id")) or {})
         idx = _plan_file_order(str(pl.get("plan_file") or ""), cache).get(it.get("keyword"), 10**6) if pl.get("plan_file") else 10**6
-        return (0, date, idx, n)
+        return (0, date, 0 if tm else 1, tm, idx, n)
 
     return [it for _, it in sorted(enumerate(items), key=key)]
 
@@ -986,13 +996,14 @@ def index():
 
     approved_count = sum(1 for i in week_items if i["approved"])
     if active_channel_id == "naver_tips":
-        # 화면 표시 순서만 (N살림노트 전용): 발행일 → 같은 날은 plan 파일 순서. 파일은 바꾸지 않습니다.
-        week_items = _sort_by_publish_date(week_items)
+        # 화면 표시 순서만 (N살림노트 전용): 발행일 → 예약 시각(없으면 그날 뒤) → plan 파일 순서. 묶음은 그 안 가장 이른 글 자리.
+        # 승인 묶음 앞으로 올리기는 하지 않습니다(발행 예정 순서 그대로). 파일은 바꾸지 않습니다.
+        week_items = _sort_by_publish_date(week_items, articles_data)
         sections = group_by_cluster_by_seed(week_items)
     else:
         sections = group_by_cluster(week_items)
-    # 화면 표시 순서만: 승인된 항목이 하나라도 있는 묶음을 앞으로 (sorted는 안정 정렬이라 각 그룹 안 점수 순서는 유지)
-    sections = sorted(sections, key=lambda s: not any(e.get("approved") for e in s["entries"]))
+        # 화면 표시 순서만: 승인된 항목이 하나라도 있는 묶음을 앞으로 (sorted는 안정 정렬이라 각 그룹 안 점수 순서는 유지)
+        sections = sorted(sections, key=lambda s: not any(e.get("approved") for e in s["entries"]))
     sim = get_similarity(queue, articles_data, week=current_week)
     is_longterm = active_channel_id == "longterm_wp"
     is_shop_seed_channel = channel_config.get("queue_builder") == "shopping"
