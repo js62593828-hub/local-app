@@ -364,7 +364,7 @@ def upload_attachment(file_path: str) -> dict:
     return {"id": j["id"], "source_url": j["source_url"]}
 
 
-_LOCAL_FILE_HREF = re.compile(r'href="(/static/generated/[^"]+\.(?:xlsx|xls|csv|docx|pptx|pdf|zip|txt))"', re.I)
+_LOCAL_FILE_HREF = re.compile(r'href="(/static/generated/[^"]+\.(?:xlsx|xls|csv|docx|pptx|pdf|zip|txt|ics))"', re.I)
 
 
 def _replace_local_file_links(html_content: str, static_folder: str, collect: dict | None = None) -> str:
