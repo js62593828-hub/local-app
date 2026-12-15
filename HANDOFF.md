@@ -1,6 +1,6 @@
-**진행 중: N살림노트 '같이 보면 좋은 글' 주소만·가운데로 (12/15, PC TK-X1e, 브랜치 fix/salim-related-links-1215)**
-- 단계: 조사 끝 → before 저장 → 코드 수정(shop_formatter 살림 전용) → after·diff → reviewer → main 합치기 → 노란 ● 최종본 다시 만들기
-- 자료: pipeline/related_links_1215_run/ (report.md·before·after·backup_regen). 다음 명령: python -X utf8 pipeline/related_links_1215_run/snap.py before|after
+**완료: N살림노트 '같이 보면 좋은 글' 주소만·가운데 (12/15, PC TK-X1e, 커밋 edf448d, main 에 합침·push 안 함)** — 보고 `pipeline/related_links_1215_run/report.md`
+- shop_formatter 에 살림 전용 블록(주소 https://blog.naver.com/beafather/숫자 만, 가운데, 사이 빈 줄 1개). 다른 채널 diff 0, 테스트 32개 통과, reviewer 문제 없음
+- '네●' 30편 최종본 다시 만듦(백업 articles_naver_tips.backup_before_related_links_20261215.json). 이어갈 것: 앱 껐다 켜기(debug=False) · git push · 12/11·12/13 두 편 주소 칸 확인
 
 **완료: N데스크피커 글 끝 서명 1.5배·가운데 (12/15, PC TK-X1e)** — tools/radar_sign_make.py 로 static/radar/sign_deskpicker.png 다시 만듦(판 1800×135→1800×203, 서명 360×108→540×162, 오른쪽 끝→판 가운데). 앞으로 만드는 ③ 최종본부터 적용. 옛 서명 46개는 모두 12/21 주가 아닌 글 폴더라 그대로 둠(사용자 지시: 12/21 주만). 12/21 주 28편(대기열 승인 28·발행 0)은 원고만 들어가 있고 사진 폴더·③ 최종본이 아직 없어 바꿀 파일 0개 → ③ 최종본을 만들 때 새 서명이 자동으로 들어감. 백업: *.backup_before_signature_20261215 (radar_screen.py·tools/radar_sign_make.py·sign_deskpicker.png).
 
