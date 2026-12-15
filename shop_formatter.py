@@ -531,6 +531,37 @@ def _related_section_html(posts: list[dict]) -> str:
     return _naver_heading_html("같이 보면 좋은 글") + lines + NAVER_GAP
 
 
+SALIM_BLOG_ID = "beafather"  # N살림노트 네이버 블로그 아이디
+_SALIM_POST_PATH_RE = re.compile(r"(?:m\.)?blog\.naver\.com/" + SALIM_BLOG_ID + r"/(\d+)", re.IGNORECASE)
+_SALIM_LOGNO_RE = re.compile(r"[?&]logNo=(\d+)", re.IGNORECASE)
+_SALIM_BLOGID_RE = re.compile(r"[?&]blogId=([^&#]+)", re.IGNORECASE)
+
+
+def salim_post_url(url: str) -> str:
+    """네이버 글 주소를 https://blog.naver.com/beafather/<글번호> 모양으로 맞춥니다.
+    blog.naver.com/beafather/숫자 · m.blog.naver.com/beafather/숫자 · PostView.naver?blogId=beafather&logNo=숫자 를 받습니다.
+    글 번호가 없거나 다른 블로그 주소면 빈 문자열."""
+    u = (url or "").strip()
+    found = _SALIM_POST_PATH_RE.findall(u)
+    if found:
+        return f"https://blog.naver.com/{SALIM_BLOG_ID}/{found[-1]}"
+    no, bid = _SALIM_LOGNO_RE.search(u), _SALIM_BLOGID_RE.search(u)
+    if no and bid and bid.group(1).lower() == SALIM_BLOG_ID and "blog.naver.com" in u.lower():
+        return f"https://blog.naver.com/{SALIM_BLOG_ID}/{no.group(1)}"
+    return ""
+
+
+def _related_section_urls_html(posts: list[dict]) -> str:
+    """N살림노트 전용 하단 "같이 보면 좋은 글": 소제목은 그대로, 그 아래는 글 주소만 한 줄씩(가운데, 링크 아닌 글자),
+    주소 사이 빈 줄 1개. 네이버 편집기에서 주소 끝에 Enter 를 쳐 링크카드로 만듭니다.
+    주소를 맞출 수 없는 글은 빼고, 남은 주소가 없으면 블록 전체를 뺍니다(빈 문자열)."""
+    urls = [u for u in (salim_post_url(p.get("url", "")) for p in (posts or [])) if u]
+    if not urls:
+        return ""
+    lines = NAVER_GAP.join(f'<p style="text-align:center;">{html.escape(u, quote=True)}</p>' for u in urls)
+    return _naver_heading_html("같이 보면 좋은 글") + lines + NAVER_GAP
+
+
 def _emphasis_tag(inner: str, platform: str) -> str:
     if platform == "naver":
         bg = f" background-color:{EMPHASIS_BG};" if NAVER_EMPHASIS_BACKGROUND else ""
@@ -2219,7 +2250,7 @@ def _build_shop_html_inner(title, cover_img_tag, raw, product_images, platform, 
         f"{_disclosure_html(platform) if disclosure else ''}"
         f"{intro_block}"
         f"{''.join(body_parts)}"
-        f"{_related_section_html(related_posts or []) if platform == 'naver' else ''}"
+        f"{(_related_section_urls_html if _salim_ctx.get() else _related_section_html)(related_posts or []) if platform == 'naver' else ''}"
         f"{bottom_html}"
     )
     if strip_link_placeholders and platform == "naver":

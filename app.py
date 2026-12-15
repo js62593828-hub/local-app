@@ -2974,13 +2974,20 @@ NAVER_RELATED_FRESH_DAYS = 14   # "새 글 자리" 후보: 최근 이 일수 안
 NAVER_RELATED_FRESH_SLOTS = 1   # 하단 추천 칸 중 "새 글 자리" 개수 (마지막 칸부터)
 NAVER_RELATED_FRESH_CHANNEL = "naver_tips"  # "새 글 자리" 후보로 쓰는 채널 (네이버 SHOP(OLD) 글은 후보 제외)
 _NAVER_RELATED_LINK_RE = re.compile(r'👉 <a href="([^"]+)"[^>]*>(.*?)</a>')
+_NAVER_RELATED_URL_LINE_RE = re.compile(r'<p style="text-align:center;">(https://blog\.naver\.com/[^/<"]+/\d+)</p>')
 
 
 def _naver_final_related_items(final_html: str) -> list[tuple[str, str]]:
     """저장된 네이버 최종본의 하단 "같이 보면 좋은 글" 안에 들어간 [(글 주소, 제목)] (순서대로). 읽기만 합니다."""
     marker = "같이 보면 좋은 글"
     pos = (final_html or "").rfind(marker)
-    return _NAVER_RELATED_LINK_RE.findall(final_html[pos:]) if pos >= 0 else []
+    if pos < 0:
+        return []
+    found = _NAVER_RELATED_LINK_RE.findall(final_html[pos:])
+    if found:
+        return found
+    # N살림노트 새 모양(12/15~): 주소만 한 줄씩(가운데 <p>) — 제목이 없으므로 제목 자리에도 주소를 둡니다.
+    return [(u, u) for u in _NAVER_RELATED_URL_LINE_RE.findall(final_html[pos:])]
 
 
 def _naver_final_related_urls(final_html: str) -> list[str]:
@@ -3198,7 +3205,9 @@ def _naver_related_swap_rows(now: datetime | None = None) -> list[dict]:
                 "entering": entering, "leaving": leaving,
                 "has_old_block": bool(old_items),
                 "priority": any("🔴" in r["reason"] or "🟡" in r["reason"] for r in entering),
-                "block_html": shop_formatter._related_section_html([{"title": r["title"], "url": r["url"]} for r in ranked]),
+                "block_html": (
+                    shop_formatter._related_section_urls_html if channel_id == "naver_tips" else shop_formatter._related_section_html
+                )([{"title": r["title"], "url": r["url"]} for r in ranked]),
             })
         rows.sort(key=lambda r: r["dt"], reverse=True)
         rows.sort(key=lambda r: not r["priority"])  # 안정 정렬 — 우선 글이 맨 위, 그 안에서는 최신 발행순
