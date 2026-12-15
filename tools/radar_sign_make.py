@@ -1,7 +1,7 @@
 """N데스크피커 글 끝 서명 그림 만들기 (시안 3 · Shadows Into Light · 금색 밑줄 있음). API 비용 0원.
-실행: python tools/radar_sign_make.py [A|B|C, 기본 C] [결 세기 0~1, 기본 0.3] → static/radar/sign_deskpicker.png
-그림 판은 가로 1800×세로 135 흰 배경이고, 서명(C 360×108 · 옛 A 120×36 / B 160×48)은 판 오른쪽 끝(오른쪽 여백 36px, 세로 가운데)에
-줄이지 않고 그 크기로 바로 그린다(시안 400x120 의 좌표를 서명 가로/400 배).
+실행: python tools/radar_sign_make.py [A|B|C|D, 기본 D] [결 세기 0~1, 기본 0.3] → static/radar/sign_deskpicker.png
+그림 판은 가로 1800×세로 203 흰 배경이고, 서명(D 540×162 = 옛 C 360×108 의 1.5배 · 옛 A 120×36 / B 160×48)은 판 한가운데(가로·세로 가운데)에
+줄이지 않고 그 크기로 바로 그린다(시안 400x120 의 좌표를 서명 가로/400 배). 2026-12-15: 1.5배 + 오른쪽 끝 → 가운데.
 """
 import os
 import sys
@@ -12,9 +12,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FONT = os.path.join(ROOT, "static", "radar", "fonts", "ShadowsIntoLight.ttf")
 OUT = os.path.join(ROOT, "static", "radar", "sign_deskpicker.png")
 TEXT = "Desk Picker"
-PLATE = (1800, 135)  # 그림 판(흰 배경, 본문 폭에 꽉 차는 크기)
-MARGIN_R = 36  # 판 오른쪽 여백
-SIGN_SIZES = {"A": (120, 36), "B": (160, 48), "C": (360, 108)}
+PLATE = (1800, 203)  # 그림 판(흰 배경, 본문 폭에 꽉 차는 크기). 옛 135 의 1.5배(서명 세로 162 가 들어가게)
+SIGN_SIZES = {"A": (120, 36), "B": (160, 48), "C": (360, 108), "D": (540, 162)}
 GRAPHITE = (0x3A, 0x3A, 0x3A)
 GOLD = (0xC9, 0xA3, 0x5B)
 
@@ -74,16 +73,16 @@ def draw_sign(sw, sh, strength=0.3):
     return rgba
 
 
-def make(variant="C", strength=0.3, out=OUT):
+def make(variant="D", strength=0.3, out=OUT):
     sw, sh = SIGN_SIZES[variant]
     sign = draw_sign(sw, sh, strength)
     plate = Image.new("RGBA", PLATE, (255, 255, 255, 255))
-    plate.alpha_composite(sign, (PLATE[0] - MARGIN_R - sw, (PLATE[1] - sh) // 2))
+    plate.alpha_composite(sign, ((PLATE[0] - sw) // 2, (PLATE[1] - sh) // 2))  # 판 한가운데
     plate.convert("RGB").save(out)
     return out
 
 
 if __name__ == "__main__":
-    v = sys.argv[1].upper() if len(sys.argv) > 1 and sys.argv[1].upper() in SIGN_SIZES else "C"
+    v = sys.argv[1].upper() if len(sys.argv) > 1 and sys.argv[1].upper() in SIGN_SIZES else "D"
     s = float(sys.argv[2]) if len(sys.argv) > 2 else 0.3
     print(make(v, s))
