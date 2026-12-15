@@ -1,3 +1,6 @@
+**완료: 성과(서치콘솔) 화면 탭 바꿈 (12/15, PC TK-X1e)** — 탭: W 칼툴 · W 집차 · W혜택주머니. W싼세계·워드프레스 SHOP (OLD)는 숨기기만(perf_tracker.HIDDEN_TABS, 지난 기록은 perf_cache 에 그대로 남김). 서치콘솔 속성은 연결된 계정 목록에서 자동으로 찾음(.env GSC_SITE_WORKTOOLS / GSC_SITE_JIPCHA 를 적으면 그 값 먼저). 칼툴 글 목록은 워드프레스 공개 글(status=publish, GET 만, 10분 기억). 집차는 앱 채널 wp_garage 를 그대로 씀.
+- 지금 로봇 계정에 kaltool365.com·jipcha.com 속성 권한이 없어 두 탭은 "서치콘솔 권한 없음". 이어갈 것: 서치콘솔 두 사이트 '사용자 및 권한'에 로봇 계정 추가 → 앱 껐다 켜기 → 지금 가져오기 → 색인 상태 확인. 백업: perf_*.backup_before_gsc_tabs_20261215.json
+
 **완료: N살림노트 '같이 보면 좋은 글' 주소만·가운데 (12/15, PC TK-X1e, 커밋 edf448d, main 에 합침·push 안 함)** — 보고 `pipeline/related_links_1215_run/report.md`
 - shop_formatter 에 살림 전용 블록(주소 https://blog.naver.com/beafather/숫자 만, 가운데, 사이 빈 줄 1개). 다른 채널 diff 0, 테스트 32개 통과, reviewer 문제 없음
 - '네●' 30편 최종본 다시 만듦(백업 articles_naver_tips.backup_before_related_links_20261215.json). 이어갈 것: 앱 껐다 켜기(debug=False) · git push · 12/11·12/13 두 편 주소 칸 확인

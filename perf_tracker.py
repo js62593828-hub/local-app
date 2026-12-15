@@ -59,18 +59,78 @@ HISTORY_FILE = os.path.join(BASE_DIR, "perf_history.json")
 SCOPE = "https://www.googleapis.com/auth/webmasters.readonly"
 API_BASE = "https://www.googleapis.com/webmasters/v3/sites"
 
-# 화면 탭 순서와, 채널이 속한 서치콘솔 사이트(워드프레스 SHOP·워드프레스 일반은 같은 사이트)
-TABS = [("longterm_wp", "W혜택주머니"), ("shop_wp", "워드프레스 SHOP (OLD)"), ("wp_tips", "W싼세계")]
-CHANNEL_SITE = {"longterm_wp": "longterm", "shop_wp": "ssansegae", "wp_tips": "ssansegae"}
-SITE_LABELS = {"longterm": "W혜택주머니 사이트", "ssansegae": "W싼세계 사이트(W싼세계 + 워드프레스 SHOP (OLD))"}
+# 화면 탭 순서와, 채널이 속한 서치콘솔 사이트
+TABS = [("worktools_wp", "W 칼툴"), ("wp_garage", "W 집차"), ("longterm_wp", "W혜택주머니")]
+# 화면에서 뺀 탭(2026-12-15). 숨기기만 했고 채널 데이터·설정·perf_*.json 기록은 그대로 둡니다.
+HIDDEN_TABS = [("shop_wp", "워드프레스 SHOP (OLD)"), ("wp_tips", "W싼세계")]
+CHANNEL_SITE = {"worktools_wp": "worktools", "wp_garage": "jipcha", "longterm_wp": "longterm",
+                "shop_wp": "ssansegae", "wp_tips": "ssansegae"}
+SITE_LABELS = {"worktools": "W 칼툴 사이트(kaltool365.com)", "jipcha": "W 집차 사이트(jipcha.com)",
+               "longterm": "W혜택주머니 사이트", "ssansegae": "W싼세계 사이트(W싼세계 + 워드프레스 SHOP (OLD))"}
+SITE_HOSTS = {"worktools": "kaltool365.com", "jipcha": "jipcha.com", "longterm": "info-labs.co.kr", "ssansegae": "ssansegae.com"}
+# .env 에 값을 적으면 그 값을 먼저 쓰고, 비어 있으면 연결된 구글 계정의 속성 목록에서 sc-domain: → https:// 순으로 찾습니다.
+SITE_ENV = {"worktools": "GSC_SITE_WORKTOOLS", "jipcha": "GSC_SITE_JIPCHA", "longterm": "GSC_SITE_LONGTERM",
+            "ssansegae": "GSC_SITE_SSANSEGAE"}
+ACTIVE_SITES = list(dict.fromkeys(CHANNEL_SITE[ch] for ch, _ in TABS))  # 화면에 보이는 탭의 사이트만 가져오기·색인 확인
+WP_LIST_CHANNELS = ("worktools_wp",)  # 글 목록을 워드프레스에서 '공개된 글'만 읽어 오는 채널(예약 글 제외)
+NO_ACCESS_NOTE = "서치콘솔 권한 없음"
 
 
 def site_urls() -> dict:
-    """.env에서 읽은 서치콘솔 사이트 주소. 값이 비어 있으면 그 사이트는 건너뜁니다."""
-    return {
-        "longterm": (getattr(config, "GSC_SITE_LONGTERM", "") or "").strip(),
-        "ssansegae": (getattr(config, "GSC_SITE_SSANSEGAE", "") or "").strip(),
-    }
+    """.env에서 읽은 서치콘솔 사이트 주소(화면에 보이는 사이트만). 비어 있으면 자동으로 찾습니다(resolve_sites)."""
+    return {k: ((getattr(config, SITE_ENV[k], "") or os.environ.get(SITE_ENV[k], "")) or "").strip() for k in ACTIVE_SITES}
+
+
+def resolve_sites(accessible_names: list[str]) -> dict:
+    """사이트마다 실제로 쓸 서치콘솔 속성을 고릅니다. 반환: {사이트키: 속성 이름 또는 None(권한 없음)}.
+    순서: .env 값(계정에 있을 때) → sc-domain:도메인 → https://도메인/ → https://www.도메인/ → 같은 도메인의 다른 형식."""
+    names = list(accessible_names)
+    out = {}
+    for key, configured in site_urls().items():
+        host = SITE_HOSTS[key]
+        cands = ([configured] if configured else []) + [f"sc-domain:{host}", f"https://{host}/", f"https://www.{host}/"]
+        use = next((c for c in cands if c in names), None)
+        if not use:
+            use = next((n for n in names if _host_of(n) == host), None)
+        out[key] = use
+    return out
+
+
+# ─── 워드프레스 공개 글 목록 (읽기만: GET 요청, 응용 비밀번호 인증) ────────────────
+
+WP_LIST_TTL_SEC = 600            # 화면을 열 때마다 워드프레스에 묻지 않도록 10분 동안 기억
+_WP_LIST_CACHE: dict = {}
+WP_LIST_NOTES: dict = {}         # 채널별 안내(연결 실패 등) — 화면에 보여 줍니다
+
+
+def _wp_published_posts(site: dict) -> list[dict]:
+    """워드프레스 REST 에서 status=publish 글만 읽습니다(예약·초안·비공개 제외). 쓰기 요청은 보내지 않습니다."""
+    import time
+    import requests
+    base = (site.get("url") or "").strip().rstrip("/")
+    if not base:
+        raise GscError("워드프레스 주소가 .env 에 없습니다")
+    hit = _WP_LIST_CACHE.get(base)
+    if hit and time.time() - hit[0] < WP_LIST_TTL_SEC:
+        return hit[1]
+    user, pw = (site.get("username") or "").strip(), (site.get("app_password") or "").strip()
+    auth = (user, pw) if user and pw else None
+    posts, page = [], 1
+    while True:
+        try:
+            r = requests.get(f"{base}/wp-json/wp/v2/posts", auth=auth, timeout=30,
+                             params={"status": "publish", "per_page": 100, "page": page,
+                                     "_fields": "id,link,date,title,status"})
+        except Exception as e:
+            raise GscError(f"워드프레스에 연결하지 못했습니다 ({_safe_message(e)})")
+        if r.status_code != 200:
+            raise GscError(f"워드프레스 응답 오류 {r.status_code}")
+        posts.extend(p for p in r.json() if isinstance(p, dict) and p.get("status") == "publish")
+        if page >= int(r.headers.get("X-WP-TotalPages") or 1):
+            break
+        page += 1
+    _WP_LIST_CACHE[base] = (time.time(), posts)
+    return posts
 
 
 # ─── 주소 맞추기 ────────────────────────────────────────────────────────────
@@ -133,6 +193,38 @@ def load_channel_articles(channel: str, spec: dict) -> list[dict]:
             "id": aid, "channel": channel, "title": title, "url": url, "norm": normalize_url(url),
             "published_at": pub[:10] or None, "keyword": q.get("keyword") or "",
             "cluster_seed": q.get("cluster_seed") or q.get("keyword") or "",
+        })
+    if spec.get("wp_site") is not None and channel in WP_LIST_CHANNELS:
+        return _wp_channel_articles(channel, spec, out)
+    return out
+
+
+def _wp_channel_articles(channel: str, spec: dict, app_list: list[dict]) -> list[dict]:
+    """워드프레스의 공개 글만 목록으로 씁니다. 앱 글과 주소가 같으면 앱 글 id·키워드를 붙이고,
+    앱에 없는 공개 글은 'wp글번호'를 id 로 씁니다. 워드프레스 연결이 안 되면 앱 기록 중 날짜가 지난 글로 대신합니다."""
+    import html
+    by_norm = {a["norm"]: a for a in app_list}
+    try:
+        posts = _wp_published_posts(spec["wp_site"])
+    except GscError as e:
+        WP_LIST_NOTES[channel] = f"워드프레스 공개 글 목록을 못 읽어서 앱 기록(오늘 이전 날짜)으로 대신 보여 줍니다 — {e}"
+        now = datetime.datetime.now().isoformat(timespec="minutes")
+        raw = _read_json(spec["articles_file"], {})
+        stored = {a["id"]: ((raw.get(a["id"]) or {}).get("platform_published_at") or {}).get("wordpress") or "" for a in app_list}
+        return [a for a in app_list if stored.get(a["id"]) and stored[a["id"]][:16].replace(" ", "T") <= now]
+    WP_LIST_NOTES.pop(channel, None)
+    out = []
+    for p in posts:
+        url = (p.get("link") or "").strip()
+        if not url:
+            continue
+        norm = normalize_url(url)
+        app = by_norm.get(norm) or {}
+        title = html.unescape(((p.get("title") or {}).get("rendered") or "").strip()) or app.get("title") or url
+        out.append({
+            "id": app.get("id") or f"wp{p.get('id')}", "channel": channel, "title": title, "url": url, "norm": norm,
+            "published_at": (p.get("date") or "")[:10] or None, "keyword": app.get("keyword") or "",
+            "cluster_seed": app.get("cluster_seed") or "",
         })
     return out
 
@@ -278,22 +370,31 @@ def fetch_site(session, site: str, ranges: dict) -> dict:
 def fetch_all(channel_specs: dict) -> tuple[bool, str]:
     """사용자가 "지금 가져오기"를 눌렀을 때만 호출됩니다. 성공하면 perf_cache.json을 새로 쓰고
     perf_history.json에 오늘 요약을 덧붙입니다. 반환: (성공 여부, 안내 문구)."""
-    sites = {k: v for k, v in site_urls().items() if v}
-    if not sites:
-        return False, "사이트 주소(GSC_SITE_LONGTERM / GSC_SITE_SSANSEGAE)가 .env에 없습니다"
     try:
         session = _new_session()
+        resolved = resolve_sites([a["site"] for a in list_accessible_sites(session)])
         ranges = date_ranges()
-        data = {k: fetch_site(session, site, ranges) for k, site in sites.items()}
+        data = {k: fetch_site(session, site, ranges) for k, site in resolved.items() if site}
     except GscError as e:
         return False, str(e)
+    no_access = [k for k, site in resolved.items() if not site]
+    if not data:
+        return False, f"{NO_ACCESS_NOTE} — 연결된 구글 계정에 화면의 사이트 속성이 하나도 없습니다"
+    old = load_cache() or {}
+    # 화면에서 뺀 사이트(W싼세계 등)의 지난 기록은 지우지 않고 그대로 둡니다
+    sites = dict(old.get("sites") or {}) if old.get("mode") == "real" else {}
+    sites.update({k: {"site": None, "pages": {}, "no_access": True} for k in no_access})
+    sites.update(data)
     cache = {"mode": "real", "fetched_at": datetime.datetime.now().isoformat(timespec="seconds"),
-             "ranges": ranges, "sites": data}
+             "ranges": ranges, "sites": sites}
     _write_json_atomic(CACHE_FILE, cache)
     view = build_view(cache, load_all_articles(channel_specs))
     _append_history(cache, view)
     n_pages = sum(len(s["pages"]) for s in data.values())
-    return True, f"가져왔습니다 — 서치콘솔 페이지 {n_pages}개 ({ranges['cur'][0]} ~ {ranges['cur'][1]})"
+    msg = f"가져왔습니다 — 서치콘솔 페이지 {n_pages}개 ({ranges['cur'][0]} ~ {ranges['cur'][1]})"
+    if no_access:
+        msg += f" · {NO_ACCESS_NOTE}: " + ", ".join(SITE_LABELS[k] for k in no_access)
+    return True, msg
 
 
 def _append_history(cache: dict, view: dict) -> None:
@@ -332,28 +433,29 @@ def test_connection(channel_specs: dict) -> dict:
         accessible = list_accessible_sites(session)
         ranges = date_ranges()
         articles = load_all_articles(channel_specs)
+        names = [a["site"] for a in accessible]
+        resolved = resolve_sites(names)
         for key, configured in site_urls().items():
+            n_art = sum(len(lst) for ch, lst in articles.items() if CHANNEL_SITE[ch] == key)
             entry = {"key": key, "label": SITE_LABELS[key], "configured": configured, "format_ok": False,
                      "suggest": "", "pages": None, "linked": None, "unlinked": None, "unlinked_examples": [],
-                     "note": ""}
+                     "note": "", "no_access": False, "articles": n_art, "use": resolved.get(key)}
             result["sites"].append(entry)
-            if not configured:
-                entry["note"] = ".env에 사이트 주소가 비어 있습니다"
+            use = resolved.get(key)
+            if not use:
+                entry["no_access"] = True
+                entry["note"] = (f"{NO_ACCESS_NOTE} — 연결된 구글 계정(로봇 계정)에 {SITE_HOSTS[key]} 속성이 없습니다"
+                                 "(서치콘솔 '사용자 및 권한'에 로봇 계정 추가 필요)")
                 continue
-            names = [a["site"] for a in accessible]
-            if configured in names:
+            if configured and configured == use:
                 entry["format_ok"] = True
-                use = configured
+            elif configured:
+                entry["suggest"] = use
+                entry["note"] = f"이 형식은 맞지 않습니다. 이 계정이 가진 형식 '{use}' 로 대신 씁니다 (.env를 이걸로 바꿔도 됩니다)"
             else:
-                same_host = [n for n in names if _host_of(n) == _host_of(configured)]
-                if same_host:
-                    use = same_host[0]
-                    entry["suggest"] = use
-                    entry["note"] = f"이 형식은 맞지 않습니다. 이 서비스 계정이 가진 형식은 '{use}' 입니다 (.env를 이걸로 바꾸세요)"
-                else:
-                    entry["note"] = "이 서비스 계정에 이 사이트의 권한이 없습니다(서치콘솔 '사용자 및 권한'에 서비스 계정 추가 필요)"
-                    entry["accessible"] = names
-                    continue
+                entry["format_ok"] = True
+                entry["configured"] = use
+                entry["note"] = "연결된 계정의 속성 목록에서 자동으로 찾았습니다"
             rows = _query_rows(session, use, *ranges["cur"], ["page"])
             pages = _merge_page_rows(rows)
             mine = {a["norm"] for ch, lst in articles.items() if CHANNEL_SITE[ch] == key for a in lst}
@@ -473,20 +575,23 @@ def run_index_check(channel_specs: dict, today: datetime.date | None = None, sle
     import time
     sleep = sleep or time.sleep
     today = today or datetime.date.today()
-    sites = site_urls()
-    done = load_index()
+    try:
+        session = _new_session()
+        sites = resolve_sites([a["site"] for a in list_accessible_sites(session)])
+    except GscError as e:
+        return False, str(e)
+    done = load_index()  # 화면에서 뺀 채널의 지난 결과도 그대로 두고 덧붙여 저장합니다
     cache = load_cache()  # 읽기만 — ①번 주소 찾기용
     targets = index_targets(load_all_articles(channel_specs), today)
     skipped_site = [t for t in targets if not sites.get(t["site"])]
     targets = [t for t in targets if sites.get(t["site"])]
     if not targets:
-        return False, ("확인할 글이 없어요 (공개된 글이 없거나 .env의 사이트 주소가 비어 있어요)")
+        msg = "확인할 글이 없어요 (공개된 글이 없거나 서치콘솔 권한이 없어요)"
+        if skipped_site:
+            msg += f" · {NO_ACCESS_NOTE}이라 {len(skipped_site)}개는 건너뛰었어요"
+        return False, msg
     targets.sort(key=lambda t: ((done.get(t["key"]) or {}).get("checked_at") or "", t["published_at"] or ""))
     batch, rest = targets[:INDEX_MAX_PER_RUN], max(0, len(targets) - INDEX_MAX_PER_RUN)
-    try:
-        session = _new_session()
-    except GscError as e:
-        return False, str(e)
     n_ok, n_fail, stop_msg = 0, 0, ""
     for i, t in enumerate(batch):
         if i:
@@ -509,7 +614,8 @@ def run_index_check(channel_specs: dict, today: datetime.date | None = None, sle
     if rest and not stop_msg:
         parts.append(f"한 번에 최대 {INDEX_MAX_PER_RUN}개라서 {rest}개가 남았어요 — 한 번 더 누르면 이어서 확인해요")
     if skipped_site:
-        parts.append(f"사이트 주소가 .env에 없어서 {len(skipped_site)}개는 건너뛰었어요")
+        no_sites = sorted({SITE_LABELS[t["site"]] for t in skipped_site})
+        parts.append(f"{NO_ACCESS_NOTE}이라 {len(skipped_site)}개는 건너뛰었어요({', '.join(no_sites)})")
     if stop_msg:
         parts.append("중간에 멈췄어요: " + stop_msg)
     return (not stop_msg), " · ".join(parts)
@@ -695,10 +801,10 @@ def build_view(cache: dict, articles_by_channel: dict, today: datetime.date | No
     is_mock = cache.get("mode") == "mock"
     requests = {} if is_mock else (requests or {})  # 목업에는 요청함 표시를 쓰지 않습니다
     tab_labels = dict(TABS)
-    site_items = {"longterm": [], "ssansegae": []}
+    site_items = {k: [] for k in ACTIVE_SITES}
     today = today or datetime.date.today()
     zero = {"impressions": 0, "clicks": 0, "ctr": 0.0, "position": 0.0}
-    used = {"longterm": set(), "ssansegae": set()}
+    used = {k: set() for k in ACTIVE_SITES}
     channels = {}
     for ch, _label in TABS:
         site_key = CHANNEL_SITE[ch]
@@ -770,7 +876,7 @@ def build_view(cache: dict, articles_by_channel: dict, today: datetime.date | No
             clusters = sorted(groups.values(), key=lambda g: (-g["impressions"], g["seed"]))
         channels[ch] = {"rows": rows, "summary": summary, "patterns": pattern_table(rows), "clusters": clusters}
     off_app = {}
-    for key in ("longterm", "ssansegae"):
+    for key in ACTIVE_SITES:
         pages = (cache["sites"].get(key) or {}).get("pages", {})
         lst = [{"url": unquote(p["url"]), **p["cur"]} for k, p in pages.items() if k not in used[key] and p["cur"]["impressions"] > 0]
         off_app[key] = sorted(lst, key=lambda x: -x["impressions"])
@@ -785,7 +891,11 @@ def build_view(cache: dict, articles_by_channel: dict, today: datetime.date | No
             "copy_batch": "\n".join(x["copy_url"] for x in pending[:INDEX_BATCH_COPY]),
             "copy_batch_n": min(len(pending), INDEX_BATCH_COPY),
         }
-    return {"channels": channels, "off_app": off_app, "index_sites": index_sites, "can_copy": not is_mock}
+    # 사이트별 상태: ok(가져옴) / no_access(서치콘솔 권한 없음) / not_fetched(아직 안 가져옴)
+    site_status = {k: ("no_access" if (cache["sites"].get(k) or {}).get("no_access")
+                       else "ok" if k in cache["sites"] else "not_fetched") for k in ACTIVE_SITES}
+    return {"channels": channels, "off_app": off_app, "index_sites": index_sites, "can_copy": not is_mock,
+            "site_status": site_status}
 
 
 # ─── 목업(가짜 숫자) ────────────────────────────────────────────────────────
@@ -794,7 +904,7 @@ def build_mock_cache(articles_by_channel: dict, today: datetime.date | None = No
     """실제 글 제목·URL에 가짜 숫자만 붙인 캐시. 화면 확인용이며 파일에는 저장하지 않습니다."""
     today = today or datetime.date.today()
     ranges = date_ranges(today)
-    sites = {"longterm": {"site": "(목업)", "pages": {}}, "ssansegae": {"site": "(목업)", "pages": {}}}
+    sites = {k: {"site": "(목업)", "pages": {}} for k in ACTIVE_SITES}
     suffixes = ["", " 후기", " 방법", " 추천", " 비교"]
     for ch, lst in articles_by_channel.items():
         for a in lst:
@@ -818,8 +928,7 @@ def build_mock_cache(articles_by_channel: dict, today: datetime.date | None = No
                 "prev": {"impressions": pimp, "clicks": pclk, "ctr": (pclk / pimp) if pimp else 0.0, "position": round(pos + rnd.uniform(-4, 4), 2) if pimp else 0.0},
                 "queries": sorted(qs, key=lambda x: -x["impressions"]),
             }
-    off = {"longterm": ["https://info-labs.co.kr/", "https://info-labs.co.kr/about/"],
-           "ssansegae": ["https://ssansegae.com/", "https://old-blog.tistory.com/123", "https://old-blog.tistory.com/77"]}
+    off = {k: [f"https://{SITE_HOSTS[k]}/", f"https://{SITE_HOSTS[k]}/about/"] for k in ACTIVE_SITES}
     for key, urls in off.items():
         for i, u in enumerate(urls):
             imp = 40 + i * 25

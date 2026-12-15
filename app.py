@@ -8711,11 +8711,13 @@ def target_keywords_approve_bulk():
 # ---------- 📈 성과 루프 1단계: 서치콘솔 성과 보기 (읽기 전용) ----------
 
 def _perf_specs() -> dict:
-    """성과 화면이 읽는 워드프레스 3채널의 파일 이름(읽기만 합니다)."""
-    return {
-        ch: {"articles_file": CHANNELS[ch]["articles_file"], "queue_file": CHANNELS[ch]["queue_file"]}
-        for ch, _ in perf_tracker.TABS
-    }
+    """성과 화면 탭 채널의 파일 이름(읽기만 합니다). W 칼툴은 워드프레스 공개 글 목록도 읽습니다(GET 만)."""
+    specs = {}
+    for ch, _ in perf_tracker.TABS:
+        specs[ch] = {"articles_file": CHANNELS[ch]["articles_file"], "queue_file": CHANNELS[ch]["queue_file"]}
+        if ch in perf_tracker.WP_LIST_CHANNELS:
+            specs[ch]["wp_site"] = CHANNELS[ch].get("wordpress_site") or {}
+    return specs
 
 
 def _perf_tab(raw: str) -> str:
@@ -8739,6 +8741,7 @@ def _render_performance(tab: str, test_result=None, force_mock: bool = False):
         "performance.html", tab=tab, tabs=perf_tracker.TABS, mode=mode, view=view, cache=cache, test_result=test_result,
         flash=flash, force_mock=force_mock, key_found=perf_tracker.key_available(), tag_hints=perf_tracker.TAG_HINTS,
         site_labels=perf_tracker.SITE_LABELS, channel_site=perf_tracker.CHANNEL_SITE, T=perf_tracker,
+        wp_notes=dict(perf_tracker.WP_LIST_NOTES),
     )
 
 

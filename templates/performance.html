@@ -105,8 +105,8 @@
       {% if test_result.error %}❌ {{ test_result.error }}{% else %}✅ 키 파일 인증 성공{% endif %}
       {% for s in test_result.sites %}
       <div style="margin-top:8px;">
-        <b>{{ s.label }}</b> — 설정값 <code>{{ s.configured or '(비어 있음)' }}</code>
-        {% if s.format_ok %}✅ 형식 맞음{% elif s.suggest %}⚠ {{ s.note }}{% else %}❌ {{ s.note }}{% endif %}
+        <b>{{ s.label }}</b> — {% if s.no_access %}<code>{{ s.configured or '(자동 찾기)' }}</code>{% else %}쓰는 속성 <code>{{ s.use or s.configured }}</code>{% endif %}{% if s.articles is defined %} · 앱 글 {{ s.articles }}편{% endif %}
+        {% if s.no_access %}❌ {{ s.note }}{% elif s.format_ok %}✅ 형식 맞음{% if s.note %} ({{ s.note }}){% endif %}{% elif s.suggest %}⚠ {{ s.note }}{% else %}❌ {{ s.note }}{% endif %}
         {% if s.pages is not none %}<br>· 서치콘솔 페이지 수 <b>{{ s.pages }}</b> / 앱 글과 연결된 수 <b>{{ s.linked }}</b> / 연결 안 된 주소 <b>{{ s.unlinked }}</b>
         {% if s.unlinked_examples %}<br>· 연결 안 된 주소 예시 (앱 밖 페이지):
         <ul style="margin:4px 0 0 18px; padding:0;">{% for u in s.unlinked_examples %}<li>{{ u }}</li>{% endfor %}</ul>{% endif %}{% endif %}
@@ -116,8 +116,14 @@
     {% endif %}
 
     <div class="tabs">
-      {% for ch, label in tabs %}<a class="{{ 'active' if ch == tab else '' }}" href="/performance?tab={{ ch }}{{ '&mock=1' if force_mock else '' }}">{{ label }}</a>{% endfor %}
+      {% for ch, label in tabs %}<a class="{{ 'active' if ch == tab else '' }}" href="/performance?tab={{ ch }}{{ '&mock=1' if force_mock else '' }}">{{ label }}{% if view and view.site_status[channel_site[ch]] == 'no_access' %} <span style="color:#f87171;font-size:11.5px;">(서치콘솔 권한 없음)</span>{% endif %}</a>{% endfor %}
     </div>
+    {% if wp_notes.get(tab) %}<div class="notes bad">⚠ {{ wp_notes[tab] }}</div>{% endif %}
+    {% if view and view.site_status[channel_site[tab]] == 'no_access' %}
+    <div class="notes bad">❌ <b>서치콘솔 권한 없음</b> — 연결된 구글 계정(로봇 계정)에 {{ site_labels[channel_site[tab]] }} 속성이 없어서 노출·클릭·색인 상태를 가져오지 못해요. 서치콘솔 '설정 → 사용자 및 권한'에 로봇 계정을 추가하면 다음 "지금 가져오기"부터 채워져요. 아래 글 목록은 앱(또는 워드프레스) 기록이에요.</div>
+    {% elif view and view.site_status[channel_site[tab]] == 'not_fetched' and mode == 'real' %}
+    <div class="notes">이 사이트는 아직 서치콘솔에서 가져온 적이 없어요. 위의 <b>"지금 가져오기"</b>를 눌러 주세요.</div>
+    {% endif %}
 
     {% if mode == 'empty' %}
     <div class="notes">아직 서치콘솔에서 숫자를 가져온 적이 없어요. 위의 <b>"지금 가져오기"</b>를 눌러 주세요. (먼저 "연결 테스트"로 사이트 주소 형식을 확인할 수 있어요.)</div>
@@ -140,7 +146,7 @@
     </div>
 
     {% macro md(d) %}{{ d[5:7]|int }}/{{ d[8:10]|int }}{% endmacro %}
-    {% for skey in ['longterm', 'ssansegae'] %}
+    {% for skey in T.ACTIVE_SITES %}
     {% set sg = view.index_sites[skey] %}
     {% if sg.total %}
     <details class="needs needsite" id="needs-{{ skey }}" {{ 'open' if skey == channel_site[tab] else '' }}>
