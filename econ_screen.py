@@ -628,3 +628,21 @@ def generate_one(article_id: str, raw: str, n: int) -> tuple[bool, str]:
         return False, "OpenAI 키가 없어 그림을 만들지 않았어요(목업 모드)"
     open(path + ".ai", "w").close()
     return True, f"{n}번 그림({im['expr']})을 만들었어요"
+
+
+def generate_missing(article_id: str, raw: str) -> tuple[int, list[str]]:
+    """그림 일괄 만들기: 아직 AI 로 안 만든 칸만 차례로 1장씩 만든다(이미 만든 칸은 돈 들지 않게 건너뜀).
+    모든 칸이 이미 만들어졌으면 아무것도 안 한다 — 다시 뽑을 칸은 칸별 '다시 만들기'로."""
+    info = slot_list(article_id, raw)
+    made, errors = 0, []
+    for s in info["slots"]:
+        if s["ai"]:
+            continue
+        ok, msg = generate_one(article_id, raw, s["n"])
+        if ok:
+            made += 1
+        else:
+            errors.append(f"{s['n']}번: {msg}")
+            if "목업" in msg:
+                break
+    return made, errors

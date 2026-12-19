@@ -1639,6 +1639,19 @@ def edit_article(article_id):
     )
 
 
+@app.route("/article/<article_id>/econ-images-all", methods=["POST"])
+def econ_generate_all(article_id):
+    """N경제캐기: 그림 일괄 만들기 — 아직 안 만든 칸만 차례로(유료, 칸마다 1장)."""
+    if get_active_channel_id() != ECON_CHANNEL:
+        return redirect(url_for("edit_article", article_id=article_id))
+    article = get_article(article_id)
+    made, errors = econ_screen.generate_missing(article_id, article["platform_raw"].get("naver", ""))
+    msg = f"{made}장을 만들었어요" + (" · " + " / ".join(errors) if errors else "")
+    if not made and not errors:
+        msg = "새로 만들 칸이 없어요(모두 만들어져 있음). 다시 뽑을 칸은 칸별 '다시 만들기'를 눌러 주세요"
+    return redirect(url_for("edit_article", article_id=article_id, econ_msg=("!" if errors else "") + msg) + "#econ-images")
+
+
 @app.route("/article/<article_id>/econ-image/<int:n>", methods=["POST"])
 def econ_generate_image(article_id, n):
     """N경제캐기: 그림 칸 n 을 OpenAI 그림 API 로 1장 만든다(유료, 버튼을 누를 때만). 다른 채널에서는 아무것도 안 함."""
