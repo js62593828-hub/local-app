@@ -27,7 +27,7 @@ class T(unittest.TestCase):
         salim_upload.load_time_table = self._orig
 
     def _order(self, items, arts=None):
-        return [e["keyword"] for s in A.group_by_cluster_by_seed(A._sort_by_publish_date(items, arts or {})) for e in s["entries"]]
+        return [e["keyword"] for s in A._salim_sections(A._sort_by_publish_date(items, arts or {}), arts or {}) for e in s["entries"]]
 
     def test_same_day_four_mixed(self):
         # 같은 날 4편이 섞여 들어와도 07·11·15·19 순(카드 시각과 같은 값)
@@ -40,6 +40,12 @@ class T(unittest.TestCase):
         items = [_it("예비", ""), _it("z", "2026-12-14"), _it("시각없음", "2026-12-14"), _it("y", "2026-12-14", seed="S"),
                  _it("x", "2026-12-14"), _it("가", "2026-12-21", seed="S")]
         self.assertEqual(self._order(items), ["x", "y", "가", "z", "시각없음", "예비"])
+
+    def test_undated_leaves_cluster(self):
+        # 날짜 없는 글은 같은 묶음이어도 맨 뒤(예비끼리는 다시 묶음)
+        items = [_it("x", "2026-12-14", seed="S"), _it("예비1", "", seed="S"), _it("y", "2026-12-14"), _it("예비2", "", seed="S")]
+        secs = A._salim_sections(A._sort_by_publish_date(items, {}), {})
+        self.assertEqual([[e["keyword"] for e in s["entries"]] for s in secs], [["x"], ["y"], ["예비1", "예비2"]])
 
     def test_scheduled_time_fallback(self):
         # 표에 없으면 글 데이터 예약 시각("7:00"도 두 자리로 맞춰 비교)

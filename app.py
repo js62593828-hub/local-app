@@ -575,6 +575,18 @@ def _sort_by_publish_date(items: list[dict], articles_data: dict | None = None) 
     return [it for _, it in sorted(enumerate(items), key=key)]
 
 
+def _salim_sections(items: list[dict], articles_data: dict | None = None) -> list[dict]:
+    """N살림노트 대시보드 묶음(표시만): 이미 정렬된 글 중 날짜 있는 글을 묶고, 날짜 없는 글(예비 등)은 같은 묶음이어도 빼서 맨 뒤에 따로 묶는다.
+    날짜 판단은 정렬·카드와 같은 salim_upload.publish_slot."""
+    articles_data = articles_data or {}
+    table = salim_upload.load_time_table()
+    dated, undated = [], []
+    for it in items:
+        ok = salim_upload.publish_slot(it, articles_data.get(it.get("id")) or {}, table)["ok"]
+        (dated if ok else undated).append(it)
+    return group_by_cluster_by_seed(dated) + group_by_cluster_by_seed(undated)
+
+
 def _sort_radar_by_publish(items: list[dict], articles_data: dict, queue: list) -> list[dict]:
     """N데스크피커 대시보드 정렬(표시만): ① 발행 날짜(저장한 날짜 > 계획 날짜) ② 발행 시각(저장한 시각 > 기본 시간표, ③ 화면과 같음,
     시각 없는 글은 그날 맨 뒤) ③ 지금 순서. 날짜 없는 글은 맨 아래."""
@@ -1033,10 +1045,10 @@ def index():
 
     approved_count = sum(1 for i in week_items if i["approved"])
     if active_channel_id == "naver_tips":
-        # 화면 표시 순서만 (N살림노트 전용): 발행일 → 예약 시각(없으면 그날 뒤) → plan 파일 순서. 묶음은 그 안 가장 이른 글 자리.
-        # 승인 묶음 앞으로 올리기는 하지 않습니다(발행 예정 순서 그대로). 파일은 바꾸지 않습니다.
+        # 화면 표시 순서만 (N살림노트 전용): 발행일 → 그날 시각(카드와 같은 값, 없으면 그날 뒤) → plan 파일 순서. 묶음은 그 안 가장 이른 글 자리.
+        # 날짜 없는 글은 묶음에서 빼서 맨 뒤(2026-12-19). 승인 묶음 앞으로 올리기는 하지 않습니다. 파일은 바꾸지 않습니다.
         week_items = _sort_by_publish_date(week_items, articles_data)
-        sections = group_by_cluster_by_seed(week_items)
+        sections = _salim_sections(week_items, articles_data)
     elif active_channel_id == "radar_naver":
         # 화면 표시 순서만 (N데스크피커 전용, 2026-12-14 사용자 요청): 발행 날짜 → 발행 시각(③ 화면과 같은 값). 승인 묶음 앞으로 올리기 없음. 파일은 안 바꿈.
         week_items = _sort_radar_by_publish(week_items, articles_data, queue)
