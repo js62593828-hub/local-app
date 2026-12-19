@@ -220,7 +220,7 @@ CHANNELS = {
         "platforms": ["naver"],
         "queue_builder": "econ",  # 새 값 — "shopping"·"naver_tips"·"wp_tips" 분기에 안 걸립니다(숍글·쇼핑커넥트 문구 없음).
         "ready": True,
-        "note": "경제 숫자 글(공식 통계 + '근데' 반전, 10단계). 썸네일 1장 + 감자쿤 캐릭터 4장. 발행은 수동 붙여넣기. 규칙: tools/econ_rules.md",
+        "note": "경제 숫자 글(홈판 전략 확정 규칙: 10단계, 1,500~2,500자, 출처 2회). 썸네일 1 + 표 그림 1 + 감자쿤 4장. 발행은 수동 붙여넣기. 규칙: tools/econ_rules.md",
     },
     "worktools_wp": {  # 업무도구 블로그(2026-12-08 메뉴 열림). 도메인이 정해지면 wordpress_site 를 채운다.
         "label": "W 칼툴",

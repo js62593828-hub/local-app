@@ -1,3 +1,8 @@
+**완료: N경제캐기 홈판 전략 확정 규칙 반영 (12/19, PC TK-X1e, 프로젝트 스레드)** — 규칙 tools/econ_rules.md(원고·제목/썸네일·소재/발행).
+- 검사(econ_screen.check_draft, tools/econ_check.py): 제목 앞 10자 안 타깃·돈 키워드·공식 꼬리, 본문 1,500~2,500자, 첫 세 문장 숫자, 출처 2회(2번째 문단 + [출처] 목록), 사투리·맺음 인사 없음, 표정 4장 자리(놀람 와.. 뒤·계산기 흠...·울음 게다가 뒤·흐뭇 개인적으로는 옆), 표 1개, [타깃]·[포맷]·[태그 5~10], 썸네일 8~12자, 폴더 검사 시 같은 타깃 연속.
+- 썸네일 틀 바꿈: 검정 테두리·회색 배경·빨간 글자 흰 외곽선·구석 감자쿤 얼굴. [표] 표시 → 표 그림 1장. 최종본 끝에 출처 목록. 샘플 원고 1,519자로 다시 씀(위반 0). 시험 데이터 지움.
+- 이어갈 것: 앱 껐다 켜기. 데이터랩은 2027-06-30 전에 NAVER API HUB 키로.
+
 **완료: 경제 블로그 'N경제캐기'(econ_naver, 감자쿤의 경제 캐기) 5번째 메뉴 추가 (12/19, PC TK-X1e, 프로젝트 스레드)** — 사이드바 N데스크피커 아래. 네이버·수동 붙여넣기, 같은 네이버 키워드 API·OpenAI 키 그대로(새 키 없음).
 - 새 파일: econ_screen.py(원고 표시 읽기·검사·썸네일·캐릭터 그림·최종본 HTML), tools/econ_rules.md(사투리 없음), tools/econ_check.py, tools/econ_sample_draft.md, .claude/agents/econ-writer.md, static/econ/character/(감자쿤 표정 6장), 빈 데이터 content_queue_econ_naver.json·articles_econ_naver.json
 - app.py: CHANNELS·MANUAL_KEYWORD_CHANNELS·ECON_CHANNEL, generate_final 에 econ 새 가지만(다른 채널 분기 그대로). 사이드바·index.html 목록에 추가.

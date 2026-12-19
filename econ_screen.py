@@ -1,17 +1,23 @@
 # -*- coding: utf-8 -*-
-"""N경제캐기(econ_naver, 블로그 '감자쿤의 경제 캐기') 전용: 원고 표시 읽기·검사·썸네일·캐릭터 그림·최종본 HTML.
+"""N경제캐기(econ_naver, 블로그 '감자쿤의 경제 캐기') 전용: 원고 표시 읽기·검사·썸네일·표 그림·캐릭터 그림·최종본 HTML.
 
 다른 채널 코드는 건드리지 않는 새 파일입니다. app.py 는 econ_naver 일 때만 이 모듈을 부릅니다.
-규칙 원문: tools/econ_rules.md
+규칙 원문: tools/econ_rules.md (홈판 전략 확정 2026-12-19: 원고·제목/썸네일·소재/발행 규칙)
 
 원고 표시(한 줄 맨 앞):
-  [썸네일] 20대 순자산 / 1년새 22%↓ / ㄷㄷ;;     → 썸네일 문구 2~3줄 ('/' 로 나눔). 본문에는 안 나감
+  [타깃] 사회초년생 20대 가구주                  → 기획 메모(본문에 안 나감). 글마다 타깃 한 명
+  [포맷] 충격 통계형                             → 계급표형·충격 통계형·비교·순위형·생활 계산형 중 하나
+  [태그] 20대순자산, 가계금융복지조사, …          → 태그 5~10개(쉼표)
+  [썸네일] 20대 순자산 ㄷㄷ                       → 썸네일 글자 8~12자 ('/' 로 두 줄 가능)
   [훅] 20대 가구 순자산이 ...                    → 빨간 굵은 글씨 + 노란 형광펜 (첫 줄)
-  [이미지:놀람] 통장을 펼쳐 든 감자쿤 | PROP: holding an open bank passbook
-                                                  → 캐릭터 그림 자리 (놀람·자신감·계산기·울음·흐뭇)
+  [이미지:놀람] 장면 설명 | PROP: 영어 소품 문장   → 감자쿤 그림 자리 (놀람·계산기·울음·흐뭇, 필요하면 자신감)
+  [표] 표 제목                                   → 아래 '| 항목 | 값' 줄들을 표 그림 1장으로 (끝은 [/표])
+  | 29세 이하 | 8,417만 원                       → 맨 앞에 * 를 붙이면(| *29세 이하 | …) 그 줄을 빨갛게 강조
+  [/표]
   [노랑] 문장 / [하늘] 문장 / [분홍] 문장          → 굵게 + 그 색 형광펜
-  [파랑] 문장                                     → 파란 굵은 글씨 (9단계 결론 핵심 문구)
+  [파랑] 문장                                     → 파란 굵은 글씨
   문장 안 {빨강:8,417만 원} / {파랑:7배}           → 그 부분만 색 굵은 글씨
+  [출처]                                          → 이 아래는 글 끝 출처 목록(최종본 맨 끝에 작은 글씨로 나감)
   빈 줄                                           → 문단 사이 빈 줄
 """
 from __future__ import annotations
@@ -27,6 +33,7 @@ CHANNEL = "econ_naver"
 CHAR_DIR = os.path.join(BASE_DIR, "static", "econ", "character")
 OUT_ROOT_REL = "static/generated/경제캐기"  # 글마다 하위 폴더(글 id). 화면 주소는 /static/generated/경제캐기/<id>/…
 FONT_BOLD = os.path.join(BASE_DIR, "fonts", "Pretendard-ExtraBold.otf")
+FONT_MED = os.path.join(BASE_DIR, "fonts", "Pretendard-Medium.otf")
 
 # 표정 이름 → 기본 그림 파일 (캐릭터 시트 샘플 6장)
 EXPRESSIONS = {
@@ -60,30 +67,58 @@ BLUE = "#1f5fd6"
 HL = {"노랑": "#fff27a", "하늘": "#bfe9ff", "분홍": "#ffd3e6"}
 P_STYLE = "margin:0; line-height:1.9; font-size:16px;"
 
-# 검사용
+# ---------------------------------------------------------------- 확정 규칙 값 (tools/econ_rules.md 와 같이 고친다)
+FORMATS = ["계급표형", "충격 통계형", "비교·순위형", "생활 계산형"]
+BODY_MIN, BODY_MAX = 1500, 2500
+TITLE_HEAD = 10  # 타깃·돈 키워드가 이 글자 안에서 시작해야 함
+TITLE_ENDINGS = ["이정도였나", "이 정도였나", "보니", "계산해보니", "계산해 보니"]
+TITLE_TARGET_WORDS = ["대", "사회초년생", "초년생", "직장인", "공무원", "부부", "맞벌이", "신혼", "가구", "가장", "은퇴", "퇴직",
+                      "자영업", "사장", "취준생", "신입", "청년", "중년", "노인", "주부", "대기업", "중소기업", "급", "세대",
+                      "엄마", "아빠", "부모", "강원도", "서울", "지방", "남자", "여자", "1인"]
+TITLE_MONEY_WORDS = ["월급", "연봉", "순자산", "자산", "소득", "실수령", "이자", "적금", "예금", "대출", "빚", "부채", "집값", "전세",
+                     "월세", "물가", "연금", "세금", "용돈", "생활비", "금리", "저축", "통장", "성과급", "퇴직금", "임금", "시급",
+                     "최저임금", "보험료", "관리비", "축의금", "재산"]
+THUMB_MIN, THUMB_MAX = 8, 12  # 썸네일 글자 수(띄어쓰기 포함, '/' 뺌)
+TAGS_MIN, TAGS_MAX = 5, 10
 SIGNALS = ["와..", "솔직히", "근데", "흠...", "게다가", "그렇다고", "개인적으로는"]
-DIALECT_PATTERNS = [r"드래요", r"드래\b", r"(^|\s)마카(\s|$)", r"우째", r"하이소", r"아이가"]
+DIALECT_PATTERNS = [r"드래요", r"드래\b", r"(^|\s)마카(\s|$)", r"우째", r"하이소", r"아이가", r"했드래", r"그래유", r"했슈"]
+SIGNOFF_PATTERNS = [r"감사합니다", r"고맙습니다", r"다음에\s*또", r"또\s*만나", r"구독", r"이웃\s*추가", r"좋은\s*하루", r"오늘도\s*감자쿤",
+                    r"캐\s*온\s*경제", r"안녕히", r"그럼\s*이만", r"빠이", r"댓글\s*(남겨|부탁)", r"공감\s*부탁"]
+SOURCE_ORGS = ["국가데이터처", "통계청", "KOSIS", "한국은행", "ECOS", "금융감독원", "금융위원회", "고용노동부", "국세청", "기획재정부",
+               "재정경제부", "국토교통부", "보건복지부", "한국부동산원", "인사혁신처", "국민연금", "건강보험", "중소벤처기업",
+               "행정안전부", "산업통상", "농림축산", "KAMIS", "한국노동연구원", "KDI", "한국개발연구원", "공정거래위원회", "정부", "공시"]
+SOURCE_WORDS = ["조사", "통계", "자료", "발표", "보고서", "연보", "지표", "공시", "숫자다"]
 BANNED_PHRASES = ["결론적으로", "정리하자면", "알아보겠습니다", "여러분", "요약하면"]
-EMOJI_RE = re.compile("[\U0001F300-\U0001FAFF☀-➿]")
+EMOJI_RE = re.compile("[\U0001F300-\U0001FAFF\u2600-\u27BF]")
 
-_LINE_TAG = re.compile(r"^\[(썸네일|훅|노랑|하늘|분홍|파랑|이미지\s*[:：]\s*[^\]]+)\]\s*(.*)$")
+_LINE_TAG = re.compile(r"^\[(타깃|포맷|태그|썸네일|훅|노랑|하늘|분홍|파랑|표|이미지\s*[:：]\s*[^\]]+)\]\s*(.*)$")
 _INLINE = re.compile(r"\{(빨강|파랑)\s*[:：]\s*([^}]+)\}")
+_SENT_SPLIT = re.compile(r"(?<=[.?!])\s+")
 
 
 # ---------------------------------------------------------------- 원고 읽기
 def parse_draft(raw: str) -> dict:
     """원고(제목 줄은 이미 뺀 본문)를 블록 목록으로 바꿉니다."""
-    blocks, thumb, images = [], [], []
-    sources = []
-    in_memo = False
+    blocks, thumb, images, tables, sources = [], [], [], [], []
+    meta = {"타깃": "", "포맷": "", "태그": []}
+    in_src, table = False, None
     for line in (raw or "").replace("\r\n", "\n").split("\n"):
         s = line.strip()
         if s.startswith("[메모]") or s.startswith("[출처]"):
-            in_memo = True  # 이 아래는 편집 메모·출처: 본문에 안 나감
+            in_src = True  # 이 아래는 글 끝 출처 목록
             continue
-        if in_memo:
+        if in_src:
             if s:
                 sources.append(s)
+            continue
+        if table is not None:  # [표] … [/표]
+            if s.startswith("[/표]"):
+                table = None
+            elif s.startswith("|"):
+                cells = [c.strip() for c in s.strip("|").split("|")]
+                if len(cells) >= 2:
+                    hi = cells[0].startswith("*")
+                    table["rows"].append({"label": cells[0].lstrip("*").strip(), "value": cells[1], "hi": hi})
             continue
         if not s:
             if blocks and blocks[-1]["type"] != "gap":
@@ -96,6 +131,16 @@ def parse_draft(raw: str) -> dict:
         tag, rest = m.group(1), m.group(2).strip()
         if tag == "썸네일":
             thumb = [x.strip() for x in rest.split("/") if x.strip()]
+        elif tag == "타깃":
+            meta["타깃"] = rest
+        elif tag == "포맷":
+            meta["포맷"] = rest
+        elif tag == "태그":
+            meta["태그"] = [t.strip().lstrip("#") for t in re.split(r"[,，]", rest) if t.strip()]
+        elif tag == "표":
+            table = {"type": "table", "title": rest, "rows": [], "n": len(tables) + 1}
+            tables.append(table)
+            blocks.append(table)
         elif tag.startswith("이미지"):
             expr = re.split(r"[:：]", tag, 1)[1].strip().replace(" ", "")
             scene, prop = rest, ""
@@ -109,45 +154,105 @@ def parse_draft(raw: str) -> dict:
             blocks.append({"type": "p", "text": rest, "style": tag})
     while blocks and blocks[-1]["type"] == "gap":
         blocks.pop()
-    return {"blocks": blocks, "thumbnail": thumb, "images": images, "sources": sources}
+    return {"blocks": blocks, "thumbnail": thumb, "images": images, "tables": tables, "sources": sources, "meta": meta}
+
+
+def _clean(text: str) -> str:
+    return _INLINE.sub(lambda m: m.group(2), text)
 
 
 def plain_text(raw: str) -> str:
-    """검사용: 표시·서식을 뺀 본문 글자만."""
-    out = []
-    for b in parse_draft(raw)["blocks"]:
+    """검사용: 표시·서식·표·출처를 뺀 본문 글자만."""
+    return "\n".join(_clean(b["text"]) for b in parse_draft(raw)["blocks"] if b["type"] == "p")
+
+
+def _paragraphs(blocks: list[dict]) -> list[list[dict]]:
+    """빈 줄·그림·표로 나뉜 본문 문단(글 줄 묶음)."""
+    paras, cur = [], []
+    for b in blocks:
         if b["type"] == "p":
-            out.append(_INLINE.sub(lambda m: m.group(2), b["text"]))
-    return "\n".join(out)
+            cur.append(b)
+        elif cur:
+            paras.append(cur)
+            cur = []
+    if cur:
+        paras.append(cur)
+    return paras
+
+
+def _has_source(text: str) -> bool:
+    return any(o in text for o in SOURCE_ORGS) and any(w in text for w in SOURCE_WORDS)
+
+
+def _starts_within(title: str, words: list[str], limit: int) -> str:
+    for w in words:
+        i = title.find(w)
+        if 0 <= i < limit:
+            return w
+    return ""
 
 
 # ---------------------------------------------------------------- 검사
 def check_draft(title: str, raw: str) -> list[str]:
-    """규칙 위반 목록(없으면 빈 목록). 원고 작가·앱 화면이 같이 씁니다."""
+    """확정 규칙 위반 목록(없으면 빈 목록). 원고 작가(tools/econ_check.py)·앱 최종본이 같이 씁니다."""
     probs: list[str] = []
     d = parse_draft(raw)
+    blocks = d["blocks"]
     body = plain_text(raw)
+    lines = [ln for ln in body.split("\n") if ln.strip()]
+
+    # 기획 메모
+    if not d["meta"]["타깃"]:
+        probs.append("[타깃] 줄이 없음 (글마다 타깃 한 명을 한 줄로)")
+    if d["meta"]["포맷"] not in FORMATS:
+        probs.append(f"[포맷] '{d['meta']['포맷']}' (계급표형·충격 통계형·비교·순위형·생활 계산형 중 하나)")
+    nt = len(d["meta"]["태그"])
+    if not (TAGS_MIN <= nt <= TAGS_MAX):
+        probs.append(f"[태그] {nt}개 ({TAGS_MIN}~{TAGS_MAX}개)")
+
+    # 분량
     n = len(body.replace("\n", ""))
-    if not (900 <= n <= 1400):
-        probs.append(f"본문 글자 수 {n}자 (공백 포함 1,000~1,300자 권장, 900~1,400 밖)")
+    if not (BODY_MIN <= n <= BODY_MAX):
+        probs.append(f"본문 글자 수 {n}자 (공백 포함 {BODY_MIN:,}~{BODY_MAX:,}자)")
+
+    # 제목
     if not title:
         probs.append("제목 없음")
-    elif not re.search(r"ㄷㄷ", title):
-        probs.append("제목 끝 'ㄷㄷ' 꼬리가 없음")
-    if title and "," not in title:
-        probs.append("제목 맨 앞 '타깃,' 이 없음 (예: '20대 가구, …')")
+    else:
+        if not _starts_within(title, TITLE_TARGET_WORDS, TITLE_HEAD):
+            probs.append(f"제목 앞 {TITLE_HEAD}자 안에 타깃(20대·공무원·40대 가장 등)이 없음")
+        if not _starts_within(title, TITLE_MONEY_WORDS, TITLE_HEAD):
+            probs.append(f"제목 앞 {TITLE_HEAD}자 안에 돈 키워드(월급·순자산·대출·집값·연금·생활비 등)가 없음")
+        if "," not in title[:TITLE_HEAD + 2]:
+            probs.append("제목 공식 '[타깃], [돈 키워드] …' 의 쉼표가 없음")
+        if not any(e in title for e in TITLE_ENDINGS):
+            probs.append("제목에 '이정도였나 / 보니 / 계산해보니' 가 없음")
+        if not re.search(r"ㄷㄷ;;\s*$", title):
+            probs.append("제목 끝이 'ㄷㄷ;;' 가 아님")
+
+    # 썸네일
+    tlen = len(" ".join(d["thumbnail"]))
     if not d["thumbnail"]:
         probs.append("[썸네일] 줄이 없음")
-    elif not (2 <= len(d["thumbnail"]) <= 3):
-        probs.append(f"썸네일 문구 {len(d['thumbnail'])}줄 (2~3줄)")
-    if len(d["images"]) != 4:
-        probs.append(f"캐릭터 그림 {len(d['images'])}장 (4장)")
-    for im in d["images"]:
-        if im["expr"] not in EXPRESSIONS or im["expr"] == "기본":
-            probs.append(f"모르는 표정 '{im['expr']}' (놀람·자신감·계산기·울음·흐뭇)")
-    first = next((b for b in d["blocks"] if b["type"] == "p"), None)
+    elif not (THUMB_MIN <= tlen <= THUMB_MAX):
+        probs.append(f"썸네일 글자 {tlen}자 ({THUMB_MIN}~{THUMB_MAX}자, 핵심 숫자나 타깃 한 단어만)")
+
+    # 첫 줄·첫 세 문장
+    first = next((b for b in blocks if b["type"] == "p"), None)
     if not first or first.get("style") != "훅":
         probs.append("본문 첫 줄이 [훅] 이 아님")
+    first3 = _SENT_SPLIT.split(" ".join(lines[:3]))[:3]
+    if not re.search(r"\d", " ".join(first3)):
+        probs.append("첫 세 문장 안에 숫자가 없음 (가장 충격적인 숫자를 첫 세 문장 안에)")
+
+    # 출처 2회: 본문 2번째 문단 + 글 끝 목록
+    paras = _paragraphs(blocks)
+    second = " ".join(_clean(b["text"]) for b in paras[1]) if len(paras) > 1 else ""
+    if not _has_source(second):
+        probs.append("본문 2번째 문단에 출처(기관 + 자료명)가 없음")
+    if not d["sources"]:
+        probs.append("글 끝 [출처] 목록이 없음")
+
     # 신호어 순서
     pos = []
     for w in SIGNALS:
@@ -158,19 +263,81 @@ def check_draft(title: str, raw: str) -> list[str]:
     found = [p for p in pos if p >= 0]
     if found != sorted(found):
         probs.append("신호어 순서가 틀림 (와.. → 솔직히 → 근데 → 흠... → 게다가 → 그렇다고 → 개인적으로는)")
+    if lines and not re.search(r"까[?.]?\s*$", lines[-1]):
+        probs.append("마지막 문장이 '~지 않을까' 여운·질문이 아님")
+
+    # 표정 그림 4장 + 자리
+    if len(d["images"]) != 4:
+        probs.append(f"표정 그림 {len(d['images'])}장 (4장)")
+    for im in d["images"]:
+        if im["expr"] not in EXPRESSIONS or im["expr"] == "기본":
+            probs.append(f"모르는 표정 '{im['expr']}' (놀람·계산기·울음·흐뭇, 필요하면 자신감)")
+    probs += _check_image_places(blocks)
+
+    # 표 1개
+    if len(d["tables"]) != 1:
+        probs.append(f"표(계급표·막대 비교) {len(d['tables'])}개 (1개)")
+    for t in d["tables"]:
+        if len(t["rows"]) < 2:
+            probs.append(f"표 '{t['title']}' 줄이 {len(t['rows'])}개 (2줄 이상)")
+
+    # 말투
     for pat in DIALECT_PATTERNS:
         m = re.search(pat, body, flags=re.M)
         if m:
-            probs.append(f"사투리 표현 '{m.group(0).strip()}' (사투리는 쓰지 않음)")
+            probs.append(f"사투리 표현 '{m.group(0).strip()}' (사투리 금지)")
+    tail = "\n".join(lines[-3:])
+    for pat in SIGNOFF_PATTERNS:
+        m = re.search(pat, tail)
+        if m:
+            probs.append(f"맺음 인사 '{m.group(0)}' (고정 맺음 인사 금지)")
+            break
     for w in BANNED_PHRASES:
         if w in body:
             probs.append(f"쓰지 않는 말 '{w}'")
     if EMOJI_RE.search(body + title):
         probs.append("이모지가 있음")
-    for line in body.split("\n"):
+    for line in lines:
         if line.startswith(("#", "- ", "* ", "> ")) or re.match(r"^\d+\.\s", line):
             probs.append(f"소제목·목록·인용 표시 '{line[:20]}'")
             break
+    return probs
+
+
+def _check_image_places(blocks: list[dict]) -> list[str]:
+    """놀람은 '와..' 직후, 계산기는 '흠...' 옆, 울음은 '게다가'(나쁜 숫자) 뒤, 흐뭇은 '개인적으로는'(조건별 가이드) 옆."""
+    probs = []
+    seq = []  # (종류, 값) — 글 줄은 신호어 이름, 그림은 표정
+    for b in blocks:
+        if b["type"] == "p":
+            t = _clean(b["text"])
+            sig = next((w for w in SIGNALS if t.startswith(w)), "")
+            seq.append(("p", sig))
+        elif b["type"] == "img":
+            seq.append(("img", b["expr"].replace("계산기고민", "계산기")))
+
+    def idx_sig(w):
+        return next((i for i, (k, v) in enumerate(seq) if k == "p" and v == w), -1)
+
+    def idx_img(e):
+        return next((i for i, (k, v) in enumerate(seq) if k == "img" and v == e), -1)
+
+    def near(i, j, span):  # 그림 i 가 신호어 줄 j 의 앞뒤 span 칸 안
+        return i >= 0 and j >= 0 and abs(i - j) <= span
+
+    wa, hm, gd, gr, my = (idx_sig(w) for w in ("와..", "흠...", "게다가", "그렇다고", "개인적으로는"))
+    i = idx_img("놀람")
+    if i < 0 or wa < 0 or not (wa < i <= wa + 3):
+        probs.append("놀람 그림이 '와..' 바로 뒤에 없음")
+    i = idx_img("계산기")
+    if i >= 0 and not near(i, hm, 3):
+        probs.append("계산기 그림이 '흠...' 옆에 없음")
+    i = idx_img("울음")
+    if i < 0 or gd < 0 or not (gd < i and (gr < 0 or i < gr)):
+        probs.append("울음 그림이 '게다가'(나쁜 숫자) 뒤, '그렇다고' 앞에 없음")
+    i = idx_img("흐뭇")
+    if i < 0 or not near(i, my, 2):
+        probs.append("흐뭇 그림이 '개인적으로는'(조건별 가이드) 옆에 없음")
     return probs
 
 
@@ -180,30 +347,83 @@ def _out_dir(article_id: str) -> tuple[str, str]:
     return os.path.join(BASE_DIR, *rel.split("/")), "/" + rel
 
 
-def make_thumbnail(lines: list[str], out_path: str, size: int = 1080) -> str:
-    """홍삼과 다른 색 조합: 진남색 테두리, 연노랑 배경, 굵은 검정 글자 + 노란 외곽선. 돈 안 드는 로컬 그림."""
-    from PIL import Image, ImageDraw, ImageFont
+def _font(path: str, size: int):
+    from PIL import ImageFont
+    return ImageFont.truetype(path, size)
 
-    img = Image.new("RGB", (size, size), "#fff3b0")
+
+def _gamja_face(px: int):
+    """기본 그림에서 모자 쓴 얼굴 부분만 잘라 정사각형 px 크기로(배경은 투명 아님, 썸네일 구석용)."""
+    from PIL import Image, ImageDraw
+    im = Image.open(os.path.join(CHAR_DIR, "0_기본.png")).convert("RGBA")
+    face = im.crop((120, 150, 900, 930)).resize((px, px))
+    mask = Image.new("L", (px, px), 0)
+    ImageDraw.Draw(mask).ellipse([0, 0, px - 1, px - 1], fill=255)
+    return face, mask
+
+
+def make_thumbnail(lines: list[str], out_path: str, size: int = 1080) -> str:
+    """확정 틀: 검정 테두리 + 회색 배경 + 빨간 굵은 글자(흰 외곽선) + 구석에 작은 감자쿤 얼굴. 모든 글 같은 틀. 돈 안 드는 로컬 그림."""
+    from PIL import Image, ImageDraw
+
+    img = Image.new("RGB", (size, size), "#bfbfbf")
     d = ImageDraw.Draw(img)
     bw = int(size * 0.05)
-    d.rectangle([0, 0, size - 1, size - 1], outline="#1b2f5e", width=bw)
-    lines = [ln for ln in lines if ln][:3] or ["감자쿤의", "경제 캐기"]
-    max_w = size - bw * 2 - int(size * 0.1)
-    fsize = int(size * 0.2)
+    d.rectangle([0, 0, size - 1, size - 1], outline="#000000", width=bw)
+    lines = [ln for ln in lines if ln][:2] or ["감자쿤의 경제"]
+    if len(lines) == 1 and len(lines[0]) > 7 and " " in lines[0]:  # 한 줄이 길면 띄어쓰기에서 두 줄로
+        words = lines[0].split(" ")
+        cut = max(1, len(words) - 1)  # 마지막 낱말(보통 'ㄷㄷ')을 둘째 줄로
+        lines = [" ".join(words[:cut]), " ".join(words[cut:])]
+    max_w = size - bw * 2 - int(size * 0.12)
+    fsize = int(size * 0.22)
     while fsize > 40:
-        font = ImageFont.truetype(FONT_BOLD, fsize)
-        if all(d.textlength(ln, font=font) <= max_w for ln in lines) and fsize * 1.25 * len(lines) <= size - bw * 2 - 60:
+        font = _font(FONT_BOLD, fsize)
+        if all(d.textlength(ln, font=font) <= max_w for ln in lines) and fsize * 1.2 * len(lines) <= size * 0.62:
             break
         fsize -= 4
-    lh = int(fsize * 1.25)
-    y = (size - lh * len(lines)) // 2
-    stroke = max(4, fsize // 12)
+    lh = int(fsize * 1.2)
+    y = int(size * 0.42) - lh * len(lines) // 2
+    stroke = max(5, fsize // 11)
     for ln in lines:
         w = d.textlength(ln, font=font)
-        d.text(((size - w) / 2, y), ln, font=font, fill="#111111", stroke_width=stroke, stroke_fill="#ffd400")
+        d.text(((size - w) / 2, y), ln, font=font, fill="#ff2a12", stroke_width=stroke, stroke_fill="#ffffff")
         y += lh
+    px = int(size * 0.24)
+    face, mask = _gamja_face(px)
+    pos = (size - bw - px - int(size * 0.03), size - bw - px - int(size * 0.03))
+    d.ellipse([pos[0] - 6, pos[1] - 6, pos[0] + px + 5, pos[1] + px + 5], fill="#ffffff")
+    img.paste(face, pos, mask)
     img.save(out_path, "JPEG", quality=86)
+    return out_path
+
+
+def make_table_image(table: dict, out_path: str, width: int = 1080) -> str:
+    """'숫자는 이미지 표로 한 번 더': 계급표 모양 표 그림. * 줄은 빨갛게 강조. 그림에 숫자가 들어가니 원고 숫자 그대로만."""
+    from PIL import Image, ImageDraw
+
+    rows = table["rows"] or [{"label": "-", "value": "-", "hi": False}]
+    pad, rh, th = 48, 104, 132
+    h = pad * 2 + th + rh * len(rows)
+    img = Image.new("RGB", (width, h), "#ffffff")
+    d = ImageDraw.Draw(img)
+    d.rectangle([0, 0, width - 1, h - 1], outline="#000000", width=10)
+    tf = _font(FONT_BOLD, 50)
+    title = table["title"] or "표"
+    while d.textlength(title, font=tf) > width - pad * 2 and tf.size > 26:
+        tf = _font(FONT_BOLD, tf.size - 2)
+    d.text(((width - d.textlength(title, font=tf)) / 2, pad + 30), title, font=tf, fill="#111111")
+    y = pad + th
+    lf, vf = _font(FONT_MED, 42), _font(FONT_BOLD, 46)
+    for i, r in enumerate(rows):
+        bg = "#fff0ee" if r["hi"] else ("#f3f3f3" if i % 2 else "#ffffff")
+        d.rectangle([pad, y, width - pad, y + rh - 6], fill=bg)
+        color = "#e8261d" if r["hi"] else "#222222"
+        d.text((pad + 30, y + 26), r["label"], font=lf, fill=color)
+        vw = d.textlength(r["value"], font=vf)
+        d.text((width - pad - 30 - vw, y + 22), r["value"], font=vf, fill=color)
+        y += rh
+    img.save(out_path, "PNG", optimize=True)
     return out_path
 
 
@@ -223,32 +443,38 @@ def _ai_character(expr: str, prop: str, out_path: str) -> bool:
     return True
 
 
-def prepare_images(article_id: str, raw: str, use_ai: bool = False, redo: bool = False) -> dict:
-    """썸네일 1장 + 캐릭터 4장을 글 폴더에 번호 순서로 둡니다. 이미 있으면 그대로(redo=True 면 다시).
-    기본은 캐릭터 시트 샘플 표정 그림을 복사(돈 안 듦). use_ai=True 면 소품까지 넣어 AI 로 새로 그림."""
+def prepare_images(article_id: str, raw: str, use_ai: bool = False, redo: bool = True) -> dict:
+    """썸네일 1장 + 표 그림 + 캐릭터 4장을 글 폴더에 글 순서대로 번호 붙여 둡니다.
+    썸네일·표는 원고가 바뀌면 같이 바뀌어야 해서 매번 다시 만듭니다(로컬 그림, 돈 안 듦).
+    캐릭터는 이미 있으면 그대로(AI 로 만든 그림을 덮지 않음). 기본은 캐릭터 시트 표정 그림 복사, use_ai=True 면 AI 로 새로."""
     d = parse_draft(raw)
     out_dir, url_dir = _out_dir(article_id)
     os.makedirs(out_dir, exist_ok=True)
-    info = {"folder": out_dir, "thumbnail": "", "images": [], "ai_used": 0}
-    tpath = os.path.join(out_dir, "00_썸네일.jpg")
-    if redo or not os.path.exists(tpath):
-        make_thumbnail(d["thumbnail"], tpath)
+    info = {"folder": out_dir, "thumbnail": "", "images": [], "tables": [], "ai_used": 0}
+    make_thumbnail(d["thumbnail"], os.path.join(out_dir, "00_썸네일.jpg"))
     info["thumbnail"] = f"{url_dir}/00_썸네일.jpg"
-    for im in d["images"]:
-        fname = f"{im['n']:02d}_{im['expr']}.png"
-        path = os.path.join(out_dir, fname)
-        if redo or not os.path.exists(path):
-            done = False
-            if use_ai:
-                try:
-                    done = _ai_character(im["expr"], im["prop"], path)
-                except Exception as e:  # API 실패 → 기본 그림으로
-                    print(f"[econ] AI 그림 실패({im['expr']}): {e}")
-                info["ai_used"] += 1 if done else 0
-            if not done:
-                src = os.path.join(CHAR_DIR, EXPRESSIONS.get(im["expr"], "0_기본.png"))
-                shutil.copyfile(src, path)
-        info["images"].append({"url": f"{url_dir}/{fname}", "expr": im["expr"], "scene": im["scene"], "prop": im["prop"]})
+    order = 0
+    for b in d["blocks"]:
+        if b["type"] == "table":
+            order += 1
+            fname = f"{order:02d}_표.png"
+            make_table_image(b, os.path.join(out_dir, fname))
+            info["tables"].append({"url": f"{url_dir}/{fname}", "title": b["title"]})
+        elif b["type"] == "img":
+            order += 1
+            fname = f"{order:02d}_{b['expr']}.png"
+            path = os.path.join(out_dir, fname)
+            if not os.path.exists(path):
+                done = False
+                if use_ai:
+                    try:
+                        done = _ai_character(b["expr"], b["prop"], path)
+                    except Exception as e:  # API 실패 → 기본 그림으로
+                        print(f"[econ] AI 그림 실패({b['expr']}): {e}")
+                    info["ai_used"] += 1 if done else 0
+                if not done:
+                    shutil.copyfile(os.path.join(CHAR_DIR, EXPRESSIONS.get(b["expr"], "0_기본.png")), path)
+            info["images"].append({"url": f"{url_dir}/{fname}", "expr": b["expr"], "scene": b["scene"], "prop": b["prop"]})
     with open(os.path.join(out_dir, "images.json"), "w", encoding="utf-8") as f:
         json.dump(info, f, ensure_ascii=False, indent=1)
     return info
@@ -279,11 +505,11 @@ def _para(b: dict) -> str:
 
 
 def build_final_html(raw: str, title: str, article_id: str, use_ai: bool = False) -> tuple[str, dict]:
-    """네이버 붙여넣기용 통글 HTML. 순서: 썸네일 → 본문(그림 4장이 표시 자리에). 소제목·목록·표 없음."""
+    """네이버 붙여넣기용 통글 HTML. 썸네일 → 본문(표 그림·감자쿤 4장이 표시 자리에) → 출처 목록 → 태그 메모."""
     d = parse_draft(raw)
     info = prepare_images(article_id, raw, use_ai=use_ai)
     parts = [f'<p style="text-align:center;"><img class="seo-cover-img" src="{info["thumbnail"]}" alt="{html.escape(title)}" style="max-width:100%;"></p>']
-    imgs = iter(info["images"])
+    imgs, tabs = iter(info["images"]), iter(info["tables"])
     for b in d["blocks"]:
         if b["type"] == "gap":
             parts.append(f'<p style="{P_STYLE}">&nbsp;</p>')
@@ -291,8 +517,18 @@ def build_final_html(raw: str, title: str, article_id: str, use_ai: bool = False
             im = next(imgs, None)
             if im:
                 parts.append(f'<p style="text-align:center;"><img src="{im["url"]}" alt="감자쿤 {html.escape(im["expr"])}" style="max-width:70%;"></p>')
+        elif b["type"] == "table":
+            tb = next(tabs, None)
+            if tb:
+                parts.append(f'<p style="text-align:center;"><img src="{tb["url"]}" alt="{html.escape(tb["title"])}" style="max-width:100%;"></p>')
         else:
             parts.append(_para(b))
+    if d["sources"]:
+        parts.append(f'<p style="{P_STYLE}">&nbsp;</p>')
+        parts.append('<p style="margin:0; line-height:1.7; font-size:13px; color:#888888;">출처</p>')
+        for s in d["sources"]:
+            parts.append(f'<p style="margin:0; line-height:1.7; font-size:13px; color:#888888;">{html.escape(s)}</p>')
     info["problems"] = check_draft(title, raw)
     info["sources"] = d["sources"]
+    info["tags"] = d["meta"]["태그"]
     return "\n".join(parts), info
