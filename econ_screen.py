@@ -92,6 +92,7 @@ RED = "#e8261d"
 BLUE = "#1f5fd6"
 HL = {"노랑": "#fff27a", "하늘": "#bfe9ff", "분홍": "#ffd3e6"}
 P_STYLE = "margin:0; line-height:1.9; font-size:16px;"
+SPACE_LINE, SPACE_BLOCK = 1, 2  # 네이버 붙여넣기 빈 줄 수: 문장 사이 / 문단·그림 사이
 
 # ---------------------------------------------------------------- 확정 규칙 값 (tools/econ_rules.md 와 같이 고친다)
 FORMATS = ["계급표형", "충격 통계형", "비교·순위형", "생활 계산형"]
@@ -565,19 +566,34 @@ def build_final_html(raw: str, title: str, article_id: str, use_ai: bool = False
     info = prepare_images(article_id, raw, use_ai=use_ai)
     parts = [f'<p style="text-align:center;"><img class="seo-cover-img" src="{info["thumbnail"]}" alt="{html.escape(title)}" style="max-width:100%;"></p>']
     imgs, tabs = iter(info["images"]), iter(info["tables"])
+    # 2026-12-19 TK: 네이버에 붙여넣으면 줄이 다닥다닥 → 문장 사이 빈 줄 1개, 문단·그림 사이 빈 줄 2개.
+    # 네이버 에디터는 줄간격 스타일을 잘 안 살리므로 빈 문단(<p>&nbsp;</p>)으로 띄운다.
+    spacer = f'<p style="{P_STYLE}">&nbsp;</p>'
+
+    def pad(n):  # 끝에 빈 줄이 n개가 되게 맞춤(이미 더 많으면 그대로)
+        have = 0
+        for x in reversed(parts):
+            if x != spacer:
+                break
+            have += 1
+        parts.extend([spacer] * max(0, n - have))
+
+    pad(SPACE_BLOCK)
     for b in d["blocks"]:
         if b["type"] == "gap":
-            parts.append(f'<p style="{P_STYLE}">&nbsp;</p>')
-        elif b["type"] == "img":
-            im = next(imgs, None)
-            if im:
-                parts.append(f'<p style="text-align:center;"><img src="{im["url"]}" alt="감자쿤 {html.escape(im["expr"])}" style="max-width:70%;"></p>')
-        elif b["type"] == "table":
-            tb = next(tabs, None)
-            if tb:
-                parts.append(f'<p style="text-align:center;"><img src="{tb["url"]}" alt="{html.escape(tb["title"])}" style="max-width:100%;"></p>')
+            pad(SPACE_BLOCK)
+        elif b["type"] in ("img", "table"):
+            src = next(imgs, None) if b["type"] == "img" else next(tabs, None)
+            if src:
+                pad(SPACE_BLOCK)
+                if b["type"] == "img":
+                    parts.append(f'<p style="text-align:center;"><img src="{src["url"]}" alt="감자쿤 {html.escape(src["expr"])}" style="max-width:70%;"></p>')
+                else:
+                    parts.append(f'<p style="text-align:center;"><img src="{src["url"]}" alt="{html.escape(src["title"])}" style="max-width:100%;"></p>')
+                pad(SPACE_BLOCK)
         else:
             parts.append(_para(b))
+            pad(SPACE_LINE)
     if related:  # 같이 보면 좋은 글: N살림노트처럼 주소만 한 줄씩, 가운데, 사이 빈 줄
         parts.append(f'<p style="{P_STYLE}">&nbsp;</p>')
         parts.append('<p style="text-align:center; margin:0; line-height:1.9; font-size:16px;"><b>같이 보면 좋은 글</b></p>')
