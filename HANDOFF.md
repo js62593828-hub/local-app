@@ -1,3 +1,8 @@
+**완료: 데스크피커 12/21 주 9단계 검수 (12/17, PC TK-X1e, 프로젝트 스레드)** — 숫자 대조 `pipeline/stage_desk1221_run/11_검수/숫자대조.md`(자동 42건 → 모두 research 에 있음, 표기 차이)
+- 독자에게 보이는 '확인 필요' 칸 3편 고침: 스노우볼(미니 약 7×4.5cm), 모니터받침대(DM-95 높이 약 130mm·내하중 20kg, 일리안 약 95,000원), 원목펜꽂이(무디스워크 통 1개, 무게·표면 마감 행 뺌). 원본 pipeline/radar_drafts/_backup/2026-12-21_before_review_20261217/
+- radar_check 위반 0 → radar_import --update --apply 3편(백업 articles_radar_naver.backup_before_radar_import_20261217_084730.json). 12/21 주 28편 최종본·예약 아직 없음.
+- 이어갈 것: 앱 ② 사진·표지 → ③ 최종본 → 사용자 예약. GIF 0개(PIL 문제)는 그대로.
+
 **완료: 성과(서치콘솔) 화면 탭 바꿈 (12/15, PC TK-X1e)** — 탭: W 칼툴 · W 집차 · W혜택주머니. W싼세계·워드프레스 SHOP (OLD)는 숨기기만(perf_tracker.HIDDEN_TABS, 지난 기록은 perf_cache 에 그대로 남김). 서치콘솔 속성은 연결된 계정 목록에서 자동으로 찾음(.env GSC_SITE_WORKTOOLS / GSC_SITE_JIPCHA 를 적으면 그 값 먼저). 칼툴 글 목록은 워드프레스 공개 글(status=publish, GET 만, 10분 기억). 집차는 앱 채널 wp_garage 를 그대로 씀.
 - 지금 로봇 계정에 kaltool365.com·jipcha.com 속성 권한이 없어 두 탭은 "서치콘솔 권한 없음". 이어갈 것: 서치콘솔 두 사이트 '사용자 및 권한'에 로봇 계정 추가 → 앱 껐다 켜기 → 지금 가져오기 → 색인 상태 확인. 백업: perf_*.backup_before_gsc_tabs_20261215.json
 
