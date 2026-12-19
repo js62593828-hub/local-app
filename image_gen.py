@@ -1006,6 +1006,23 @@ _CP_COVER_LAYOUT = {
         "bottom 45%, but not empty. Do NOT leave any blank, black, solid-color or empty area; no panel, band, strip or frame."
     ),
 }
+# N살림노트(naver_tips) 표지 사진만: 밝고 따뜻하고 편안한 분위기(2026-12-19 사용자 요청 "표지가 너무 비장하다").
+# 본문 사진·다른 채널 표지는 위 _CP_COVER_STYLE·_CP_COVER_LAYOUT 그대로입니다.
+SALIM_WARM_COVER_CHANNEL = "naver_tips"
+SALIM_WARM_COVER_STYLE = (
+    "Bright, warm and cozy home atmosphere. Soft natural daylight through the window, clean and tidy Korean apartment "
+    "interior, warm color palette (ivory, beige, light wood), gentle soft shadows, calm and comfortable mood, inviting "
+    "lifestyle photo. One clear main subject, close framing. The problem shown is small and mild, not scary."
+)
+SALIM_WARM_COVER_LAYOUT = (
+    "Wide 16:9. Main subject in the upper 55% of the frame and inside the central square (middle ~55% of the width); "
+    "keep the bottom 40% simple and uncluttered for a title."
+)
+SALIM_WARM_COVER_EXTRA = (
+    "Render the scene in bright daytime even if the description mentions night or rain.\n"
+    "Avoid: night, dusk, sunset, rain, raindrops on window, storm, snowstorm, dark room, deep black shadows, "
+    "backlight silhouette, dramatic or cinematic lighting, moody, gloomy, cold blue tone, horror."
+)
 
 
 def _extract_scene_text(scene_directive: str) -> str:
@@ -1021,11 +1038,12 @@ def _scene_has_framing(scene: str) -> bool:
 
 def _compact_prompt(
     scene: str, topic: str, kind: str, layout_en: str = "", angle: dict | None = None, money_ban: bool = False,
-    product_rule: bool = False, person_allowed: bool | None = None,
+    product_rule: bool = False, person_allowed: bool | None = None, cover_style_en: str = "", extra_en: str = "",
 ) -> str:
     """짧은 이미지 프롬프트. kind = "cover"(스크롤 멈추는 표지 사진) / "body"(자연스러운 생활 사진).
     layout_en: 표지·채널별 구도 문장. angle: 본문 구도(장면에 구도 말이 없을 때만 붙임). money_ban: 현금 금지(혜택주머니·생활레이더).
-    person_allowed: None이면 장면 문장의 사람 단어(_scene_mentions_person)로 판정."""
+    person_allowed: None이면 장면 문장의 사람 단어(_scene_mentions_person)로 판정.
+    cover_style_en·extra_en: N살림노트 표지만 씀(표지 스타일 바꿔 끼우기·맨 끝 덧붙임). 빈 값이면 예전과 한 글자도 같습니다."""
     scene = (scene or "").strip()
     has_person = _scene_mentions_person(scene) if person_allowed is None else person_allowed
     comp = layout_en
@@ -1045,9 +1063,10 @@ def _compact_prompt(
     return (
         f"{_CP_TEXT}\n\n"
         f"Scene (follow exactly, add only small natural details): {scene}{topic_line}\n\n"
-        f"Style: {_CP_COVER_STYLE if kind == 'cover' else _CP_BODY_STYLE}\n"
+        f"Style: {(cover_style_en or _CP_COVER_STYLE) if kind == 'cover' else _CP_BODY_STYLE}\n"
         + (f"Composition: {comp}\n" if comp else "")
         + "\nRules: " + " ".join(rules)
+        + (f"\n\n{extra_en}" if extra_en else "")
     )
 
 
@@ -1249,7 +1268,7 @@ def _strip_bottom_plain_phrases(scene: str) -> str:
 def generate_cover_backgrounds(
     keyword: str, count: int, article_id: str, situational_only: bool = False,
     scene_from_alt: bool = False, scene_alt: str | None = None, memo_cover_scene: str | None = None,
-    cover_layout: str = "A", lt_cover: bool = False,
+    cover_layout: str = "A", lt_cover: bool = False, channel: str = "",
 ) -> list[str]:
     """
     텍스트 없는 16:9 표지 배경 이미지를 count장 생성하고, 내부 파일 경로(합성용) 리스트를
@@ -1267,7 +1286,13 @@ def generate_cover_backgrounds(
     cover_layout: COVER_IMPACT_MODE일 때 글자가 덮는 자리를 피하는 구도 — "A"(숍·꿀팁 시안 A, 아래쪽에 글자) / "C"(롱텀 C, 위 470px만 씀).
     lt_cover: 롱텀 새 표지(compose_longterm_cover)용 호출일 때만 True. True면 COVER_IMPACT_MODE 대신 LT_COVER_IMPACT_MODE를 따릅니다
     (False일 때 구도 지시는 cover_layout별 _lt_old_style_layout). 숍·꿀팁은 기본값(False)이라 영향이 없습니다.
+    channel: "naver_tips"(N살림노트)이고 꿀팁 방식(scene_from_alt)일 때만 표지 사진을 밝고 따뜻한 분위기로 만듭니다(SALIM_WARM_COVER_*).
+    다른 채널·빈 값이면 예전과 한 글자도 같습니다.
     """
+    salim_warm = (
+        channel == SALIM_WARM_COVER_CHANNEL and scene_from_alt and not situational_only and not lt_cover
+        and cover_layout == "A"
+    )
 
     def _build_cover_prompt(scene_directive: str, no_person: bool = False) -> str:
         if PROMPT_STYLE == "compact":  # 짧은 프롬프트. 메모 장면 문장을 못 꺼내는 옛 방식 장면은 아래 예전 프롬프트로 갑니다.
@@ -1286,6 +1311,11 @@ def generate_cover_backgrounds(
                 else:
                     _layout = _CP_COVER_LAYOUT.get(cover_layout) or _CP_COVER_LAYOUT["A"]
                     _allowed = None
+                if salim_warm:  # N살림노트 표지만: 밝고 따뜻한 스타일·구도("아래 어둡게" 없음)·피할 것
+                    return _compact_prompt(
+                        _scene, keyword, "cover", layout_en=SALIM_WARM_COVER_LAYOUT, person_allowed=_allowed,
+                        cover_style_en=SALIM_WARM_COVER_STYLE, extra_en=SALIM_WARM_COVER_EXTRA,
+                    )
                 return _compact_prompt(
                     _scene, keyword, "cover", layout_en=_layout, money_ban=bool(lt_cover),
                     product_rule=bool(situational_only), person_allowed=_allowed,
@@ -3186,7 +3216,7 @@ def generate_assets(
                 keyword, count=len(active_platforms), article_id=article_id, situational_only=situational_cover,
                 scene_from_alt=scene_from_alt, scene_alt=scene_text or cover_alt_suggestion,
                 memo_cover_scene=memo_cover_scene,
-                cover_layout=cover_layout, lt_cover=use_lt_cover,
+                cover_layout=cover_layout, lt_cover=use_lt_cover, channel=channel,
             )
         except Exception as e:
             if lt_tpl not in ("A", "B") and not (use_lt_cover and LT_COVER_UNIFIED):
