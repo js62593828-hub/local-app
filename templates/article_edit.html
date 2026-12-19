@@ -443,6 +443,25 @@ function fillAllPromoDates(datetimeValue) {
         <form method="POST" action="/article/{{ idx }}/radar/desk/coverpick" style="display:inline; margin-left:8px;"><input type="hidden" name="src" value=""><button class="btn secondary" type="submit" style="font-size:12px; padding:2px 8px;">모두 취소(자동으로 고름)</button></form>
         {% else %}직접 고른 사진 없음 — 지금은 자동으로 고른 사진을 써요{% endif %}
       </div>
+      <form method="POST" action="/article/{{ idx }}/radar/desk/cover-upload" enctype="multipart/form-data" style="margin:6px 0; display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+        <span class="sub">📁 내 사진으로 표지:</span>
+        <input type="file" name="photo" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" required onchange="if(this.files.length) this.form.submit()" style="font-size:12px;">
+        <span class="sub" style="color:#999;">(파일을 고르면 바로 표지를 다시 만들어요{% if desk.cover.frame == 'A' %} · 틀 A 는 고른 사진에 한 장씩 더해져요{% endif %})</span>
+      </form>
+      {% set my_picks = [] %}{% for pk in desk.cover.picks if '_my_photos' in pk %}{% set _ = my_picks.append(pk) %}{% endfor %}
+      {% if my_picks %}
+      <div style="display:flex; flex-wrap:wrap; gap:6px; margin:4px 0 8px;">
+        {% for pk in my_picks %}
+        <form method="POST" action="/article/{{ idx }}/radar/desk/coverpick" style="margin:0;" title="{{ '눌러서 빼기' if desk.cover.frame == 'A' else '올린 내 사진' }}">
+          <input type="hidden" name="src" value="{{ pk }}">
+          <button type="submit" style="padding:0; border:2px solid #34d399; background:#222; border-radius:6px; cursor:pointer;">
+            <img src="/radar/file?p={{ pk|urlencode }}" alt="내 사진" style="width:84px; height:84px; object-fit:contain; display:block;">
+            <span style="display:block; font-size:10px; color:#ddd; width:84px;">내 사진</span>
+          </button>
+        </form>
+        {% endfor %}
+      </div>
+      {% endif %}
       <details>
         <summary class="sub" style="cursor:pointer;">후보 사진 보기 (눌러서 고르기) — 대표·추가 이미지</summary>
         {% for g in desk.groups %}

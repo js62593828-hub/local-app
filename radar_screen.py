@@ -469,7 +469,8 @@ def choose_cover_photo(pdir, item, src):
         st["cover_pick"] = []
         save_state(pdir, st)
         return True, "표지 사진 선택을 모두 취소했어요(자동으로 고름)"
-    if not is_allowed_file(src) or not os.path.realpath(src).startswith(os.path.realpath(RUNS_ROOT) + os.sep):
+    mine_root = os.path.realpath(os.path.join(pdir, MY_PHOTO_DIR)) + os.sep
+    if not is_allowed_file(src) or not (os.path.realpath(src).startswith(os.path.realpath(RUNS_ROOT) + os.sep) or os.path.realpath(src).startswith(mine_root)):
         return False, "고를 수 없는 파일이에요"
     src = _rel(src)
     cur = valid_cover_picks(st)
@@ -488,6 +489,45 @@ def choose_cover_photo(pdir, item, src):
     st["cover_pick"] = cur
     save_state(pdir, st)
     return True, msg + " — [표지 다시 만들기]를 누르면 반영돼요"
+
+
+def save_my_photo(pdir, prefix, filename, data):
+    """사람이 올린 그림 파일을 글 사진 폴더/_my_photos/ 에 저장하고 (True, 경로) 또는 (False, 안내)를 돌려준다."""
+    base = os.path.basename((filename or "").replace("\\", "/")).strip()
+    ext = os.path.splitext(base)[1].lower()
+    if not data:
+        return False, "파일이 비어 있어요"
+    if ext not in IMG_EXT:
+        return False, "jpg · jpeg · png · webp 파일만 넣을 수 있어요"
+    stem = re.sub(r"[^\w가-힣.-]+", "-", os.path.splitext(base)[0]).strip("-.")[:40] or "photo"
+    try:
+        from PIL import Image
+        with Image.open(io.BytesIO(data)) as im:
+            im.verify()
+    except ImportError:
+        pass
+    except Exception:  # noqa: BLE001
+        return False, "그림 파일로 열 수 없어요(깨졌거나 다른 형식)"
+    keep = os.path.join(pdir, MY_PHOTO_DIR)
+    os.makedirs(keep, exist_ok=True)
+    path = os.path.join(keep, f"{prefix}_{datetime.now().strftime('%H%M%S%f')}_mine-{stem}{ext}")
+    with open(path, "wb") as f:
+        f.write(data)
+    return True, _rel(path)
+
+
+def choose_cover_upload(pdir, item, filename, data):
+    """표지 [내 사진으로 표지]: 올린 사진을 표지 사진으로 고른다. 틀 B 는 그 한 장으로 바꾸고, 틀 A 는 고른 사진에 더한다(최대 장수 넘으면 거절)."""
+    st = load_state(pdir)
+    cur = valid_cover_picks(st)
+    if cover_frame(item) == "A" and len(cur) >= COVER_PICK_MAX_A:
+        return False, "틀 A 표지 사진은 %d장까지예요. 하나를 빼고 다시 올리세요" % COVER_PICK_MAX_A
+    ok, res = save_my_photo(pdir, "cover", filename, data)
+    if not ok:
+        return False, res
+    st["cover_pick"] = cur + [res] if cover_frame(item) == "A" else [res]
+    save_state(pdir, st)
+    return True, "내 사진 %s 를 표지 사진으로 넣었어요" % os.path.basename(filename or "")
 
 
 def table_slot_map(raw):

@@ -5461,6 +5461,24 @@ def radar_desk_coverpick(article_id):
     return _radar_desk_back(article_id, ok, msg)
 
 
+@app.route("/article/<article_id>/radar/desk/cover-upload", methods=["POST"])
+def radar_desk_cover_upload(article_id):
+    """표지 [내 사진으로 표지]: 올린 사진을 표지 사진으로 고르고 바로 표지를 다시 만든다(글 사진 폴더에만 씀)."""
+    ctx = _radar_desk_context(article_id)
+    if not ctx:
+        return redirect(url_for("index"))
+    article, item, pdir = ctx
+    f = request.files.get("photo")
+    if not f or not f.filename:
+        return _radar_desk_back(article_id, False, "넣을 사진 파일을 먼저 고르세요")
+    ok, msg = radar_screen.choose_cover_upload(pdir, item, f.filename, f.read())
+    if ok:
+        ok2, msg2 = radar_screen.make_cover_file(article["platform_raw"].get("naver") or "", article["platform_metadata"].get("naver") or "", item, pdir)
+        msg = msg + " · " + msg2
+        ok = ok2
+    return _radar_desk_back(article_id, ok, msg)
+
+
 @app.route("/article/<article_id>/radar/desk/slot", methods=["POST"])
 def radar_desk_slot(article_id):
     ctx = _radar_desk_context(article_id)
