@@ -554,18 +554,21 @@ def _naver_sched_time(article: dict) -> str:
 
 
 def _sort_by_publish_date(items: list[dict], articles_data: dict | None = None) -> list[dict]:
-    """N살림노트 승인 화면용 정렬(표시만): ① plan.publish_date 오름차순 ② 같은 날은 네이버 예약 시각 오름차순(시각 없는 글은 그날 맨 뒤)
-    ③ 그다음 plan 파일 순서 ④ 발행일 없는 글은 맨 아래(지금 순서 유지)."""
+    """N살림노트 승인 화면용 정렬(표시만): ① 발행 날짜 ② 그날 발행 시각(시각 없는 글은 그날 맨 뒤)
+    ③ 그다음 plan 파일 순서 ④ 발행일 없는 글은 맨 아래(지금 순서 유지).
+    날짜·시각은 최종본 정보 줄과 같은 salim_upload.publish_slot 값(원고작업지시 표의 '그날 몇 번째' → 공용 시간표, 없으면 예약 시각)."""
     cache: dict = {}
     articles_data = articles_data or {}
+    table = salim_upload.load_time_table()  # 문서 표는 한 번만 읽음
 
     def key(pair):
         n, it = pair
         pl = it.get("plan") if isinstance(it.get("plan"), dict) else {}
-        date = str(pl.get("publish_date") or "")
-        if not date:
+        slot = salim_upload.publish_slot(it, articles_data.get(it.get("id")) or {}, table)
+        if not slot["ok"]:
             return (1, "", 1, "", 0, n)
-        tm = _naver_sched_time(articles_data.get(it.get("id")) or {})
+        date = slot["date"][:10]
+        tm = _naver_sched_time({"platform_scheduled_time": {"naver": slot["hm"]}})  # "7:00" → "07:00" (정렬용으로만 두 자리)
         idx = _plan_file_order(str(pl.get("plan_file") or ""), cache).get(it.get("keyword"), 10**6) if pl.get("plan_file") else 10**6
         return (0, date, 0 if tm else 1, tm, idx, n)
 

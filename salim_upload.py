@@ -398,29 +398,45 @@ def load_time_table(path=TIME_DOC):
     return by_kw, by_day
 
 
+def publish_slot(item, article, table=None):
+    """이 글의 발행 날짜·시각 — 최종본 정보 줄(info_line)과 대시보드 정렬이 같이 쓰는 하나뿐인 계산.
+    {date: 날짜 원문, ok: 날짜 해석 성공, head: "M/D(요일)", hm: 시각(없으면 ""), nth: 그날 몇 번째(모르면 0)}."""
+    by_kw, by_day = table if table is not None else load_time_table()
+    article = article or {}
+    date = str(((item or {}).get("plan") or {}).get("publish_date") or "").strip() or ((article.get("platform_published_at") or {}).get("naver") or "").strip()
+    out = {"date": date, "ok": False, "head": "", "hm": "", "nth": 0}
+    if not date:
+        return out
+    try:
+        d = datetime.strptime(date[:10], "%Y-%m-%d")
+    except ValueError:
+        return out
+    day = f"{d.month}/{d.day}"
+    doc_hm = by_kw.get((day, _norm_kw((item or {}).get("keyword"))))
+    hm = doc_hm or (article.get("platform_scheduled_time") or {}).get("naver") or ""
+    nth = 0
+    if hm:
+        nth = (by_day.get(day) or []).index(hm) + 1 if hm in (by_day.get(day) or []) else 0
+        # 2026-12-21 주부터: 문서 표는 '그날 몇 번째'만 빌리고 시각은 공용 시간표(07:00·11:00·15:00·19:00)
+        if doc_hm and nth:
+            hm = naver_publish_times.time_for(date, nth) or hm
+    out.update(ok=True, head=f"{d.month}/{d.day}({_WEEKDAY[d.weekday()]})", hm=hm, nth=nth)
+    return out
+
+
 def info_line(item, article, table=None):
     """최종본 맨 위 정보: {when(큰 글씨), title, tags_comma, tags_hash, note}. 시각을 못 찾으면 날짜만 쓰고 note 에 이유."""
-    by_kw, by_day = table if table is not None else load_time_table()
-    date = str(((item or {}).get("plan") or {}).get("publish_date") or "").strip() or ((article.get("platform_published_at") or {}).get("naver") or "").strip()
+    slot = publish_slot(item, article, table)
+    date, hm, nth, head = slot["date"], slot["hm"], slot["nth"], slot["head"]
     note, when = "", ""
     if date:
-        try:
-            d = datetime.strptime(date[:10], "%Y-%m-%d")
-            day = f"{d.month}/{d.day}"
-            doc_hm = by_kw.get((day, _norm_kw((item or {}).get("keyword"))))
-            hm = doc_hm or (article.get("platform_scheduled_time") or {}).get("naver") or ""
-            head = f"{d.month}/{d.day}({_WEEKDAY[d.weekday()]})"
-            if hm:
-                nth = (by_day.get(day) or []).index(hm) + 1 if hm in (by_day.get(day) or []) else 0
-                # 2026-12-21 주부터: 문서 표는 '그날 몇 번째'만 빌리고 시각은 공용 시간표(07:00·11:00·15:00·19:00)
-                if doc_hm and nth:
-                    hm = naver_publish_times.time_for(date, nth) or hm
-                when = f"{head} {hm}" + (f" · 그날 {nth}번째" if nth else "")
-            else:
-                when = head
-                note = "시각 정보 없음(글 데이터에 예약 시각 칸이 비어 있고, 원고작업지시 3장 표에서도 못 찾음)"
-        except ValueError:
+        if not slot["ok"]:
             when = date
+        elif hm:
+            when = f"{head} {hm}" + (f" · 그날 {nth}번째" if nth else "")
+        else:
+            when = head
+            note = "시각 정보 없음(글 데이터에 예약 시각 칸이 비어 있고, 원고작업지시 3장 표에서도 못 찾음)"
     else:
         note = "발행 예정일 없음"
     title = ((article.get("platform_title") or {}).get("naver") or "").strip()
