@@ -283,13 +283,11 @@ def check_draft(title: str, raw: str) -> list[str]:
     if not re.search(r"\d", " ".join(first3)):
         probs.append("첫 세 문장 안에 숫자가 없음 (가장 충격적인 숫자를 첫 세 문장 안에)")
 
-    # 출처 2회: 본문 2번째 문단 + 글 끝 목록
+    # 출처: 본문 2번째 문단 1회(2026-12-19 TK: 글 끝 출처 목록은 뺌)
     paras = _paragraphs(blocks)
     second = " ".join(_clean(b["text"]) for b in paras[1]) if len(paras) > 1 else ""
     if not _has_source(second):
         probs.append("본문 2번째 문단에 출처(기관 + 자료명)가 없음")
-    if not d["sources"]:
-        probs.append("글 끝 [출처] 목록이 없음")
 
     # 신호어 순서
     pos = []
@@ -628,13 +626,9 @@ def build_final_html(raw: str, title: str, article_id: str, use_ai: bool = False
         for i, r in enumerate(related):
             if i:
                 parts.append('<p style="text-align:center; margin:0;">&nbsp;</p>')
-            u = html.escape(r["url"])
-            parts.append(f'<p style="text-align:center; margin:0; line-height:1.9; font-size:15px;"><a href="{u}">{u}</a></p>')
-    if d["sources"]:
-        parts.append(f'<p style="{P_STYLE}">&nbsp;</p>')
-        parts.append('<p style="margin:0; line-height:1.7; font-size:13px; color:#888888;">출처</p>')
-        for s in d["sources"]:
-            parts.append(f'<p style="margin:0; line-height:1.7; font-size:13px; color:#888888;">{html.escape(s)}</p>')
+            u = html.escape(r["url"])  # 2026-12-19 TK: 링크 없이 주소 글자만(네이버에서 Enter 치면 링크카드로)
+            parts.append(f'<p style="text-align:center; margin:0; line-height:1.9; font-size:15px; color:#000000;">{u}</p>')
+    # 2026-12-19 TK: 글 끝 출처 목록은 최종본에 넣지 않음(본문 2번째 문단의 출처 한 줄만). [출처] 아래 내용은 편집 메모로만 남음
     info["problems"] = check_draft(title, raw)
     info["sources"] = d["sources"]
     info["tags"] = d["meta"]["태그"]
