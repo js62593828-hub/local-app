@@ -1,6 +1,5 @@
-**4단계 완료·멈춤: N살림노트 표지 사진 밝고 따뜻하게 (12/19, PC TK-X1e)** — 원고지침 V5.8 교체는 main 에 반영(옛 V5.6 은 docs/archive). 표지 프롬프트 코드는 브랜치 feat/salim-cover-warm-1219 에만(naver_tips 표지만 분기, 다른 채널·본문 프롬프트 수정 전과 같음, 테스트 58개 통과, reviewer 꼭 고칠 것 없음).
-- 결과: pipeline/cover_warm_1219_run/report.md, 시험 표지 전3·후3: Claude outputs/살림노트_20261214/표지분위기_1219/샘플/
-- 이어갈 것: 사용자가 시험 표지 보고 "표지 다시 만들어" 하면 → 브랜치 main 합치기 → 앱 재시작 → 노란 배지(●) 29편 표지만 다시(백업 pipeline/cover_warm_1219_run/backup_regen/). 12/11·12/13 두 편은 이미 발행됐는지 먼저 확인.
+**그만둠: N살림노트 표지 사진 밝고 따뜻하게 (12/19, PC TK-X1e)** — 시험 표지 3장 보고 사용자 "별로, 원래대로". 표지 코드 브랜치 feat/salim-cover-warm-1219 는 합치지 않음(앱 그대로, 브랜치는 GitHub 에 남겨 둠).
+- 원고지침 V5.9(AB·C): 표지 장면 규칙은 옛 판으로, 단 "가장 강렬하게"·"어두운" 예시만 뺌(분위기는 지정 안 함). 태그 3개 규칙은 그대로. 기록: pipeline/cover_warm_1219_run/report.md
 
 **완료: 대시보드 N살림노트 글 순서 = 발행 날짜 → 그날 시각 (12/19, PC TK-X1e)** — 정렬이 카드·최종본 시각과 같은 salim_upload.publish_slot 값을 씀(새 시각 규칙 없음). 다른 채널 화면 diff 0줄, 테스트 54개 통과, reviewer 꼭 고칠 것 없음.
 - 결과: pipeline/dashboard_order_1219_run/report.md
