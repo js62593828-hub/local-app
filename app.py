@@ -1643,6 +1643,112 @@ def edit_article(article_id):
     )
 
 
+ECON_RELATED_MAX = 3
+
+
+def _econ_related(article_id: str) -> list[dict]:
+    """N경제캐기 '같이 보면 좋은 글': 같은 블로그에서 이미 공개된(주소 있음) 다른 글 중 최근 것부터 최대 3편."""
+    posts = _public_posts(ECON_CHANNEL, "naver", datetime.now(), exclude_id=article_id)
+    posts = [p for p in posts if _is_naver_post_url(p["url"])]
+    posts.sort(key=lambda p: p["published_dt"], reverse=True)
+    return posts[:ECON_RELATED_MAX]
+
+
+_ECON_RSS_CACHE = {"at": 0.0, "items": None}
+
+
+def _econ_fetch_rss() -> list[dict] | None:
+    """N경제캐기 블로그 RSS [{title, link}] (config.ECON_NAVER_BLOG_ID). 10분 캐시. 실패면 None. 다른 채널 RSS 와 따로 둠."""
+    if not config.ECON_NAVER_BLOG_ID:
+        return None
+    c = _ECON_RSS_CACHE
+    if c["items"] is not None and time.time() - c["at"] < NAVER_RSS_CACHE_SECONDS:
+        return c["items"]
+    try:
+        resp = requests.get(f"https://rss.blog.naver.com/{config.ECON_NAVER_BLOG_ID}.xml", timeout=10)
+        resp.raise_for_status()
+        root = ET.fromstring(resp.content)
+        items = []
+        for node in root.iter("item"):
+            t = (node.findtext("title") or "").strip()
+            m = _NAVER_RSS_LINK_RE.match((node.findtext("link") or "").strip())
+            if t and m:
+                items.append({"title": t, "link": f"https://blog.naver.com/{m.group(1)}/{m.group(2)}"})
+    except (requests.RequestException, ET.ParseError, ValueError):
+        return None
+    c["at"], c["items"] = time.time(), items
+    return items
+
+
+@app.route("/article/<article_id>/econ-url-autofill", methods=["POST"])
+def econ_url_autofill(article_id):
+    """N경제캐기 '발행 주소 자동 넣기': 블로그 RSS 에서 제목이 정확히 같은 글을 찾아 이 글의 발행 주소 칸만 채운다."""
+    if get_active_channel_id() != ECON_CHANNEL:
+        return redirect(url_for("index"))
+    back = f"/article/{article_id}/final/naver"
+    if not config.ECON_NAVER_BLOG_ID:
+        return redirect(back + "?econ_msg=" + requests.utils.quote("블로그 아이디가 아직 없어요. .env 에 ECON_NAVER_BLOG_ID=아이디 를 넣고 앱을 껐다 켜 주세요."))
+    rss = _econ_fetch_rss()
+    if rss is None:
+        return render_template("naver_url_autofill.html", rss_failed=True, rows=[], filled=0, back_url=back, only=True)
+    rows = _naver_autofill_plan(rss, channel_ids=(ECON_CHANNEL,), only_article_id=article_id)
+    filled = 0
+    todo = [r for r in rows if r["result"] == "채움"]
+    if todo:
+        path = CHANNELS[ECON_CHANNEL]["articles_file"]
+        data = json.loads(_read_text_retry(path))
+        for r in todo:
+            art = data.get(r["id"])
+            if not art:
+                continue
+            urls = art.setdefault("platform_published_url", {})
+            if _is_naver_post_url(urls.get("naver") or ""):
+                continue
+            urls["naver"] = r["found"]
+            filled += 1
+        if filled:
+            _save_data_guarded(path, data)
+    return render_template("naver_url_autofill.html", rss_failed=False, rows=rows, filled=filled, back_url=back, only=True)
+
+
+@app.route("/article/<article_id>/econ-open-folder", methods=["POST"])
+def econ_open_folder(article_id):
+    """N경제캐기 '그림 폴더 열기': 그 글 그림 폴더(static/generated/경제캐기/<글 id>)를 탐색기로 연다."""
+    if get_active_channel_id() != ECON_CHANNEL:
+        return redirect(url_for("index"))
+    folder, _ = econ_screen._out_dir(article_id)
+    msg = ""
+    if not os.path.isdir(folder):
+        msg = "아직 그림 폴더가 없어요. 최종본을 먼저 만들어 주세요."
+    elif not hasattr(os, "startfile"):
+        msg = "이 컴퓨터에서는 폴더를 열 수 없어요: " + folder
+    else:
+        try:
+            os.startfile(folder)
+        except OSError as e:
+            msg = "폴더를 열지 못했어요: " + str(e)
+    return redirect(f"/article/{article_id}/final/naver" + ("?econ_msg=" + requests.utils.quote(msg) if msg else ""))
+
+
+def _econ_final_info(article_id: str, article: dict, item: dict | None) -> dict:
+    """N경제캐기 최종본 화면 맨 위 정보 줄(화면에만): 발행 예정, 제목, 태그, 그림 파일 목록, 같이 보면 좋은 글."""
+    raw = (article.get("platform_raw") or {}).get("naver") or ""
+    d = econ_screen.parse_draft(raw)
+    when = ""
+    for n in d.get("notes", []):
+        m = re.search(r"발행\s*([월화수목금토일]\s*\d{1,2}/\d{1,2}\s*\d{1,2}:\d{2})", n)
+        if m:
+            when = m.group(1)
+            break
+    folder, url_dir = econ_screen._out_dir(article_id)
+    files = sorted(f for f in os.listdir(folder) if f.lower().endswith((".jpg", ".png"))) if os.path.isdir(folder) else []
+    return {
+        "when": when, "title": (article.get("platform_title") or {}).get("naver") or "",
+        "tags": d["meta"]["태그"], "files": [{"name": f, "url": f"{url_dir}/{f}"} for f in files],
+        "related": _econ_related(article_id), "blog_id": config.ECON_NAVER_BLOG_ID,
+    }
+
+
 @app.route("/article/<article_id>/econ-images-all", methods=["POST"])
 def econ_generate_all(article_id):
     """N경제캐기: 그림 일괄 만들기 — 아직 안 만든 칸만 차례로(유료, 칸마다 1장)."""
@@ -5809,7 +5915,7 @@ def generate_final(article_id):
 
         if get_active_channel_id() == ECON_CHANNEL:
             # N경제캐기: 새 가지(econ_screen) — 썸네일 1장 + 감자쿤 4장 + 색 서식 통글. 다른 채널 분기와 섞이지 않습니다.
-            article["platform_final"][p], _einfo = econ_screen.build_final_html(raw, title, article_id)
+            article["platform_final"][p], _einfo = econ_screen.build_final_html(raw, title, article_id, related=_econ_related(article_id))
             article["econ_problems"] = _einfo.get("problems", [])
             article["econ_sources"] = _einfo.get("sources", [])
             continue
@@ -7872,6 +7978,8 @@ def view_final(article_id, platform):
         ) if (get_active_channel_id() == "naver_tips" and platform == "naver") else None,
         body_downloads=(nt_downloads or _naver_body_downloads(article)) if (get_active_channel_id() in NV75_CHANNELS and platform == "naver") else None,
         nt_info=nt_info,
+        econ_info=_econ_final_info(article_id, article, item) if (get_active_channel_id() == ECON_CHANNEL and platform == "naver") else None,
+        econ_msg=request.args.get("econ_msg", ""),
         nt_warns=nt_warns,
         nt_products=nt_products,
         nt_msg=request.args.get("nt_msg", ""),

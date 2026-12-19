@@ -559,7 +559,7 @@ def _para(b: dict) -> str:
     return f'<p style="{P_STYLE}">{t}</p>'
 
 
-def build_final_html(raw: str, title: str, article_id: str, use_ai: bool = False) -> tuple[str, dict]:
+def build_final_html(raw: str, title: str, article_id: str, use_ai: bool = False, related: list | None = None) -> tuple[str, dict]:
     """네이버 붙여넣기용 통글 HTML. 썸네일 → 본문(표 그림·감자쿤 4장이 표시 자리에) → 출처 목록 → 태그 메모."""
     d = parse_draft(raw)
     info = prepare_images(article_id, raw, use_ai=use_ai)
@@ -578,6 +578,14 @@ def build_final_html(raw: str, title: str, article_id: str, use_ai: bool = False
                 parts.append(f'<p style="text-align:center;"><img src="{tb["url"]}" alt="{html.escape(tb["title"])}" style="max-width:100%;"></p>')
         else:
             parts.append(_para(b))
+    if related:  # 같이 보면 좋은 글: N살림노트처럼 주소만 한 줄씩, 가운데, 사이 빈 줄
+        parts.append(f'<p style="{P_STYLE}">&nbsp;</p>')
+        parts.append('<p style="text-align:center; margin:0; line-height:1.9; font-size:16px;"><b>같이 보면 좋은 글</b></p>')
+        for i, r in enumerate(related):
+            if i:
+                parts.append('<p style="text-align:center; margin:0;">&nbsp;</p>')
+            u = html.escape(r["url"])
+            parts.append(f'<p style="text-align:center; margin:0; line-height:1.9; font-size:15px;"><a href="{u}">{u}</a></p>')
     if d["sources"]:
         parts.append(f'<p style="{P_STYLE}">&nbsp;</p>')
         parts.append('<p style="margin:0; line-height:1.7; font-size:13px; color:#888888;">출처</p>')
