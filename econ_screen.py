@@ -37,13 +37,13 @@ FONT_MED = os.path.join(BASE_DIR, "fonts", "Pretendard-Medium.otf")
 
 # 표정 이름 → 기본 그림 파일 (캐릭터 시트 샘플 6장)
 EXPRESSIONS = {
-    "기본": "0_기본.png",
-    "놀람": "1_놀람.png",
-    "자신감": "2_자신감.png",
-    "계산기": "3_계산기고민.png",
-    "계산기고민": "3_계산기고민.png",
-    "울음": "4_울음.png",
-    "흐뭇": "5_흐뭇.png",
+    "기본": "0_기본.jpg",
+    "놀람": "1_놀람.jpg",
+    "자신감": "2_자신감.jpg",
+    "계산기": "3_계산기고민.jpg",
+    "계산기고민": "3_계산기고민.jpg",
+    "울음": "4_울음.jpg",
+    "흐뭇": "5_흐뭇.jpg",
 }
 # 캐릭터 시트의 [EXPRESSION] 문장 (AI 그림을 만들 때만 씀)
 EXPRESSION_PROMPTS = {
@@ -54,11 +54,11 @@ EXPRESSION_PROMPTS = {
     "흐뭇": "content happy smile with gently closed curved eyes, strong pink blush, small red hearts and sparkles floating around",
 }
 EXPRESSION_PROMPTS["계산기고민"] = EXPRESSION_PROMPTS["계산기"]
-SCENE_PROMPT = (
-    "Using the attached Gamja-kun character sheet, draw the exact same character: round ochre potato body, "
-    "yellow straw hat with a navy band and a lavender potato flower, thick dark brown outline, flat sticker style.\n"
+SCENE_PROMPT = (  # 2026-12-19 확정(B안): 졸라맨 막대 팔다리 + 굵고 무심한 손그림 선. 기준 그림 static/econ/character/0_기본.jpg
+    "Draw this exact same character: same round potato body, same straw hat with navy band and lavender flower, "
+    "same stick-figure arms and legs, same very thick wobbly casual hand-drawn dark brown marker outlines, same flat colors.\n"
     "Expression: {expr}\nProp: {prop}\n"
-    "Plain pale mint background (#DDF3E8), no text, no other characters, square 1:1, character centered and filling about 70% of the frame."
+    "Plain pale mint background (#DDF3E8), the hat always visible, no text, no other characters, square 1:1, full body centered."
 )
 
 # 서식 색 (벤치마크 '텍스트 서식 규칙')
@@ -355,8 +355,8 @@ def _font(path: str, size: int):
 def _gamja_face(px: int):
     """기본 그림에서 모자 쓴 얼굴 부분만 잘라 정사각형 px 크기로(배경은 투명 아님, 썸네일 구석용)."""
     from PIL import Image, ImageDraw
-    im = Image.open(os.path.join(CHAR_DIR, "0_기본.png")).convert("RGBA")
-    face = im.crop((120, 150, 900, 930)).resize((px, px))
+    im = Image.open(os.path.join(CHAR_DIR, "0_기본.jpg")).convert("RGBA")
+    face = im.crop((170, 50, 890, 770)).resize((px, px))  # 2026-12-19 확정 그림(B안) 기준: 모자 + 얼굴
     mask = Image.new("L", (px, px), 0)
     ImageDraw.Draw(mask).ellipse([0, 0, px - 1, px - 1], fill=255)
     return face, mask
@@ -434,12 +434,12 @@ def _ai_character(expr: str, prop: str, out_path: str) -> bool:
 
     if image_gen.USE_MOCK:
         return False
-    ref = os.path.join(CHAR_DIR, "0_기본.png")
+    ref = os.path.join(CHAR_DIR, "0_기본.jpg")
     prompt = SCENE_PROMPT.format(expr=EXPRESSION_PROMPTS.get(expr, ""), prop=prop or "no prop")
     imgs = image_gen._call_gpt_image_edit(ref, prompt, n=1, size="1024x1024", quality="medium")
     if not imgs:
         return False
-    imgs[0].save(out_path, "PNG", optimize=True)
+    imgs[0].convert("RGB").save(out_path, "JPEG", quality=88)
     return True
 
 
@@ -462,7 +462,7 @@ def prepare_images(article_id: str, raw: str, use_ai: bool = False, redo: bool =
             info["tables"].append({"url": f"{url_dir}/{fname}", "title": b["title"]})
         elif b["type"] == "img":
             order += 1
-            fname = f"{order:02d}_{b['expr']}.png"
+            fname = f"{order:02d}_{b['expr']}.jpg"
             path = os.path.join(out_dir, fname)
             if not os.path.exists(path):
                 done = False
@@ -473,7 +473,7 @@ def prepare_images(article_id: str, raw: str, use_ai: bool = False, redo: bool =
                         print(f"[econ] AI 그림 실패({b['expr']}): {e}")
                     info["ai_used"] += 1 if done else 0
                 if not done:
-                    shutil.copyfile(os.path.join(CHAR_DIR, EXPRESSIONS.get(b["expr"], "0_기본.png")), path)
+                    shutil.copyfile(os.path.join(CHAR_DIR, EXPRESSIONS.get(b["expr"], "0_기본.jpg")), path)
             info["images"].append({"url": f"{url_dir}/{fname}", "expr": b["expr"], "scene": b["scene"], "prop": b["prop"]})
     with open(os.path.join(out_dir, "images.json"), "w", encoding="utf-8") as f:
         json.dump(info, f, ensure_ascii=False, indent=1)
