@@ -49,11 +49,11 @@ EXPRESSIONS = {
 }
 # 캐릭터 시트의 [EXPRESSION] 문장 (AI 그림을 만들 때만 씀)
 EXPRESSION_PROMPTS = {
-    "놀람": "shocked, eyes wide open as white circles with tiny pupils, mouth open in an O, blue sweat drops, the straw hat popping up off the head, motion lines",
-    "자신감": "confident grin with one eye winking, flexing one arm to show a muscle, hat tilted at a cool angle, yellow sparkles",
-    "계산기": "wearing round glasses, slight frown, holding a grey calculator and pressing buttons, a thought bubble with three dots, one sweat drop",
-    "울음": "crying loudly with eyes squeezed shut, two streams of tears, mouth open wailing, the hat brim drooping down over the eyes, a small grey rain cloud above",
-    "흐뭇": "content happy smile with gently closed curved eyes, strong pink blush, small red hearts and sparkles floating around",
+    "놀람": "shocked, eyes wide open as white circles with tiny pupils, mouth open in an O, jumping backward off the ground with arms flung up, the straw hat flying off the head, sweat drops and shock lines bursting around",
+    "자신감": "confident grin with one eye winking, striding forward mid-step and flexing one arm, hat tilted at a cool angle, speed lines and yellow sparkles",
+    "계산기": "wearing round glasses, frantic, pressing a grey calculator so fast the fingers blur, papers flying around, sweat drops spraying, a thought bubble with three dots",
+    "울음": "crying loudly, eyes squeezed shut, tears spraying sideways like fountains, slumping or chasing after something flying away, the hat brim drooping, a small grey rain cloud above",
+    "흐뭇": "joyful, jumping up with both arms raised or skipping, eyes closed in happy curves, strong pink blush, hearts and sparkles bursting around",
 }
 EXPRESSION_PROMPTS["계산기고민"] = EXPRESSION_PROMPTS["계산기"]
 SCENE_PROMPT = (  # 2026-12-19 확정(B안): 졸라맨 막대 팔다리 + 굵고 매끈한 선. 기준 그림 static/econ/character/0_기본.jpg
@@ -70,8 +70,13 @@ COMMON_CHAR = (
     "faint potato-eye marks, simple black dot eyes, small mouth, no nose. Thin stick-figure arms and legs like a stickman, "
     "small brown feet. Thick, clean, smooth dark-brown outline (#4A2C14), no wobbly or sketchy lines. Wears a yellow straw hat "
     "(#F3CF5E) with a navy band (#2F5E9E) and a small light-purple potato flower (#CDB6F0) on the band. Flat 2D cartoon, "
-    "plain warm cream background (#F8F3ED), no text or letters anywhere, square 1:1."
+    "plain warm cream background (#F8F3ED), no text or letters anywhere, square 1:1. "
+    "Scene style: a DYNAMIC comic action moment, not a static pose — the body tilted or mid-motion (running, jumping, falling, "
+    "being chased, reaching, slipping), stick limbs bent in exaggerated angles, props flying or in motion, "
+    "with manga-style speed lines, motion lines, impact bursts, flying sweat drops or dust puffs. Full body and hat visible. "
+    "Keep a clean empty cream margin around all four edges: no lines, props or effects touch the image border."
 )
+DYNAMIC_RULE = "2026-12-19 TK: 정적인 장면 금지 → 공통 문장에 동작·효과선 규칙"
 
 
 def full_prompt(expr: str, prop: str) -> str:
@@ -482,8 +487,12 @@ def shrink_to_canvas(img, scale: float = CHAR_SCALE):
     img = img.convert("RGB")
     w, h = img.size
     small = img.resize((int(w * scale), int(h * scale)), Image.LANCZOS)
-    corners = [img.getpixel(p) for p in ((2, 2), (w - 3, 2), (2, h - 3), (w - 3, h - 3))]
-    bg = tuple(sum(c[i] for c in corners) // 4 for i in range(3))  # 그림 자체의 배경색으로 채워 경계가 안 보이게
+    # 그림 자체의 배경색으로 채워 경계가 안 보이게: 테두리 점들 중 크림색에 가까운 것만 평균(효과선이 닿아 있으면 그 점은 뺌)
+    ref = tuple(int(BG_COLOR[i:i + 2], 16) for i in (1, 3, 5))
+    edge = [img.getpixel((x, y)) for x in range(2, w - 2, 16) for y in (2, h - 3)] + \
+           [img.getpixel((x, y)) for y in range(2, h - 2, 16) for x in (2, w - 3)]
+    near = [c for c in edge if sum((c[i] - ref[i]) ** 2 for i in range(3)) < 30 ** 2]
+    bg = tuple(sum(c[i] for c in near) // len(near) for i in range(3)) if near else ref
     canvas = Image.new("RGB", (w, h), bg)
     canvas.paste(small, ((w - small.width) // 2, (h - small.height) // 2))
     return canvas
