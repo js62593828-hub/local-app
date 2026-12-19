@@ -7745,6 +7745,26 @@ def _final_board_url(item: dict):
     return url_for("index", week=week) if re.fullmatch(r"\d{4}-\d{2}-\d{2}", week) else url_for("index")
 
 
+# 최종본 맨 위 날짜·주소 칸 기본값(화면 입력칸에만, 저장은 사용자가 [저장]을 눌렀을 때만) — N살림노트·N데스크피커만
+FINAL_PUB_DEFAULT_BLOG = {"naver_tips": "https://blog.naver.com/beafather/", "radar_naver": "https://blog.naver.com/guardradar/"}
+
+
+def _final_pub_defaults(article: dict, item: dict, channel_id: str, platform: str):
+    """{"date", "url"} 또는 None(다른 채널·플랫폼). 저장된 값이 있는 칸은 ""(저장값을 그대로 보여 줌).
+    날짜 = 대기열 plan.publish_date(발행 카드가 저장값이 없을 때 쓰는 날짜와 같음), 형식이 틀리거나 없으면 ""."""
+    if platform != "naver" or channel_id not in FINAL_PUB_DEFAULT_BLOG:
+        return None
+    date = ""
+    if not (article.get("platform_published_at") or {}).get("naver"):
+        plan_date = str(((item or {}).get("plan") or {}).get("publish_date") or "").strip()[:10]
+        try:
+            date = datetime.strptime(plan_date, "%Y-%m-%d").strftime("%Y-%m-%d")
+        except ValueError:
+            date = ""
+    url = "" if (article.get("platform_published_url") or {}).get("naver") else FINAL_PUB_DEFAULT_BLOG[channel_id]
+    return {"date": date, "url": url}
+
+
 @app.route("/article/<article_id>/final/<platform>")
 def view_final(article_id, platform):
     queue = load_queue()
@@ -7899,6 +7919,7 @@ def view_final(article_id, platform):
         "final_view.html",
         idx=article_id,
         platform=platform,
+        pub_defaults=_final_pub_defaults(article, item, get_active_channel_id(), platform),
         lt_plan_view=lt_plan_view,
         wp_sched_view=wp_sched_view,
         wp_meta_view=wp_meta_view,

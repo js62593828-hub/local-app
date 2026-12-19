@@ -213,11 +213,21 @@
       <span class="copy-status" id="naver-copy-status"></span>
       {% endif %}
       <form method="POST" action="/article/{{ idx }}/set-published-date/{{ platform }}" style="display:flex; gap:8px; align-items:center;">
-        <input class="pub-date-input" type="date" name="published_date" value="{{ published_date }}" onclick="try{this.showPicker()}catch(e){}">
-        <input class="pub-url-input" type="text" name="published_url" placeholder="실제 발행 주소(URL)" value="{{ published_url }}">
+        <input class="pub-date-input" type="date" name="published_date" value="{{ published_date or (pub_defaults.date if pub_defaults else '') }}" onclick="try{this.showPicker()}catch(e){}">
+        <input class="pub-url-input" type="text" name="published_url" placeholder="실제 발행 주소(URL)" value="{{ published_url or (pub_defaults.url if pub_defaults else '') }}"{% if pub_defaults and pub_defaults.url %} id="pub-url-default" data-default="{{ pub_defaults.url }}"{% endif %}>
         <button class="pub-save-btn" type="submit">저장</button>
         <span class="pub-status-label {{ pub_status.level }}">{{ pub_status.status }}</span>{% if board_url %} <a class="pub-save-btn" id="board-link" href="{{ board_url }}" style="text-decoration:none; white-space:nowrap;">🏠 대시보드</a>{% endif %}
-      </form>
+      </form>{% if pub_defaults and pub_defaults.url %}
+      <script>
+        // N살림노트·N데스크피커: 주소 칸에 미리 넣은 블로그 주소 그대로일 때 칸을 누르면 커서를 맨 끝으로(글 번호만 붙이면 되게). 화면 전용, 저장 안 함.
+        (function () {
+          var el = document.getElementById('pub-url-default');
+          if (!el) return;
+          function toEnd() { if (el.value === el.dataset.default) { var n = el.value.length; setTimeout(function () { el.setSelectionRange(n, n); }, 0); } }
+          el.addEventListener('focus', toEnd);
+          el.addEventListener('click', toEnd);
+        })();
+      </script>{% endif %}
     </div>
   </div>
 
