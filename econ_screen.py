@@ -18,6 +18,7 @@
   [파랑] 문장                                     → 파란 굵은 글씨
   문장 안 {빨강:8,417만 원} / {파랑:7배}           → 그 부분만 색 굵은 글씨
   [출처]                                          → 이 아래는 글 끝 출처 목록(최종본 맨 끝에 작은 글씨로 나감)
+  [편집메모]                                      → 이 아래는 메모(숫자 확인·다른 제목 안·썸네일 프롬프트). 최종본에 안 나감
   빈 줄                                           → 문단 사이 빈 줄
 """
 from __future__ import annotations
@@ -58,8 +59,27 @@ SCENE_PROMPT = (  # 2026-12-19 확정(B안): 졸라맨 막대 팔다리 + 굵고
     "Draw this exact same character: same round potato body, same straw hat with navy band and lavender flower, "
     "same stick-figure arms and legs, same thick, clean, smooth dark brown outlines with even line weight (no wobble), same flat colors; the potato-eye marks on the body are thin light-brown short lines.\n"
     "Expression: {expr}\nProp: {prop}\n"
-    "Plain pale mint background (#DDF3E8), the hat always visible, no text, no other characters, square 1:1, full body centered."
+    "Plain warm cream background (#F8F3ED), the hat always visible, no text, no other characters, square 1:1, full body centered."
 )
+
+# 2026-12-19 TK: 배경색 민트 → 따뜻한 크림색. 원고 프롬프트의 공통 캐릭터 문장(B안)
+BG_COLOR = "#F8F3ED"
+COMMON_CHAR = (
+    "Gamja-kun, a cute Korean blog mascot: a slightly tall oval potato body in warm golden ochre (#E3AF63) with a few thin, "
+    "faint potato-eye marks, simple black dot eyes, small mouth, no nose. Thin stick-figure arms and legs like a stickman, "
+    "small brown feet. Thick, clean, smooth dark-brown outline (#4A2C14), no wobbly or sketchy lines. Wears a yellow straw hat "
+    "(#F3CF5E) with a navy band (#2F5E9E) and a small light-purple potato flower (#CDB6F0) on the band. Flat 2D cartoon, "
+    "plain warm cream background (#F8F3ED), no text or letters anywhere, square 1:1."
+)
+
+
+def full_prompt(expr: str, prop: str) -> str:
+    """그림 1장의 전체 프롬프트. 원고에 'Expression: … Pose and props: …' 가 있으면 공통 캐릭터 문장 + 그 문장,
+    아니면 장면 틀(SCENE_PROMPT)에 표정 문장과 소품을 넣는다."""
+    if "Expression:" in (prop or "") or "Pose and props:" in (prop or ""):
+        p = prop if "Expression:" in prop else f"Expression: {EXPRESSION_PROMPTS.get(expr, '')} {prop}"
+        return COMMON_CHAR + " " + p.strip()
+    return SCENE_PROMPT.format(expr=EXPRESSION_PROMPTS.get(expr, ""), prop=prop or "no prop")
 
 # 서식 색 (벤치마크 '텍스트 서식 규칙')
 RED = "#e8261d"
@@ -77,11 +97,11 @@ TITLE_TARGET_WORDS = ["대", "사회초년생", "초년생", "직장인", "공�
                       "엄마", "아빠", "부모", "강원도", "서울", "지방", "남자", "여자", "1인"]
 TITLE_MONEY_WORDS = ["월급", "연봉", "순자산", "자산", "소득", "실수령", "이자", "적금", "예금", "대출", "빚", "부채", "집값", "전세",
                      "월세", "물가", "연금", "세금", "용돈", "생활비", "금리", "저축", "통장", "성과급", "퇴직금", "임금", "시급",
-                     "최저임금", "보험료", "관리비", "축의금", "재산"]
+                     "최저임금", "보험료", "관리비", "축의금", "재산", "국민연금", "퇴직연금", "매출", "연소득", "빚"]
 THUMB_MIN, THUMB_MAX = 8, 12  # 썸네일 글자 수(띄어쓰기 포함, '/' 뺌)
 TAGS_MIN, TAGS_MAX = 5, 10
 SIGNALS = ["와..", "솔직히", "근데", "흠...", "게다가", "그렇다고", "개인적으로는"]
-DIALECT_PATTERNS = [r"드래요", r"드래\b", r"(^|\s)마카(\s|$)", r"우째", r"하이소", r"아이가", r"했드래", r"그래유", r"했슈"]
+DIALECT_PATTERNS = [r"드래요", r"드래\b", r"(^|\s)마카(\s|$)", r"우째", r"하이소", r"했드래", r"그래유", r"했슈"]
 SIGNOFF_PATTERNS = [r"감사합니다", r"고맙습니다", r"다음에\s*또", r"또\s*만나", r"구독", r"이웃\s*추가", r"좋은\s*하루", r"오늘도\s*감자쿤",
                     r"캐\s*온\s*경제", r"안녕히", r"그럼\s*이만", r"빠이", r"댓글\s*(남겨|부탁)", r"공감\s*부탁"]
 SOURCE_ORGS = ["국가데이터처", "통계청", "KOSIS", "한국은행", "ECOS", "금융감독원", "금융위원회", "고용노동부", "국세청", "기획재정부",
@@ -101,9 +121,20 @@ def parse_draft(raw: str) -> dict:
     """원고(제목 줄은 이미 뺀 본문)를 블록 목록으로 바꿉니다."""
     blocks, thumb, images, tables, sources = [], [], [], [], []
     meta = {"타깃": "", "포맷": "", "태그": []}
-    in_src, table = False, None
+    in_src, table, in_note = False, None, False
+    notes = []
     for line in (raw or "").replace("\r\n", "\n").split("\n"):
         s = line.strip()
+        if s.startswith("[편집메모]"):
+            in_note = True  # 이 아래는 TK·작가용 메모(숫자 확인, 다른 제목 안, 썸네일 프롬프트). 최종본·검사에 안 들어감
+            continue
+        if in_note:
+            if s.startswith("[출처]"):
+                in_note = False
+                in_src = True
+            elif s:
+                notes.append(s)
+            continue
         if s.startswith("[메모]") or s.startswith("[출처]"):
             in_src = True  # 이 아래는 글 끝 출처 목록
             continue
@@ -154,7 +185,7 @@ def parse_draft(raw: str) -> dict:
             blocks.append({"type": "p", "text": rest, "style": tag})
     while blocks and blocks[-1]["type"] == "gap":
         blocks.pop()
-    return {"blocks": blocks, "thumbnail": thumb, "images": images, "tables": tables, "sources": sources, "meta": meta}
+    return {"blocks": blocks, "thumbnail": thumb, "images": images, "tables": tables, "sources": sources, "meta": meta, "notes": notes}
 
 
 def _clean(text: str) -> str:
@@ -435,7 +466,7 @@ def _ai_character(expr: str, prop: str, out_path: str) -> bool:
     if image_gen.USE_MOCK:
         return False
     ref = os.path.join(CHAR_DIR, "0_기본.jpg")
-    prompt = SCENE_PROMPT.format(expr=EXPRESSION_PROMPTS.get(expr, ""), prop=prop or "no prop")
+    prompt = full_prompt(expr, prop)
     imgs = image_gen._call_gpt_image_edit(ref, prompt, n=1, size="1024x1024", quality="medium")
     if not imgs:
         return False
@@ -532,3 +563,53 @@ def build_final_html(raw: str, title: str, article_id: str, use_ai: bool = False
     info["sources"] = d["sources"]
     info["tags"] = d["meta"]["태그"]
     return "\n".join(parts), info
+
+
+# ---------------------------------------------------------------- 편집 화면: 그림 칸 목록·1장씩 만들기
+def _image_files(d: dict) -> list[str]:
+    """prepare_images 와 같은 규칙의 캐릭터 그림 파일 이름(글 순서 번호)."""
+    names, order = [], 0
+    for b in d["blocks"]:
+        if b["type"] == "table":
+            order += 1
+        elif b["type"] == "img":
+            order += 1
+            names.append(f"{order:02d}_{b['expr']}.jpg")
+    return names
+
+
+def slot_list(article_id: str, raw: str, title: str = "") -> dict:
+    """편집 화면 ② 칸: 그림마다 표정·장면·전체 프롬프트·지금 파일(있으면)."""
+    d = parse_draft(raw)
+    out_dir, url_dir = _out_dir(article_id)
+    slots = []
+    for im, fname in zip(d["images"], _image_files(d)):
+        path = os.path.join(out_dir, fname)
+        meta_path = path + ".ai"
+        slots.append({
+            "n": im["n"], "expr": im["expr"], "scene": im["scene"], "prompt": full_prompt(im["expr"], im["prop"]),
+            "url": (f"{url_dir}/{fname}?v={int(os.path.getmtime(path))}" if os.path.exists(path) else ""),
+            "ai": os.path.exists(meta_path),
+        })
+    return {"slots": slots, "thumbnail": d["thumbnail"], "meta": d["meta"], "tables": len(d["tables"]),
+            "problems": check_draft(title, raw) if raw else []}
+
+
+def generate_one(article_id: str, raw: str, n: int) -> tuple[bool, str]:
+    """그림 칸 n(1부터)을 AI 로 1장 만든다(유료, 앱의 OpenAI 키). 기준 그림 0_기본.jpg 를 같이 넣는다."""
+    d = parse_draft(raw)
+    files = _image_files(d)
+    if not (1 <= n <= len(d["images"])):
+        return False, "그림 칸 번호가 없어요"
+    im, fname = d["images"][n - 1], files[n - 1]
+    out_dir, _ = _out_dir(article_id)
+    os.makedirs(out_dir, exist_ok=True)
+    path = os.path.join(out_dir, fname)
+    try:
+        ok = _ai_character(im["expr"], im["prop"], path)
+    except Exception as e:
+        return False, f"그림을 만들지 못했어요: {e}"
+    if not ok:
+        return False, "OpenAI 키가 없어 그림을 만들지 않았어요(목업 모드)"
+    open(path + ".ai", "w").close()
+    return True, f"{n}번 그림({im['expr']})을 만들었어요"

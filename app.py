@@ -1614,6 +1614,9 @@ def edit_article(article_id):
         show_image_pool=get_channel_config().get("queue_builder") == "shopping" or is_ai_info_channel(),
         lt_cover=_lt_cover_context(item) if get_active_channel_id() == "longterm_wp" else None,
         radar=_radar_info(article) if get_active_channel_id() in RADAR_CHANNELS else None,
+        econ=econ_screen.slot_list(article_id, article["platform_raw"].get("naver", ""), article["platform_title"].get("naver", ""))
+        if get_active_channel_id() == ECON_CHANNEL else None,  # N경제캐기 ② 그림 칸
+        econ_msg=request.args.get("econ_msg", ""),
         desk=desk,  # N데스크피커 ② 새 화면 값
         desk_msg=request.args.get("desk_msg", ""),
         # 네이버(naver_tips) 본문 사진 칸: 미리보기는 원본 사진(네이버용 75% 파일 기능은 radar169_nv75off_20261027에 꺼짐)
@@ -1634,6 +1637,16 @@ def edit_article(article_id):
             if get_active_channel_id() in v4_board.V4_CHANNELS else None
         ),
     )
+
+
+@app.route("/article/<article_id>/econ-image/<int:n>", methods=["POST"])
+def econ_generate_image(article_id, n):
+    """N경제캐기: 그림 칸 n 을 OpenAI 그림 API 로 1장 만든다(유료, 버튼을 누를 때만). 다른 채널에서는 아무것도 안 함."""
+    if get_active_channel_id() != ECON_CHANNEL:
+        return redirect(url_for("edit_article", article_id=article_id))
+    article = get_article(article_id)
+    ok, msg = econ_screen.generate_one(article_id, article["platform_raw"].get("naver", ""), n)
+    return redirect(url_for("edit_article", article_id=article_id, econ_msg=("" if ok else "!") + msg) + "#econ-images")
 
 
 @app.route("/article/<article_id>/paste", methods=["POST"])

@@ -365,6 +365,31 @@ function fillAllPromoDates(datetimeValue) {
     {% endif %}
   </details>
 
+{% if active_channel_id == 'econ_naver' and econ %}
+  <!-- N경제캐기 그림 칸: 원고의 [이미지:표정] 줄마다 전체 프롬프트와 '이 그림 만들기'(유료 1장). 썸네일·표 그림은 최종본 때 앱이 0원으로 만듦 -->
+  <div class="section" id="econ-images">
+    <h2 class="section-title">② 감자쿤 그림 — 한 장씩 만들어 보기</h2>
+    {% if econ_msg %}<div style="color:{{ '#fbbf24' if econ_msg.startswith('!') else '#34d399' }}; font-size:13px; margin-bottom:8px;">{{ econ_msg.lstrip('!') }}</div>{% endif %}
+    <p class="sub">버튼을 누르면 그 칸 1장만 OpenAI 그림 API 로 만듭니다(유료, 기준 그림 0_기본 첨부). 안 만든 칸은 최종본 때 기본 표정 그림이 들어갑니다. 썸네일({{ econ.thumbnail | join(' ') }})과 표 그림 {{ econ.tables }}장은 최종본 때 자동으로 만들어집니다.</p>
+    {% if not econ.slots %}<p class="sub" style="color:#999;">원고를 붙여넣으면 [이미지:표정] 칸이 여기 나옵니다.</p>{% endif %}
+    {% for s in econ.slots %}
+    <div style="display:flex; gap:14px; align-items:flex-start; border-top:1px solid #262626; padding:12px 0;">
+      <div style="width:140px; flex-shrink:0;">{% if s.url %}<img src="{{ s.url }}" style="width:140px; border-radius:10px;">{% else %}<div style="width:140px; height:140px; border:1px dashed #444; border-radius:10px; display:flex; align-items:center; justify-content:center; color:#666; font-size:12px;">아직 없음</div>{% endif %}
+        <div style="font-size:11px; color:#888; margin-top:4px;">{{ 'AI로 만든 그림' if s.ai else ('기본 표정 그림' if s.url else '') }}</div></div>
+      <div style="flex:1; min-width:0;">
+        <div style="font-weight:600; font-size:14px;">{{ s.n }}. {{ s.expr }} <span style="font-weight:normal; color:#999; font-size:12px;">{{ s.scene }}</span></div>
+        <textarea readonly id="econ-prompt-{{ s.n }}" style="width:100%; height:96px; margin-top:6px; font-size:12px; background:#111; color:#ccc; border:1px solid #333; border-radius:6px; padding:6px;">{{ s.prompt }}</textarea>
+        <div style="display:flex; gap:8px; margin-top:6px;">
+          <button class="btn secondary" type="button" onclick="navigator.clipboard.writeText(document.getElementById('econ-prompt-{{ s.n }}').value); this.textContent='복사됨';">프롬프트 복사</button>
+          <form method="POST" action="/article/{{ idx }}/econ-image/{{ s.n }}" onsubmit="this.querySelector('button').disabled=true; this.querySelector('button').textContent='만드는 중… (30초쯤)';"><button class="btn" type="submit">{{ '다시 만들기' if s.ai else '이 그림 만들기' }} (유료 1장)</button></form>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+    {% if econ.problems %}<details style="margin-top:10px;"><summary style="font-size:13px; color:#fbbf24;">원고 검사에서 걸린 항목 {{ econ.problems | length }}개</summary><ul style="font-size:12px; color:#bbb;">{% for p in econ.problems %}<li>{{ p }}</li>{% endfor %}</ul></details>{% endif %}
+  </div>
+{% endif %}
+
 {% if active_channel_id == 'radar_naver' and radar %}
   <!-- 2. N데스크피커 사진(새 화면): 원고의 [표지]·[사진: 번호]·[상품카드: 상품명] 을 읽어 보여 줌. 0원(이미지 생성 API 안 부름). 고른 결과는 글 사진 폴더 안 photos.json 에 저장 -->
   <div class="section" id="radar-images">
@@ -637,7 +662,7 @@ function fillAllPromoDates(datetimeValue) {
     {% endif %}
   </div>
   {% endif %}
-  {% elif not is_shopping_channel %}
+  {% elif not is_shopping_channel and active_channel_id != 'econ_naver' %}
   <!-- 2. 이미지 생성 -->
   <div class="section">
     <h2 class="section-title">② 이미지 생성 (GPT Image mini){% if is_shopping_channel %} <span style="font-size:12px; font-weight:normal; color:#999; margin-left:8px;">선택사항</span>{% endif %}</h2>
