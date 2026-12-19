@@ -15,6 +15,7 @@ import os
 from datetime import datetime, timedelta
 
 import metadata_parser
+import naver_publish_times
 import shop_judge
 
 # ---------- 기준값 (나중에 숫자만 바꾸면 됩니다) ----------
@@ -131,6 +132,8 @@ def publish_slots_for_day(blog: str, day: str) -> list:
         if wd < 5 and ssan_solve_active(day):
             return list(_SSAN_WEEKDAY_V3)
         return list(_SSAN_WEEKDAY_V2 if wd < 5 else (_SSAN_SAT_V2 if wd == 5 else _SSAN_SUN_V2))
+    if blog == "naver" and week_monday(day) >= naver_publish_times.NAVER4_FROM:  # 12/21 주부터 N살림노트 매일 4칸(권장 유형 없음)
+        return [(t, "") for t in naver_publish_times.NAVER4_TIMES]
     if blog == "longterm" and week_monday(day) >= LT_SLOTS_V2_FROM:
         return list(_LT_WEEKDAY_V2 if wd < 5 else (_LT_SAT_V2 if wd == 5 else _LT_SUN_V2))
     return list(PUBLISH_SLOTS[blog][wd])

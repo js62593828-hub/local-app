@@ -11,6 +11,7 @@ import shutil
 from datetime import datetime
 from urllib.parse import quote
 
+import naver_publish_times
 import shop_formatter
 
 CANDIDATES_ROOT = os.path.join("pipeline", "candidates_run")
@@ -406,12 +407,14 @@ def info_line(item, article, table=None):
         try:
             d = datetime.strptime(date[:10], "%Y-%m-%d")
             day = f"{d.month}/{d.day}"
-            hm = by_kw.get((day, _norm_kw((item or {}).get("keyword"))))
-            if not hm:
-                hm = (article.get("platform_scheduled_time") or {}).get("naver") or ""
+            doc_hm = by_kw.get((day, _norm_kw((item or {}).get("keyword"))))
+            hm = doc_hm or (article.get("platform_scheduled_time") or {}).get("naver") or ""
             head = f"{d.month}/{d.day}({_WEEKDAY[d.weekday()]})"
             if hm:
                 nth = (by_day.get(day) or []).index(hm) + 1 if hm in (by_day.get(day) or []) else 0
+                # 2026-12-21 주부터: 문서 표는 '그날 몇 번째'만 빌리고 시각은 공용 시간표(07:00·11:00·15:00·19:00)
+                if doc_hm and nth:
+                    hm = naver_publish_times.time_for(date, nth) or hm
                 when = f"{head} {hm}" + (f" · 그날 {nth}번째" if nth else "")
             else:
                 when = head

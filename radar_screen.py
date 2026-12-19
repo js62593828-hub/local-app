@@ -17,6 +17,7 @@ from datetime import datetime
 import html as _html
 from urllib.parse import urlparse, parse_qs
 
+import naver_publish_times
 import radar_images
 import shop_formatter
 
@@ -877,7 +878,8 @@ def _auto_cover(raw, memo, item, pdir):
 
 
 # ── 발행 날짜·시각 (③ 화면 맨 위, 보여 주기만) ──────────────────
-# 살림노트와 같은 시간표: 그날 1·2·3번째 글. 열쇠는 '주말인가'.
+# 2026-12-21 전 날짜의 옛 시간표: 그날 1·2·3번째 글. 열쇠는 '주말인가'.
+# 2026-12-21 주부터는 naver_publish_times(살림노트와 공용, 매일 07:00·11:00·15:00·19:00)를 씁니다.
 PUBLISH_TIMES = {False: ("07:00", "12:00", "20:00"), True: ("09:30", "14:00", "20:30")}
 
 
@@ -904,7 +906,7 @@ def publish_info(article, item, queue):
     except ValueError:
         return {"when": "", "time": saved, "saved": bool(saved), "note": "발행 날짜가 없어요 — 날짜 칸에 넣고 저장하세요"}
     order = day_order(item, queue)
-    table = PUBLISH_TIMES[d.weekday() >= 5]
+    table = naver_publish_times.times_for(date) or PUBLISH_TIMES[d.weekday() >= 5]
     time = saved or (table[order - 1] if 1 <= order <= len(table) else "")
     when = f"{d.month}/{d.day}({'월화수목금토일'[d.weekday()]}) {time or '시각 미정'}"
     if saved:
