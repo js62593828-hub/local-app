@@ -1579,6 +1579,10 @@ def edit_article(article_id):
         # N데스크피커: 장부(covers.naver) 대신 그 글 사진 폴더 photos.json 에 표지(cover)가 있으면 켜짐(장부엔 안 씀)
         _rctx = _radar_desk_context(article_id)
         can_generate_final = bool(_rctx and radar_screen.has_cover(_rctx[2]))
+    elif get_active_channel_id() == ECON_CHANNEL:
+        # N경제캐기: 썸네일·표 그림은 최종본 때 앱이 0원으로 만들고, 안 만든 감자쿤 칸은 기본 표정 그림이 들어가서
+        # 일반 이미지 생성(body_images)이 필요 없음 → 원고만 있으면 켜짐
+        can_generate_final = bool(article["platform_raw"].get("naver") and article["platform_title"].get("naver"))
     else:
         can_generate_final = bool(article["body_images"])
 
