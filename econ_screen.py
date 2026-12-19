@@ -91,7 +91,7 @@ def full_prompt(expr: str, prop: str) -> str:
 RED = "#e8261d"
 BLUE = "#1f5fd6"
 HL = {"노랑": "#fff27a", "하늘": "#bfe9ff", "분홍": "#ffd3e6"}
-P_STYLE = "margin:0; line-height:1.9; font-size:16px;"
+P_STYLE = "margin:0; line-height:1.9; font-size:16px; color:#000000;"  # 2026-12-19 TK: 네이버 붙여넣기 때 회색으로 나와 검정 고정
 SPACE_LINE, SPACE_BLOCK = 1, 2  # 네이버 붙여넣기 빈 줄 수: 문장 사이 / 문단·그림 사이
 
 # ---------------------------------------------------------------- 확정 규칙 값 (tools/econ_rules.md 와 같이 고친다)
@@ -554,9 +554,11 @@ def _para(b: dict) -> str:
     if st == "훅":
         t = f'<b><span style="color:{RED}; background-color:{HL["노랑"]};">{t}</span></b>'
     elif st in HL:
-        t = f'<b><span style="background-color:{HL[st]};">{t}</span></b>'
+        t = f'<b><span style="color:#000000; background-color:{HL[st]};">{t}</span></b>'
     elif st == "파랑":
         t = f'<b><span style="color:{BLUE};">{t}</span></b>'
+    else:
+        t = f'<span style="color:#000000;">{t}</span>'  # 네이버가 <p> 색을 무시해도 글자는 검정으로
     return f'<p style="{P_STYLE}">{t}</p>'
 
 
@@ -596,7 +598,7 @@ def build_final_html(raw: str, title: str, article_id: str, use_ai: bool = False
             pad(SPACE_LINE)
     if related:  # 같이 보면 좋은 글: N살림노트처럼 주소만 한 줄씩, 가운데, 사이 빈 줄
         parts.append(f'<p style="{P_STYLE}">&nbsp;</p>')
-        parts.append('<p style="text-align:center; margin:0; line-height:1.9; font-size:16px;"><b>같이 보면 좋은 글</b></p>')
+        parts.append('<p style="text-align:center; margin:0; line-height:1.9; font-size:16px; color:#000000;"><b>같이 보면 좋은 글</b></p>')
         for i, r in enumerate(related):
             if i:
                 parts.append('<p style="text-align:center; margin:0;">&nbsp;</p>')
