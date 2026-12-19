@@ -35,6 +35,7 @@ CHAR_DIR = os.path.join(BASE_DIR, "static", "econ", "character")
 OUT_ROOT_REL = "static/generated/경제캐기"  # 글마다 하위 폴더(글 id). 화면 주소는 /static/generated/경제캐기/<id>/…
 FONT_BOLD = os.path.join(BASE_DIR, "fonts", "Pretendard-ExtraBold.otf")
 FONT_MED = os.path.join(BASE_DIR, "fonts", "Pretendard-Medium.otf")
+FONT_THUMB = os.path.join(BASE_DIR, "fonts", "GmarketSansBold.otf")  # 2026-12-19 TK: 썸네일 글자는 지마켓산스
 
 # 표정 이름 → 기본 그림 파일 (캐릭터 시트 샘플 6장)
 EXPRESSIONS = {
@@ -394,40 +395,38 @@ def _gamja_face(px: int):
 
 
 def make_thumbnail(lines: list[str], out_path: str, size: int = 1080) -> str:
-    """확정 틀: 검정 테두리 + 회색 배경 + 빨간 굵은 글자(흰 외곽선) + 구석에 작은 감자쿤 얼굴. 모든 글 같은 틀. 돈 안 드는 로컬 그림."""
+    """썸네일 틀(2026-12-19 TK 확정 변경): 감자쿤 그림과 같은 크림색 배경 + 검은 지마켓산스 굵은 글자 + 구석에 작은 감자쿤 얼굴.
+    벤치마크(검정 테두리·회색 배경·빨간 글자)와 겹치지 않게 테두리·외곽선 없음. 돈 안 드는 로컬 그림."""
     from PIL import Image, ImageDraw
 
-    img = Image.new("RGB", (size, size), "#bfbfbf")
+    img = Image.new("RGB", (size, size), BG_COLOR)
     d = ImageDraw.Draw(img)
-    bw = int(size * 0.05)
-    d.rectangle([0, 0, size - 1, size - 1], outline="#000000", width=bw)
     lines = [ln for ln in lines if ln][:2] or ["감자쿤의 경제"]
     if len(lines) == 1 and len(lines[0]) > 7 and " " in lines[0]:  # 한 줄이 길면 띄어쓰기에서 두 줄로
         words = lines[0].split(" ")
         cut = max(1, len(words) - 1)  # 마지막 낱말(보통 'ㄷㄷ')을 둘째 줄로
         lines = [" ".join(words[:cut]), " ".join(words[cut:])]
-    max_w = size - bw * 2 - int(size * 0.12)
-    fsize = int(size * 0.22)
+    font_path = FONT_THUMB if os.path.exists(FONT_THUMB) else FONT_BOLD
+    max_w = size - int(size * 0.16)
+    fsize = int(size * 0.2)
     while fsize > 40:
-        font = _font(FONT_BOLD, fsize)
-        if all(d.textlength(ln, font=font) <= max_w for ln in lines) and fsize * 1.2 * len(lines) <= size * 0.62:
+        font = _font(font_path, fsize)
+        if all(d.textlength(ln, font=font) <= max_w for ln in lines) and fsize * 1.25 * len(lines) <= size * 0.6:
             break
         fsize -= 4
-    lh = int(fsize * 1.2)
-    y = int(size * 0.42) - lh * len(lines) // 2
-    stroke = max(5, fsize // 11)
+    lh = int(fsize * 1.25)
+    y = int(size * 0.40) - lh * len(lines) // 2
     for ln in lines:
         w = d.textlength(ln, font=font)
-        d.text(((size - w) / 2, y), ln, font=font, fill="#ff2a12", stroke_width=stroke, stroke_fill="#ffffff")
+        d.text(((size - w) / 2, y), ln, font=font, fill="#111111")
         y += lh
-    px = int(size * 0.24)
-    face, mask = _gamja_face(px)
-    pos = (size - bw - px - int(size * 0.03), size - bw - px - int(size * 0.03))
-    d.ellipse([pos[0] - 6, pos[1] - 6, pos[0] + px + 5, pos[1] + px + 5], fill="#ffffff")
-    img.paste(face, pos, mask)
+    px = int(size * 0.28)  # 감자쿤 전신(배경이 같은 크림색이라 잘라 낸 티가 안 남)
+    from PIL import Image as _I
+    body = _I.open(os.path.join(CHAR_DIR, "0_기본.jpg")).convert("RGB").resize((px, px), _I.LANCZOS)
+    m = int(size * 0.03)
+    img.paste(body, (size - px - m, size - px - m))
     img.save(out_path, "JPEG", quality=86)
     return out_path
-
 
 def make_table_image(table: dict, out_path: str, width: int = 1080) -> str:
     """'숫자는 이미지 표로 한 번 더': 계급표 모양 표 그림. * 줄은 빨갛게 강조. 그림에 숫자가 들어가니 원고 숫자 그대로만."""
