@@ -54,9 +54,9 @@ EXPRESSION_PROMPTS = {
     "흐뭇": "content happy smile with gently closed curved eyes, strong pink blush, small red hearts and sparkles floating around",
 }
 EXPRESSION_PROMPTS["계산기고민"] = EXPRESSION_PROMPTS["계산기"]
-SCENE_PROMPT = (  # 2026-12-19 확정(B안): 졸라맨 막대 팔다리 + 굵고 무심한 손그림 선. 기준 그림 static/econ/character/0_기본.jpg
+SCENE_PROMPT = (  # 2026-12-19 확정(B안): 졸라맨 막대 팔다리 + 굵고 매끈한 선. 기준 그림 static/econ/character/0_기본.jpg
     "Draw this exact same character: same round potato body, same straw hat with navy band and lavender flower, "
-    "same stick-figure arms and legs, same very thick wobbly casual hand-drawn dark brown marker outlines, same flat colors.\n"
+    "same stick-figure arms and legs, same thick, clean, smooth dark brown outlines with even line weight (no wobble), same flat colors.\n"
     "Expression: {expr}\nProp: {prop}\n"
     "Plain pale mint background (#DDF3E8), the hat always visible, no text, no other characters, square 1:1, full body centered."
 )
