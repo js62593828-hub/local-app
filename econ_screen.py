@@ -411,24 +411,35 @@ def make_thumbnail(lines: list[str], out_path: str, size: int = 1080) -> str:
         cut = max(1, len(words) - 1)  # 마지막 낱말(보통 'ㄷㄷ')을 둘째 줄로
         lines = [" ".join(words[:cut]), " ".join(words[cut:])]
     font_path = FONT_THUMB if os.path.exists(FONT_THUMB) else FONT_BOLD
-    max_w = size - int(size * 0.16)
+    max_w = size - int(size * 0.24)  # 테두리 박스 안에 넉넉히
     fsize = int(size * 0.2)
     while fsize > 40:
         font = _font(font_path, fsize)
         if all(d.textlength(ln, font=font) <= max_w for ln in lines) and fsize * 1.25 * len(lines) <= size * 0.6:
             break
         fsize -= 4
-    lh = int(fsize * 1.25)
-    y = int(size * 0.40) - lh * len(lines) // 2
-    for ln in lines:
-        w = d.textlength(ln, font=font)
-        d.text(((size - w) / 2, y), ln, font=font, fill="#111111")
-        y += lh
-    px = int(size * 0.28)  # 감자쿤 전신(배경이 같은 크림색이라 잘라 낸 티가 안 남)
+    # 2026-12-19 TK: 가장자리에서 조금 안쪽에 두꺼운 검은 테두리 박스
+    inset, line_w = int(size * 0.06), int(size * 0.014)
+    d.rectangle([inset, inset, size - inset, size - inset], outline="#111111", width=line_w)
+    px = int(size * 0.24)  # 감자쿤 전신(배경이 같은 크림색이라 잘라 낸 티가 안 남) — 박스 안 오른쪽 아래
     from PIL import Image as _I
     body = _I.open(os.path.join(CHAR_DIR, "0_기본.jpg")).convert("RGB").resize((px, px), _I.LANCZOS)
-    m = int(size * 0.03)
-    img.paste(body, (size - px - m, size - px - m))
+    m = inset + line_w + int(size * 0.01)
+    # 감자쿤 그림의 배경(크림 비슷한 색)은 투명하게 빼고 붙여 네모 경계가 안 보이게
+    ref = body.getpixel((2, 2))
+    mask = _I.new("L", body.size, 0)
+    mask.putdata([0 if sum((c[i] - ref[i]) ** 2 for i in range(3)) < 22 ** 2 else 255 for c in body.getdata()])
+    img.paste(body, (size - px - m, size - px - m), mask)
+    # 2026-12-19 TK: 감자쿤 위치와 상관없이 제목 덩어리를 캔버스 세로·가로 정중앙에(실제 글자 잉크 범위 기준)
+    lh = int(fsize * 1.25)
+    boxes = [d.textbbox((0, 0), ln, font=font) for ln in lines]
+    top = boxes[0][1]
+    bottom = lh * (len(lines) - 1) + boxes[-1][3]
+    y = (size - (bottom - top)) / 2 - top
+    for ln, bb in zip(lines, boxes):
+        w = bb[2] - bb[0]
+        d.text(((size - w) / 2 - bb[0], y), ln, font=font, fill="#111111")
+        y += lh
     img.save(out_path, "JPEG", quality=86)
     return out_path
 
