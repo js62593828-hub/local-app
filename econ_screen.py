@@ -435,11 +435,34 @@ def make_thumbnail(lines: list[str], out_path: str, size: int = 1080) -> str:
     return out_path
 
 def make_table_image(table: dict, out_path: str, width: int = 1080) -> str:
-    """'숫자는 이미지 표로 한 번 더': 계급표 모양 표 그림. * 줄은 빨갛게 강조. 그림에 숫자가 들어가니 원고 숫자 그대로만."""
+    """'숫자는 이미지 표로 한 번 더': 계급표 모양 표 그림. * 줄은 빨갛게 강조. 그림에 숫자가 들어가니 원고 숫자 그대로만.
+    2026-12-19 TK: 항목 이름과 숫자가 겹침 → 가장 긴 항목·숫자에 맞춰 글자를 줄이고, 그래도 안 되면 숫자를 아랫줄로."""
     from PIL import Image, ImageDraw
 
     rows = table["rows"] or [{"label": "-", "value": "-", "hi": False}]
-    pad, rh, th = 48, 104, 132
+    # ⟦ ⟧(발표 후 바꿀 숫자 표시)는 글꼴에 없어 네모로 나옴 → 그림에서는 뺌(원고에는 그대로 남음)
+    rows = [dict(r, label=r["label"].replace("⟦", "").replace("⟧", ""), value=r["value"].replace("⟦", "").replace("⟧", "")) for r in rows]
+    pad, th, gap = 48, 132, 40
+    inner = width - pad * 2 - 60
+    probe = ImageDraw.Draw(Image.new("RGB", (10, 10)))
+    ls, vs = 42, 46
+    while True:
+        lf, vf = _font(FONT_MED, ls), _font(FONT_BOLD, vs)
+        lw = max(probe.textlength(r["label"], font=lf) for r in rows)
+        vw = max(probe.textlength(r["value"], font=vf) for r in rows)
+        if lw + vw + gap <= inner or ls <= 32:
+            break
+        ls, vs = ls - 2, vs - 2
+    two_line = lw + vw + gap > inner
+    if two_line:  # 한 줄에 안 들어감 → 항목 위, 숫자 아래(오른쪽 정렬). 너무 길면 글자를 더 줄임
+        ls, vs = 40, 44
+        while True:
+            lf, vf = _font(FONT_MED, ls), _font(FONT_BOLD, vs)
+            if (max(probe.textlength(r["label"], font=lf) for r in rows) <= inner
+                    and max(probe.textlength(r["value"], font=vf) for r in rows) <= inner) or ls <= 24:
+                break
+            ls, vs = ls - 2, vs - 2
+    rh = (ls + vs + 50) if two_line else max(ls, vs) + 58
     h = pad * 2 + th + rh * len(rows)
     img = Image.new("RGB", (width, h), "#ffffff")
     d = ImageDraw.Draw(img)
@@ -450,14 +473,17 @@ def make_table_image(table: dict, out_path: str, width: int = 1080) -> str:
         tf = _font(FONT_BOLD, tf.size - 2)
     d.text(((width - d.textlength(title, font=tf)) / 2, pad + 30), title, font=tf, fill="#111111")
     y = pad + th
-    lf, vf = _font(FONT_MED, 42), _font(FONT_BOLD, 46)
     for i, r in enumerate(rows):
         bg = "#fff0ee" if r["hi"] else ("#f3f3f3" if i % 2 else "#ffffff")
         d.rectangle([pad, y, width - pad, y + rh - 6], fill=bg)
         color = "#e8261d" if r["hi"] else "#222222"
-        d.text((pad + 30, y + 26), r["label"], font=lf, fill=color)
-        vw = d.textlength(r["value"], font=vf)
-        d.text((width - pad - 30 - vw, y + 22), r["value"], font=vf, fill=color)
+        w = d.textlength(r["value"], font=vf)
+        if two_line:
+            d.text((pad + 30, y + 16), r["label"], font=lf, fill=color)
+            d.text((width - pad - 30 - w, y + 16 + ls + 12), r["value"], font=vf, fill=color)
+        else:
+            d.text((pad + 30, y + (rh - 6 - ls) / 2 - 4), r["label"], font=lf, fill=color)
+            d.text((width - pad - 30 - w, y + (rh - 6 - vs) / 2 - 4), r["value"], font=vf, fill=color)
         y += rh
     img.save(out_path, "PNG", optimize=True)
     return out_path
