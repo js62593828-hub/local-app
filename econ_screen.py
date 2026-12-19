@@ -470,8 +470,24 @@ def _ai_character(expr: str, prop: str, out_path: str) -> bool:
     imgs = image_gen._call_gpt_image_edit(ref, prompt, n=1, size="1024x1024", quality="medium")
     if not imgs:
         return False
-    imgs[0].convert("RGB").save(out_path, "JPEG", quality=88)
+    shrink_to_canvas(imgs[0]).save(out_path, "JPEG", quality=88)
     return True
+
+
+CHAR_SCALE = 0.70  # 2026-12-19 TK: 감자쿤이 화면을 꽉 채움 → 지금의 70% 크기로, 남는 곳은 크림 배경
+
+
+def shrink_to_canvas(img, scale: float = CHAR_SCALE):
+    """AI 그림을 scale 배로 줄여 같은 크기 크림색 판 가운데에 놓는다(프롬프트만으로는 크기가 들쭉날쭉해서 확실히 맞춤)."""
+    from PIL import Image
+    img = img.convert("RGB")
+    w, h = img.size
+    small = img.resize((int(w * scale), int(h * scale)), Image.LANCZOS)
+    corners = [img.getpixel(p) for p in ((2, 2), (w - 3, 2), (2, h - 3), (w - 3, h - 3))]
+    bg = tuple(sum(c[i] for c in corners) // 4 for i in range(3))  # 그림 자체의 배경색으로 채워 경계가 안 보이게
+    canvas = Image.new("RGB", (w, h), bg)
+    canvas.paste(small, ((w - small.width) // 2, (h - small.height) // 2))
+    return canvas
 
 
 def prepare_images(article_id: str, raw: str, use_ai: bool = False, redo: bool = True) -> dict:
