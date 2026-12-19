@@ -57,7 +57,7 @@
 
   <div class="sidebar-section-label">채널</div>
   {% set is_tool_page = request.path.startswith('/target-keywords') or request.path.startswith('/performance') or request.path.startswith('/v4-board') or request.path.startswith('/product-check') %}
-  {% set main_order = ['worktools_wp', 'naver_tips', 'wp_garage', 'radar_naver'] %}
+  {% set main_order = ['worktools_wp', 'naver_tips', 'wp_garage', 'radar_naver', 'econ_naver'] %}
   {#- 올드버전 묶음: 위치만 아래로 (채널 설정의 archived 는 건드리지 않아 동작은 그대로) -#}
   {% set moved_old = ['longterm_wp', 'wp_tips'] %}
   <div class="channel-nav">

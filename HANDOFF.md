@@ -1,3 +1,9 @@
+**완료: 경제 블로그 'N경제캐기'(econ_naver, 감자쿤의 경제 캐기) 5번째 메뉴 추가 (12/19, PC TK-X1e, 프로젝트 스레드)** — 사이드바 N데스크피커 아래. 네이버·수동 붙여넣기, 같은 네이버 키워드 API·OpenAI 키 그대로(새 키 없음).
+- 새 파일: econ_screen.py(원고 표시 읽기·검사·썸네일·캐릭터 그림·최종본 HTML), tools/econ_rules.md(사투리 없음), tools/econ_check.py, tools/econ_sample_draft.md, .claude/agents/econ-writer.md, static/econ/character/(감자쿤 표정 6장), 빈 데이터 content_queue_econ_naver.json·articles_econ_naver.json
+- app.py: CHANNELS·MANUAL_KEYWORD_CHANNELS·ECON_CHANNEL, generate_final 에 econ 새 가지만(다른 채널 분기 그대로). 사이드바·index.html 목록에 추가.
+- 샘플 글로 추가→붙여넣기→최종본까지 시험 후 시험 데이터 지움. 캐릭터 그림은 기본 표정 그림을 씀(AI 그림은 use_ai=True, 유료라 안 씀).
+- 이어갈 것: 앱 껐다 켜기 → 블로그 주소 정해지면 CLAUDE.md 표에 적기 → 첫 글. 네이버에서 형광펜(background-color)이 붙여넣기 뒤 남는지 확인.
+
 **완료: 데스크피커 12/21 주 9단계 검수 (12/17, PC TK-X1e, 프로젝트 스레드)** — 숫자 대조 `pipeline/stage_desk1221_run/11_검수/숫자대조.md`(자동 42건 → 모두 research 에 있음, 표기 차이)
 - 독자에게 보이는 '확인 필요' 칸 3편 고침: 스노우볼(미니 약 7×4.5cm), 모니터받침대(DM-95 높이 약 130mm·내하중 20kg, 일리안 약 95,000원), 원목펜꽂이(무디스워크 통 1개, 무게·표면 마감 행 뺌). 원본 pipeline/radar_drafts/_backup/2026-12-21_before_review_20261217/
 - radar_check 위반 0 → radar_import --update --apply 3편(백업 articles_radar_naver.backup_before_radar_import_20261217_084730.json). 12/21 주 28편 최종본·예약 아직 없음.

@@ -13,6 +13,7 @@
 | W싼세계 | wp_tips | ssansegae.com | API | W싼세계 |
 | N데스크피커 | radar_naver | blog.naver.com/guardradar | 사람 | N데스크피커 |
 | W카앤홈 | wp_garage | (도메인 미정) | API(사이트 열기 전) | W카앤홈 |
+| N경제캐기 | econ_naver | (네이버 블로그 주소 미정) — 감자쿤의 경제 캐기 | 사람 | 경제블로그 |
 
 안쪽 채널 이름은 바꾸지 않는다. 주간 기획 도구(weekly_plan.py)는 지금 N살림노트만 기획한다.
 

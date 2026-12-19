@@ -42,6 +42,7 @@ import similarity
 import wp_browser_publisher
 import wp_batch
 import garage_batch
+import econ_screen
 import wt_batch
 import lt_batch
 import wt_screen
@@ -210,6 +211,17 @@ CHANNELS = {
         "ready": True,
         "note": "새 네이버 블로그(속보·계산·실천·정리). 숍글·대가성·하단 추천 없음. 표지·본문 16:9 사진 + 글자 카드(1:1).",
     },
+    "econ_naver": {  # 경제 블로그 '감자쿤의 경제 캐기'(2026-12-19 메뉴 열림). 블로그 주소가 정해지면 CLAUDE.md 채널 표에 적는다.
+        "label": "N경제캐기",
+        "short_label": "N경제캐기",
+        "image_folder": "경제캐기",
+        "queue_file": "content_queue_econ_naver.json",
+        "articles_file": "articles_econ_naver.json",
+        "platforms": ["naver"],
+        "queue_builder": "econ",  # 새 값 — "shopping"·"naver_tips"·"wp_tips" 분기에 안 걸립니다(숍글·쇼핑커넥트 문구 없음).
+        "ready": True,
+        "note": "경제 숫자 글(공식 통계 + '근데' 반전, 10단계). 썸네일 1장 + 감자쿤 캐릭터 4장. 발행은 수동 붙여넣기. 규칙: tools/econ_rules.md",
+    },
     "worktools_wp": {  # 업무도구 블로그(2026-12-08 메뉴 열림). 도메인이 정해지면 wordpress_site 를 채운다.
         "label": "W 칼툴",
         "short_label": "W 칼툴",
@@ -273,9 +285,10 @@ def get_active_platforms() -> list[str]:
 # (네이버 복사 버튼·네이버용 "같이 보면 좋은 글" 같은 네이버 전용 동작은 여기에 묶지 않고 naver_tips로만 확인합니다.)
 AI_INFO_IMAGE_CHANNELS = ("naver_tips", "wp_tips", "wp_garage")
 # 키워드 추천 없이 "새 클러스터 만들기"로 직접 추가만 하고, 붙여넣기·최종본도 채널 자기 플랫폼만 다루는 채널
-MANUAL_KEYWORD_CHANNELS = ("naver_tips", "wp_tips", "radar_naver", "wp_garage", "worktools_wp")
+MANUAL_KEYWORD_CHANNELS = ("naver_tips", "wp_tips", "radar_naver", "wp_garage", "worktools_wp", "econ_naver")
 # 생활레이더(새 네이버 블로그) 전용 동작은 이 목록을 확인하는 새 분기로만 넣습니다 — 기존 채널 분기는 그대로 둡니다.
 RADAR_CHANNELS = ("radar_naver",)
+ECON_CHANNEL = "econ_naver"  # N경제캐기(감자쿤의 경제 캐기) 전용 동작은 이 값을 확인하는 새 분기로만 넣습니다.
 # 워드프레스 SHOP과 같은 워드프레스 사이트·발행 방식(REST 발행, 블록 형식, 미디어 alt)을 쓰는 채널
 SHOP_WP_SITE_CHANNELS = ("shop_wp", "wp_tips")
 GARAGE_CHANNEL = "wp_garage"  # W카앤홈: 자기 사이트. SHOP_WP_SITE_CHANNELS 에 넣지 않습니다(싼세계 사이트 목록).
@@ -5762,6 +5775,13 @@ def generate_final(article_id):
             else:
                 session.pop("radar_upload_err", None)
             _radar_sync(article)
+            continue
+
+        if get_active_channel_id() == ECON_CHANNEL:
+            # N경제캐기: 새 가지(econ_screen) — 썸네일 1장 + 감자쿤 4장 + 색 서식 통글. 다른 채널 분기와 섞이지 않습니다.
+            article["platform_final"][p], _einfo = econ_screen.build_final_html(raw, title, article_id)
+            article["econ_problems"] = _einfo.get("problems", [])
+            article["econ_sources"] = _einfo.get("sources", [])
             continue
 
         platform_images = article["platform_body_images"].get(p) or article["body_images"]
