@@ -418,7 +418,7 @@ def _gamja_face(px: int):
     return face, mask
 
 
-# 2026-12-20 TK 확정: 표지 감자쿤은 박스 바깥 왼쪽 위에서 고개만 빼꼼. 표정은 글 분위기에 맞춰 고름(원고 [표지표정]).
+# 2026-12-20 TK 확정: 표지 감자쿤은 박스 안 오른쪽 아래(예전 크기의 80%), 표정은 글 분위기에 맞춰 고름(원고 [표지표정]).
 COVER_FACES = {  # 표정 → (그림 파일, 얼굴 부분 자르기 범위 1024 기준)
     "놀람": ("1_놀람.jpg", (100, 0, 930, 640)),
     "계산기": ("3_계산기고민.jpg", (150, 120, 1020, 700)),
@@ -434,7 +434,7 @@ def cover_face_name(name: str) -> str:
 
 def make_thumbnail(lines: list[str], out_path: str, size: int = 1080, face: str = "") -> str:
     """썸네일 틀: 크림색 배경 + 두꺼운 검은 테두리 박스 + 박스 안 정중앙 검은 지마켓산스 제목.
-    2026-12-20 TK: 오른쪽 아래 웃는 감자쿤이 놀리는 느낌 → 박스를 조금 내리고 왼쪽 위 테두리 위로 얼굴만 빼꼼(표정은 글마다).
+    2026-12-20 TK: 웃는 감자쿤이 놀리는 느낌 → 자리는 오른쪽 아래 그대로, 표정을 글마다 고르고 크기는 80%.
     돈 안 드는 로컬 그림(이미 있는 캐릭터 표정 그림을 잘라 씀)."""
     from PIL import Image, ImageDraw
 
@@ -450,24 +450,17 @@ def make_thumbnail(lines: list[str], out_path: str, size: int = 1080, face: str 
         lines = [" ".join(words[:cut]), " ".join(words[cut:])]
     font_path = FONT_THUMB if os.path.exists(FONT_THUMB) else FONT_BOLD
     inset, line_w = int(size * 0.06), int(size * 0.014)
-    box_top = int(size * 0.20)  # 얼굴이 올라올 자리만큼 박스 윗선을 내림
-    box = [inset, box_top, size - inset, size - inset]
-    # 감자쿤 얼굴: 배경(크림 비슷한 색)은 빼고 윗선 위에 턱을 걸치게
-    fname, crop = COVER_FACES[cover_face_name(face)]
-    pic = Image.open(os.path.join(CHAR_DIR, fname)).convert("RGB")
-    sc = pic.width / 1024
-    pic = pic.crop(tuple(int(v * sc) for v in crop))
-    w = int(size * 0.30)
-    h = int(pic.height * w / pic.width)
-    max_h = box_top + line_w // 2 - int(size * 0.015)  # 모자·구름이 위 가장자리에 잘리지 않게
-    if h > max_h:
-        w, h = int(w * max_h / h), max_h
-    pic = pic.resize((w, h), Image.LANCZOS)
+    box = [inset, inset, size - inset, size - inset]
+    d.rectangle(box, outline="#111111", width=line_w)
+    # 2026-12-20 TK: 빼꼼은 별로 → 박스 안 오른쪽 아래 전신으로 되돌리고 크기는 예전(24%)의 80%. 표정은 글 분위기대로.
+    fname = COVER_FACES[cover_face_name(face)][0]
+    px = int(size * 0.24 * 0.8)
+    pic = Image.open(os.path.join(CHAR_DIR, fname)).convert("RGB").resize((px, px), Image.LANCZOS)
     ref = pic.getpixel((2, 2))
     mask = Image.new("L", pic.size, 0)
-    mask.putdata([0 if sum((c[i] - ref[i]) ** 2 for i in range(3)) < 24 ** 2 else 255 for c in pic.getdata()])
-    img.paste(pic, (int(size * 0.10), box_top - h + line_w // 2), mask)
-    d.rectangle(box, outline="#111111", width=line_w)  # 선을 얼굴 위에 그려 '박스 뒤에서 내민' 느낌
+    mask.putdata([0 if sum((c[i] - ref[i]) ** 2 for i in range(3)) < 22 ** 2 else 255 for c in pic.getdata()])
+    mm = inset + line_w + int(size * 0.01)
+    img.paste(pic, (size - px - mm, size - px - mm), mask)
     # 제목: 박스 안 세로·가로 정중앙(실제 글자 잉크 범위 기준)
     bw, bh = box[2] - box[0], box[3] - box[1]
     max_w = bw - int(size * 0.12)
