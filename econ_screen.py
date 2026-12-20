@@ -672,7 +672,9 @@ def slot_list(article_id: str, raw: str, title: str = "") -> dict:
             "url": (f"{url_dir}/{fname}?v={int(os.path.getmtime(path))}" if os.path.exists(path) else ""),
             "ai": os.path.exists(meta_path),
         })
-    return {"slots": slots, "thumbnail": d["thumbnail"], "meta": d["meta"], "tables": len(d["tables"]),
+    cover = os.path.join(out_dir, "00_썸네일.jpg")
+    cover_url = f"{url_dir}/00_썸네일.jpg?v={int(os.path.getmtime(cover))}" if os.path.exists(cover) else ""
+    return {"slots": slots, "thumbnail": d["thumbnail"], "cover_url": cover_url, "meta": d["meta"], "tables": len(d["tables"]),
             "problems": check_draft(title, raw) if raw else []}
 
 
@@ -712,3 +714,29 @@ def generate_missing(article_id: str, raw: str) -> tuple[int, list[str]]:
             if "목업" in msg:
                 break
     return made, errors
+
+
+def set_thumbnail_text(raw: str, text: str) -> str:
+    """원고의 [썸네일] 줄을 새 문구로 바꾼다(없으면 [태그]/[포맷] 뒤 또는 맨 앞에 넣음). 본문은 그대로."""
+    text = " ".join((text or "").split())
+    lines = (raw or "").replace("\r\n", "\n").split("\n")
+    for i, ln in enumerate(lines):
+        if ln.strip().startswith("[썸네일]"):
+            lines[i] = f"[썸네일] {text}"
+            return "\n".join(lines)
+    at = 0
+    for i, ln in enumerate(lines):
+        if ln.strip().startswith(("[타깃]", "[포맷]", "[태그]")):
+            at = i + 1
+    lines.insert(at, f"[썸네일] {text}")
+    return "\n".join(lines)
+
+
+def remake_cover(article_id: str, raw: str) -> str:
+    """표지(00_썸네일.jpg)만 지금 원고의 [썸네일] 문구로 다시 그린다(로컬, 0원). 최종본은 같은 파일을 쓰므로 바로 바뀜."""
+    d = parse_draft(raw)
+    out_dir, _ = _out_dir(article_id)
+    os.makedirs(out_dir, exist_ok=True)
+    path = os.path.join(out_dir, "00_썸네일.jpg")
+    make_thumbnail(d["thumbnail"], path)
+    return path

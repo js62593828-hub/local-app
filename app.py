@@ -1770,6 +1770,24 @@ def _econ_final_info(article_id: str, article: dict, item: dict | None) -> dict:
     }
 
 
+@app.route("/article/<article_id>/econ-cover", methods=["POST"])
+def econ_cover(article_id):
+    """N경제캐기 표지: 문구를 고치면 원고의 [썸네일] 줄을 바꾸고 표지만 다시 그린다(0원, 다른 그림·본문은 그대로)."""
+    if get_active_channel_id() != ECON_CHANNEL:
+        return redirect(url_for("edit_article", article_id=article_id))
+    article = get_article(article_id)
+    raw = article["platform_raw"].get("naver", "")
+    text = request.form.get("cover_text", "").strip()
+    if not raw:
+        return redirect(url_for("edit_article", article_id=article_id, econ_msg="!원고를 먼저 붙여넣어 주세요") + "#econ-images")
+    if text:
+        raw = econ_screen.set_thumbnail_text(raw, text)
+        article["platform_raw"]["naver"] = raw
+        set_article(article_id, article)
+    econ_screen.remake_cover(article_id, raw)
+    return redirect(url_for("edit_article", article_id=article_id, econ_msg="표지를 다시 만들었어요" + (f" ({text})" if text else "")) + "#econ-images")
+
+
 @app.route("/article/<article_id>/econ-images-all", methods=["POST"])
 def econ_generate_all(article_id):
     """N경제캐기: 그림 일괄 만들기 — 아직 안 만든 칸만 차례로(유료, 칸마다 1장)."""
