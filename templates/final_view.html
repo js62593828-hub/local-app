@@ -243,7 +243,7 @@
     </form>
   </div>
   {% endif %}
-  {% if econ_info %}
+  {% if econ_info %}<script>window.ECON_NUMBERED_IMAGES = true;</script>
   {# N경제캐기 전용 맨 위 정보 줄 — 화면에만 보이고 복사되는 본문에는 안 들어갑니다 #}
   <div id="econ-info-bar" style="background:#1a1a1a; border:1px solid #2f2f2f; border-radius:10px; padding:12px 16px; margin:0 0 14px;">
     {% if econ_info.when %}<div style="font-size:22px; font-weight:700; color:#f5f5f5; margin-bottom:8px;">🕒 {{ econ_info.when }}</div>{% endif %}
@@ -1069,6 +1069,17 @@ function naverImagePlaceholder(img) {
     try { label = decodeURIComponent(file); } catch (e) { label = file; }
   }
   const p = document.createElement('p');
+  if (window.ECON_NUMBERED_IMAGES) {
+    // 2026-12-20 TK(N경제캐기): 설명 대신 그림 폴더 파일 번호만, 가운데 정렬. 예) 03_놀람.jpg → [이미지 3]
+    const file = (img.getAttribute('src') || '').split('?')[0].split('/').pop() || '';
+    let name = file; try { name = decodeURIComponent(file); } catch (e) {}
+    const m = name.match(/^(\d+)_/);
+    window.__econImgN = (window.__econImgN || 0) + 1;
+    const n = m ? parseInt(m[1], 10) : window.__econImgN;
+    p.setAttribute('style', 'color:#888888; font-size:13px; margin:12px 0; text-align:center;');
+    p.textContent = n === 0 ? '[표지]' : '[이미지 ' + n + ']';
+    return p;
+  }
   p.setAttribute('style', 'color:#888888; font-size:13px; margin:12px 0;');
   p.textContent = '📷 [이미지: ' + (label || '이미지') + '] 여기에 사진을 올려주세요';
   return p;
@@ -1084,6 +1095,7 @@ function naverPlainText(root) {
 }
 
 function buildNaverCopy() {
+  window.__econImgN = 0;
   const raw = JSON.parse(document.getElementById('raw-final').textContent);
   const root = new DOMParser().parseFromString('<body>' + raw + '</body>', 'text/html').body;
   root.querySelectorAll('script,style').forEach((el) => el.remove());
