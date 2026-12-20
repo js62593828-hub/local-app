@@ -118,7 +118,7 @@ SOURCE_WORDS = ["조사", "통계", "자료", "발표", "보고서", "연보", "
 BANNED_PHRASES = ["결론적으로", "정리하자면", "알아보겠습니다", "여러분", "요약하면"]
 EMOJI_RE = re.compile("[\U0001F300-\U0001FAFF\u2600-\u27BF]")
 
-_LINE_TAG = re.compile(r"^\[(타깃|포맷|태그|썸네일|훅|노랑|하늘|분홍|파랑|표|이미지\s*[:：]\s*[^\]]+)\]\s*(.*)$")
+_LINE_TAG = re.compile(r"^\[(타깃|포맷|태그|썸네일|표지표정|훅|노랑|하늘|분홍|파랑|표|이미지\s*[:：]\s*[^\]]+)\]\s*(.*)$")
 _INLINE = re.compile(r"\{(빨강|파랑)\s*[:：]\s*([^}]+)\}")
 _SENT_SPLIT = re.compile(r"(?<=[.?!])\s+")
 
@@ -127,7 +127,7 @@ _SENT_SPLIT = re.compile(r"(?<=[.?!])\s+")
 def parse_draft(raw: str) -> dict:
     """원고(제목 줄은 이미 뺀 본문)를 블록 목록으로 바꿉니다."""
     blocks, thumb, images, tables, sources = [], [], [], [], []
-    meta = {"타깃": "", "포맷": "", "태그": []}
+    meta = {"타깃": "", "포맷": "", "태그": [], "표지표정": ""}
     in_src, table, in_note = False, None, False
     notes = []
     for line in (raw or "").replace("\r\n", "\n").split("\n"):
@@ -169,6 +169,8 @@ def parse_draft(raw: str) -> dict:
         tag, rest = m.group(1), m.group(2).strip()
         if tag == "썸네일":
             thumb = [x.strip() for x in rest.split("/") if x.strip()]
+        elif tag == "표지표정":
+            meta["표지표정"] = cover_face_name(rest)
         elif tag == "타깃":
             meta["타깃"] = rest
         elif tag == "포맷":
@@ -416,9 +418,24 @@ def _gamja_face(px: int):
     return face, mask
 
 
-def make_thumbnail(lines: list[str], out_path: str, size: int = 1080) -> str:
-    """썸네일 틀(2026-12-19 TK 확정 변경): 감자쿤 그림과 같은 크림색 배경 + 검은 지마켓산스 굵은 글자 + 구석에 작은 감자쿤 얼굴.
-    벤치마크(검정 테두리·회색 배경·빨간 글자)와 겹치지 않게 테두리·외곽선 없음. 돈 안 드는 로컬 그림."""
+# 2026-12-20 TK 확정: 표지 감자쿤은 박스 바깥 왼쪽 위에서 고개만 빼꼼. 표정은 글 분위기에 맞춰 고름(원고 [표지표정]).
+COVER_FACES = {  # 표정 → (그림 파일, 얼굴 부분 자르기 범위 1024 기준)
+    "놀람": ("1_놀람.jpg", (100, 0, 930, 640)),
+    "계산기": ("3_계산기고민.jpg", (150, 120, 1020, 700)),
+    "울음": ("4_울음.jpg", (150, 0, 880, 620)),
+}
+COVER_FACE_DEFAULT = "놀람"
+
+
+def cover_face_name(name: str) -> str:
+    name = (name or "").strip().replace("고민", "")
+    return name if name in COVER_FACES else COVER_FACE_DEFAULT
+
+
+def make_thumbnail(lines: list[str], out_path: str, size: int = 1080, face: str = "") -> str:
+    """썸네일 틀: 크림색 배경 + 두꺼운 검은 테두리 박스 + 박스 안 정중앙 검은 지마켓산스 제목.
+    2026-12-20 TK: 오른쪽 아래 웃는 감자쿤이 놀리는 느낌 → 박스를 조금 내리고 왼쪽 위 테두리 위로 얼굴만 빼꼼(표정은 글마다).
+    돈 안 드는 로컬 그림(이미 있는 캐릭터 표정 그림을 잘라 씀)."""
     from PIL import Image, ImageDraw
 
     img = Image.new("RGB", (size, size), BG_COLOR)
@@ -426,37 +443,48 @@ def make_thumbnail(lines: list[str], out_path: str, size: int = 1080) -> str:
     lines = [ln for ln in lines if ln][:2] or ["감자쿤의 경제"]
     if len(lines) == 1 and len(lines[0]) > 7 and " " in lines[0]:  # 한 줄이 길면 띄어쓰기에서 두 줄로
         words = lines[0].split(" ")
-        cut = max(1, len(words) - 1)  # 마지막 낱말(보통 'ㄷㄷ')을 둘째 줄로
+        if re.fullmatch(r"[ㄷㅋㅠ?!;.~]+", words[-1]):
+            cut = max(1, len(words) - 1)  # 마지막 낱말이 'ㄷㄷ' 같은 감탄이면 그것만 둘째 줄로
+        else:  # 2026-12-20: '1시간에 18만 / 원?'처럼 한 낱말만 떨어지지 않게 두 줄 길이를 비슷하게
+            cut = min(range(1, len(words)), key=lambda k: abs(len(" ".join(words[:k])) - len(" ".join(words[k:]))))
         lines = [" ".join(words[:cut]), " ".join(words[cut:])]
     font_path = FONT_THUMB if os.path.exists(FONT_THUMB) else FONT_BOLD
-    max_w = size - int(size * 0.24)  # 테두리 박스 안에 넉넉히
+    inset, line_w = int(size * 0.06), int(size * 0.014)
+    box_top = int(size * 0.20)  # 얼굴이 올라올 자리만큼 박스 윗선을 내림
+    box = [inset, box_top, size - inset, size - inset]
+    # 감자쿤 얼굴: 배경(크림 비슷한 색)은 빼고 윗선 위에 턱을 걸치게
+    fname, crop = COVER_FACES[cover_face_name(face)]
+    pic = Image.open(os.path.join(CHAR_DIR, fname)).convert("RGB")
+    sc = pic.width / 1024
+    pic = pic.crop(tuple(int(v * sc) for v in crop))
+    w = int(size * 0.30)
+    h = int(pic.height * w / pic.width)
+    max_h = box_top + line_w // 2 - int(size * 0.015)  # 모자·구름이 위 가장자리에 잘리지 않게
+    if h > max_h:
+        w, h = int(w * max_h / h), max_h
+    pic = pic.resize((w, h), Image.LANCZOS)
+    ref = pic.getpixel((2, 2))
+    mask = Image.new("L", pic.size, 0)
+    mask.putdata([0 if sum((c[i] - ref[i]) ** 2 for i in range(3)) < 24 ** 2 else 255 for c in pic.getdata()])
+    img.paste(pic, (int(size * 0.10), box_top - h + line_w // 2), mask)
+    d.rectangle(box, outline="#111111", width=line_w)  # 선을 얼굴 위에 그려 '박스 뒤에서 내민' 느낌
+    # 제목: 박스 안 세로·가로 정중앙(실제 글자 잉크 범위 기준)
+    bw, bh = box[2] - box[0], box[3] - box[1]
+    max_w = bw - int(size * 0.12)
     fsize = int(size * 0.2)
     while fsize > 40:
         font = _font(font_path, fsize)
-        if all(d.textlength(ln, font=font) <= max_w for ln in lines) and fsize * 1.25 * len(lines) <= size * 0.6:
+        if all(d.textlength(ln, font=font) <= max_w for ln in lines) and fsize * 1.25 * len(lines) <= bh * 0.7:
             break
         fsize -= 4
-    # 2026-12-19 TK: 가장자리에서 조금 안쪽에 두꺼운 검은 테두리 박스
-    inset, line_w = int(size * 0.06), int(size * 0.014)
-    d.rectangle([inset, inset, size - inset, size - inset], outline="#111111", width=line_w)
-    px = int(size * 0.24)  # 감자쿤 전신(배경이 같은 크림색이라 잘라 낸 티가 안 남) — 박스 안 오른쪽 아래
-    from PIL import Image as _I
-    body = _I.open(os.path.join(CHAR_DIR, "0_기본.jpg")).convert("RGB").resize((px, px), _I.LANCZOS)
-    m = inset + line_w + int(size * 0.01)
-    # 감자쿤 그림의 배경(크림 비슷한 색)은 투명하게 빼고 붙여 네모 경계가 안 보이게
-    ref = body.getpixel((2, 2))
-    mask = _I.new("L", body.size, 0)
-    mask.putdata([0 if sum((c[i] - ref[i]) ** 2 for i in range(3)) < 22 ** 2 else 255 for c in body.getdata()])
-    img.paste(body, (size - px - m, size - px - m), mask)
-    # 2026-12-19 TK: 감자쿤 위치와 상관없이 제목 덩어리를 캔버스 세로·가로 정중앙에(실제 글자 잉크 범위 기준)
     lh = int(fsize * 1.25)
     boxes = [d.textbbox((0, 0), ln, font=font) for ln in lines]
     top = boxes[0][1]
     bottom = lh * (len(lines) - 1) + boxes[-1][3]
-    y = (size - (bottom - top)) / 2 - top
+    y = box[1] + (bh - (bottom - top)) / 2 - top
     for ln, bb in zip(lines, boxes):
-        w = bb[2] - bb[0]
-        d.text(((size - w) / 2 - bb[0], y), ln, font=font, fill="#111111")
+        tw = bb[2] - bb[0]
+        d.text((box[0] + (bw - tw) / 2 - bb[0], y), ln, font=font, fill="#111111")
         y += lh
     img.save(out_path, "JPEG", quality=86)
     return out_path
@@ -560,7 +588,7 @@ def prepare_images(article_id: str, raw: str, use_ai: bool = False, redo: bool =
     out_dir, url_dir = _out_dir(article_id)
     os.makedirs(out_dir, exist_ok=True)
     info = {"folder": out_dir, "thumbnail": "", "images": [], "tables": [], "ai_used": 0}
-    make_thumbnail(d["thumbnail"], os.path.join(out_dir, "00_썸네일.jpg"))
+    make_thumbnail(d["thumbnail"], os.path.join(out_dir, "00_썸네일.jpg"), face=d["meta"].get("표지표정", ""))
     info["thumbnail"] = f"{url_dir}/00_썸네일.jpg"
     order = 0
     for b in d["blocks"]:
@@ -691,7 +719,7 @@ def slot_list(article_id: str, raw: str, title: str = "") -> dict:
         })
     cover = os.path.join(out_dir, "00_썸네일.jpg")
     cover_url = f"{url_dir}/00_썸네일.jpg?v={int(os.path.getmtime(cover))}" if os.path.exists(cover) else ""
-    return {"slots": slots, "thumbnail": d["thumbnail"], "cover_url": cover_url, "meta": d["meta"], "tables": len(d["tables"]),
+    return {"slots": slots, "thumbnail": d["thumbnail"], "cover_face": cover_face_name(d["meta"].get("표지표정", "")), "cover_faces": list(COVER_FACES), "cover_url": cover_url, "meta": d["meta"], "tables": len(d["tables"]),
             "problems": check_draft(title, raw) if raw else []}
 
 
@@ -749,11 +777,24 @@ def set_thumbnail_text(raw: str, text: str) -> str:
     return "\n".join(lines)
 
 
+def set_cover_face(raw: str, face: str) -> str:
+    """원고의 [표지표정] 줄을 바꾼다(없으면 [썸네일] 줄 바로 뒤에 넣음)."""
+    face = cover_face_name(face)
+    lines = (raw or "").replace("\r\n", "\n").split("\n")
+    for i, ln in enumerate(lines):
+        if ln.strip().startswith("[표지표정]"):
+            lines[i] = f"[표지표정] {face}"
+            return "\n".join(lines)
+    at = next((i + 1 for i, ln in enumerate(lines) if ln.strip().startswith("[썸네일]")), 0)
+    lines.insert(at, f"[표지표정] {face}")
+    return "\n".join(lines)
+
+
 def remake_cover(article_id: str, raw: str) -> str:
     """표지(00_썸네일.jpg)만 지금 원고의 [썸네일] 문구로 다시 그린다(로컬, 0원). 최종본은 같은 파일을 쓰므로 바로 바뀜."""
     d = parse_draft(raw)
     out_dir, _ = _out_dir(article_id)
     os.makedirs(out_dir, exist_ok=True)
     path = os.path.join(out_dir, "00_썸네일.jpg")
-    make_thumbnail(d["thumbnail"], path)
+    make_thumbnail(d["thumbnail"], path, face=d["meta"].get("표지표정", ""))
     return path

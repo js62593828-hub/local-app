@@ -1799,12 +1799,16 @@ def econ_cover(article_id):
     text = request.form.get("cover_text", "").strip()
     if not raw:
         return redirect(url_for("edit_article", article_id=article_id, econ_msg="!원고를 먼저 붙여넣어 주세요") + "#econ-images")
-    if text:
-        raw = econ_screen.set_thumbnail_text(raw, text)
+    face = request.form.get("cover_face", "").strip()
+    if text or face:
+        if text:
+            raw = econ_screen.set_thumbnail_text(raw, text)
+        if face:  # 2026-12-20 TK: 표지 빼꼼 감자쿤 표정을 글 분위기에 맞춰 고름
+            raw = econ_screen.set_cover_face(raw, face)
         article["platform_raw"]["naver"] = raw
         set_article(article_id, article)
     econ_screen.remake_cover(article_id, raw)
-    return redirect(url_for("edit_article", article_id=article_id, econ_msg="표지를 다시 만들었어요" + (f" ({text})" if text else "")) + "#econ-images")
+    return redirect(url_for("edit_article", article_id=article_id, econ_msg="표지를 다시 만들었어요" + (f" ({text}{', ' + econ_screen.cover_face_name(face) if face else ''})" if (text or face) else "")) + "#econ-images")
 
 
 @app.route("/article/<article_id>/econ-images-all", methods=["POST"])
