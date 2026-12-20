@@ -1132,6 +1132,16 @@ def index():
         if blog_key == "ssansegae":
             review_ids = {i["id"] for i in week_items if tkf.is_review_item(i, "ssansegae", current_week)}
 
+    # 2026-12-20 TK: N경제캐기 대시보드에 키워드 옆 블로그 제목(원고 제목)도 보이게
+    item_titles = {}
+    if active_channel_id == ECON_CHANNEL:
+        for i in week_items:
+            try:
+                t = (get_article(i["id"]) or {}).get("platform_title", {}).get("naver", "")
+            except Exception:
+                t = ""
+            if t:
+                item_titles[i["id"]] = t
     naver_mode = "목(mock) 모드 — 가짜 데이터 사용 중" if config.USE_MOCK else "실제 네이버 API 연동 중"
     if config.USE_MOCK and config.MISSING_NAVER_VARS:
         naver_mode += f" (비어있는 값: {', '.join(config.MISSING_NAVER_VARS)})"
@@ -1161,6 +1171,7 @@ def index():
         seed_categories=seed_categories,
         seed_summary=seed_summary,
         blog_ov=blog_ov,
+        item_titles=item_titles,
         blog_pair_note=blog_pair_note,
         pair_meta=pair_meta,
         planned_line=planned_line,
