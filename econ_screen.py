@@ -79,7 +79,28 @@ COMMON_CHAR = (
 DYNAMIC_RULE = "2026-12-19 TK: 정적인 장면 금지 → 공통 문장에 동작·효과선 규칙"
 
 
+# 2026-12-20 TK 확정: 표정 4장 틀 대신 '감자쿤이 그 글 속 장면을 사는' 장면 그림. 글마다 장면 수·순서가 다름.
+# 원고: [이미지:장면이름] 위치 | PROP: Scene: (영어 장면 설명). 배경이 생겨도 감자쿤 선·막대 팔다리는 기준 그림 그대로.
+SCENE_CHAR = (
+    "Gamja-kun, a cute Korean blog mascot, drawn exactly like the reference image: a slightly tall oval potato body in warm "
+    "golden ochre (#E3AF63) with a few thin faint potato-eye marks, simple black dot eyes, small mouth, no nose. His arms and "
+    "legs are THIN SINGLE-LINE STICK-FIGURE limbs like a stickman (no chubby or rounded limbs), with small brown feet. "
+    "Gamja-kun has a THICK, bold, clean dark-brown outline (#4A2C14), clearly thicker than every other line in the picture. "
+    "He wears a yellow straw hat (#F3CF5E) with a navy band (#2F5E9E) and a small light-purple potato flower (#CDB6F0). "
+)
+SCENE_STYLE = (
+    "Draw one small story scene, like a single panel of a cozy comic: a concrete place with a few simple props and furniture "
+    "in soft muted colors and thinner, lighter line work on a warm cream base (#F8F3ED), so Gamja-kun stands out. Other "
+    "characters, if any, are plain potato people with different small accessories (no straw hat) and also stick-figure limbs. "
+    "No text, letters or numbers anywhere (signs, papers and screens stay blank). Flat 2D cartoon, square 1:1. The scene "
+    "fades softly into plain cream near all four edges; nothing touches the image border. "
+)
+SCENE_SCALE = 0.86  # 장면 그림은 배경이 있어 70%보다 덜 줄임
+
+
 def full_prompt(expr: str, prop: str) -> str:
+    if (prop or "").strip().startswith("Scene:"):
+        return SCENE_CHAR + SCENE_STYLE + prop.strip()
     """그림 1장의 전체 프롬프트. 원고에 'Expression: … Pose and props: …' 가 있으면 공통 캐릭터 문장 + 그 문장,
     아니면 장면 틀(SCENE_PROMPT)에 표정 문장과 소품을 넣는다."""
     if "Expression:" in (prop or "") or "Pose and props:" in (prop or ""):
@@ -305,9 +326,11 @@ def check_draft(title: str, raw: str) -> list[str]:
         probs.append("마지막 문장이 '~지 않을까' 여운·질문이 아님")
 
     # 표정 그림 4장 + 자리
-    if len(d["images"]) != 4:
-        probs.append(f"표정 그림 {len(d['images'])}장 (4장)")
+    if not 3 <= len(d["images"]) <= 6:  # 2026-12-20: 장면 그림은 글마다 3~6장
+        probs.append(f"그림 {len(d['images'])}장 (3~6장)")
     for im in d["images"]:
+        if (im.get("prop") or "").strip().startswith("Scene:"):
+            continue
         if im["expr"] not in EXPRESSIONS or im["expr"] == "기본":
             probs.append(f"모르는 표정 '{im['expr']}' (놀람·계산기·울음·흐뭇, 필요하면 자신감)")
     probs += _check_image_places(blocks)
@@ -549,7 +572,8 @@ def _ai_character(expr: str, prop: str, out_path: str) -> bool:
     imgs = image_gen._call_gpt_image_edit(ref, prompt, n=1, size="1024x1024", quality="medium")
     if not imgs:
         return False
-    shrink_to_canvas(imgs[0]).save(out_path, "JPEG", quality=88)
+    scale = SCENE_SCALE if (prop or "").strip().startswith("Scene:") else CHAR_SCALE
+    shrink_to_canvas(imgs[0], scale).save(out_path, "JPEG", quality=88)
     return True
 
 
