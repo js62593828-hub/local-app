@@ -211,7 +211,7 @@ CHANNELS = {
         "ready": True,
         "note": "새 네이버 블로그(속보·계산·실천·정리). 숍글·대가성·하단 추천 없음. 표지·본문 16:9 사진 + 글자 카드(1:1).",
     },
-    "econ_naver": {  # 경제 블로그 '감자쿤의 경제 캐기'(2026-12-19 메뉴 열림). 블로그 주소가 정해지면 CLAUDE.md 채널 표에 적는다.
+    "econ_naver": {  # 경제 블로그 '감자군의 경제 캐기'(2026-12-19 메뉴 열림). 블로그 주소가 정해지면 CLAUDE.md 채널 표에 적는다.
         "label": "N경제캐기",
         "short_label": "N경제캐기",
         "image_folder": "경제캐기",
@@ -220,7 +220,7 @@ CHANNELS = {
         "platforms": ["naver"],
         "queue_builder": "econ",  # 새 값 — "shopping"·"naver_tips"·"wp_tips" 분기에 안 걸립니다(숍글·쇼핑커넥트 문구 없음).
         "ready": True,
-        "note": "경제 숫자 글(홈판 전략 확정 규칙: 10단계, 1,500~2,500자, 출처 2회). 썸네일 1 + 표 그림 1 + 감자쿤 4장. 발행은 수동 붙여넣기. 규칙: tools/econ_rules.md",
+        "note": "경제 숫자 글(홈판 전략 확정 규칙: 10단계, 1,500~2,500자, 출처 2회). 썸네일 1 + 표 그림 1 + 감자군 4장. 발행은 수동 붙여넣기. 규칙: tools/econ_rules.md",
     },
     "worktools_wp": {  # 업무도구 블로그(2026-12-08 메뉴 열림). 도메인이 정해지면 wordpress_site 를 채운다.
         "label": "W 칼툴",
@@ -288,7 +288,7 @@ AI_INFO_IMAGE_CHANNELS = ("naver_tips", "wp_tips", "wp_garage")
 MANUAL_KEYWORD_CHANNELS = ("naver_tips", "wp_tips", "radar_naver", "wp_garage", "worktools_wp", "econ_naver")
 # 생활레이더(새 네이버 블로그) 전용 동작은 이 목록을 확인하는 새 분기로만 넣습니다 — 기존 채널 분기는 그대로 둡니다.
 RADAR_CHANNELS = ("radar_naver",)
-ECON_CHANNEL = "econ_naver"  # N경제캐기(감자쿤의 경제 캐기) 전용 동작은 이 값을 확인하는 새 분기로만 넣습니다.
+ECON_CHANNEL = "econ_naver"  # N경제캐기(감자군의 경제 캐기) 전용 동작은 이 값을 확인하는 새 분기로만 넣습니다.
 # 워드프레스 SHOP과 같은 워드프레스 사이트·발행 방식(REST 발행, 블록 형식, 미디어 alt)을 쓰는 채널
 SHOP_WP_SITE_CHANNELS = ("shop_wp", "wp_tips")
 GARAGE_CHANNEL = "wp_garage"  # W카앤홈: 자기 사이트. SHOP_WP_SITE_CHANNELS 에 넣지 않습니다(싼세계 사이트 목록).
@@ -1606,7 +1606,7 @@ def edit_article(article_id):
         _rctx = _radar_desk_context(article_id)
         can_generate_final = bool(_rctx and radar_screen.has_cover(_rctx[2]))
     elif get_active_channel_id() == ECON_CHANNEL:
-        # N경제캐기: 썸네일·표 그림은 최종본 때 앱이 0원으로 만들고, 안 만든 감자쿤 칸은 기본 표정 그림이 들어가서
+        # N경제캐기: 썸네일·표 그림은 최종본 때 앱이 0원으로 만들고, 안 만든 감자군 칸은 기본 표정 그림이 들어가서
         # 일반 이미지 생성(body_images)이 필요 없음 → 원고만 있으면 켜짐
         can_generate_final = bool(article["platform_raw"].get("naver") and article["platform_title"].get("naver"))
     else:
@@ -1814,7 +1814,7 @@ def econ_cover(article_id):
     if text or face:
         if text:
             raw = econ_screen.set_thumbnail_text(raw, text)
-        if face:  # 2026-12-20 TK: 표지 빼꼼 감자쿤 표정을 글 분위기에 맞춰 고름
+        if face:  # 2026-12-20 TK: 표지 빼꼼 감자군 표정을 글 분위기에 맞춰 고름
             raw = econ_screen.set_cover_face(raw, face)
         article["platform_raw"]["naver"] = raw
         set_article(article_id, article)
@@ -6007,7 +6007,7 @@ def generate_final(article_id):
             continue
 
         if get_active_channel_id() == ECON_CHANNEL:
-            # N경제캐기: 새 가지(econ_screen) — 썸네일 1장 + 감자쿤 4장 + 색 서식 통글. 다른 채널 분기와 섞이지 않습니다.
+            # N경제캐기: 새 가지(econ_screen) — 썸네일 1장 + 감자군 4장 + 색 서식 통글. 다른 채널 분기와 섞이지 않습니다.
             article["platform_final"][p], _einfo = econ_screen.build_final_html(raw, title, article_id, related=_econ_related(article_id))
             article["econ_problems"] = _einfo.get("problems", [])
             article["econ_sources"] = _einfo.get("sources", [])

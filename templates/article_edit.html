@@ -368,7 +368,7 @@ function fillAllPromoDates(datetimeValue) {
 {% if active_channel_id == 'econ_naver' and econ %}
   <!-- N경제캐기 그림 칸: 원고의 [이미지:표정] 줄마다 전체 프롬프트와 '이 그림 만들기'(유료 1장). 썸네일·표 그림은 최종본 때 앱이 0원으로 만듦 -->
   <div class="section" id="econ-images">
-    <h2 class="section-title">② 감자쿤 그림 — 한 장씩 만들어 보기</h2>
+    <h2 class="section-title">② 감자군 그림 — 한 장씩 만들어 보기</h2>
     {% if econ_msg %}<div style="color:{{ '#fbbf24' if econ_msg.startswith('!') else '#34d399' }}; font-size:13px; margin-bottom:8px;">{{ econ_msg.lstrip('!') }}</div>{% endif %}
     <p class="sub">버튼을 누르면 그 칸 1장만 OpenAI 그림 API 로 만듭니다(유료, 기준 그림 0_기본 첨부). 안 만든 칸은 최종본 때 기본 표정 그림이 들어갑니다. 썸네일({{ econ.thumbnail | join(' ') }})과 표 그림 {{ econ.tables }}장은 최종본 때 자동으로 만들어집니다.</p>
     {% if not econ.slots %}<p class="sub" style="color:#999;">원고를 붙여넣으면 [이미지:표정] 칸이 여기 나옵니다.</p>{% endif %}
@@ -377,10 +377,10 @@ function fillAllPromoDates(datetimeValue) {
       <div style="width:140px; flex-shrink:0;">{% if econ.cover_url %}<img src="{{ econ.cover_url }}" style="width:140px; border-radius:10px;">{% else %}<div style="width:140px; height:140px; border:1px dashed #444; border-radius:10px; display:flex; align-items:center; justify-content:center; color:#666; font-size:12px; text-align:center;">아직 없음</div>{% endif %}
         <div style="font-size:11px; color:#888; margin-top:4px;">표지 (0원, 앱이 그림)</div></div>
       <div style="flex:1; min-width:0;">
-        <div style="font-weight:600; font-size:14px;">표지 <span style="font-weight:normal; color:#999; font-size:12px;">글자 8~12자 · 줄을 직접 나누려면 / 를 넣으세요 (예: 9급 기본급 / ㄷㄷ) · 감자쿤 표정은 글 분위기대로 (좋은 소식·충격=놀람, 계산 글=계산기, 손해·나쁜 숫자=울음)</span></div>
+        <div style="font-weight:600; font-size:14px;">표지 <span style="font-weight:normal; color:#999; font-size:12px;">글자 8~12자 · 줄을 직접 나누려면 / 를 넣으세요 (예: 9급 기본급 / ㄷㄷ) · 감자군 표정은 글 분위기대로 (좋은 소식·충격=놀람, 계산 글=계산기, 손해·나쁜 숫자=울음)</span></div>
         <form method="POST" action="/article/{{ idx }}/econ-cover" style="display:flex; gap:8px; margin-top:6px; flex-wrap:wrap;">
           <input type="text" name="cover_text" value="{{ econ.thumbnail | join(' / ') }}" style="flex:1; min-width:200px; font-size:15px; padding:8px 10px; background:#111; color:#eee; border:1px solid #333; border-radius:6px;">
-          <select name="cover_face" title="박스 왼쪽 위에서 고개를 내미는 감자쿤 표정" style="font-size:14px; padding:8px; background:#111; color:#eee; border:1px solid #333; border-radius:6px;">
+          <select name="cover_face" title="박스 왼쪽 위에서 고개를 내미는 감자군 표정" style="font-size:14px; padding:8px; background:#111; color:#eee; border:1px solid #333; border-radius:6px;">
             {% for f in econ.cover_faces %}<option value="{{ f }}" {{ 'selected' if f == econ.cover_face }}>{{ {'놀람':'😮 놀람','계산기':'🧮 계산기 고민','울음':'😢 울음'}.get(f, f) }}</option>{% endfor %}
           </select>
           <button class="btn" type="submit">표지 재생성</button>

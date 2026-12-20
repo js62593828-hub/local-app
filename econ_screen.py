@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""N경제캐기(econ_naver, 블로그 '감자쿤의 경제 캐기') 전용: 원고 표시 읽기·검사·썸네일·표 그림·캐릭터 그림·최종본 HTML.
+"""N경제캐기(econ_naver, 블로그 '감자군의 경제 캐기') 전용: 원고 표시 읽기·검사·썸네일·표 그림·캐릭터 그림·최종본 HTML.
 
 다른 채널 코드는 건드리지 않는 새 파일입니다. app.py 는 econ_naver 일 때만 이 모듈을 부릅니다.
 규칙 원문: tools/econ_rules.md (홈판 전략 확정 2026-12-19: 원고·제목/썸네일·소재/발행 규칙)
@@ -10,7 +10,7 @@
   [태그] 20대순자산, 가계금융복지조사, …          → 태그 5~10개(쉼표)
   [썸네일] 20대 순자산 ㄷㄷ                       → 썸네일 글자 8~12자 ('/' 로 두 줄 가능)
   [훅] 20대 가구 순자산이 ...                    → 빨간 굵은 글씨 + 노란 형광펜 (첫 줄)
-  [이미지:놀람] 장면 설명 | PROP: 영어 소품 문장   → 감자쿤 그림 자리 (놀람·계산기·울음·흐뭇, 필요하면 자신감)
+  [이미지:놀람] 장면 설명 | PROP: 영어 소품 문장   → 감자군 그림 자리 (놀람·계산기·울음·흐뭇, 필요하면 자신감)
   [표] 표 제목                                   → 아래 '| 항목 | 값' 줄들을 표 그림 1장으로 (끝은 [/표])
   | 29세 이하 | 8,417만 원                       → 맨 앞에 * 를 붙이면(| *29세 이하 | …) 그 줄을 빨갛게 강조
   [/표]
@@ -66,7 +66,7 @@ SCENE_PROMPT = (  # 2026-12-19 확정(B안): 졸라맨 막대 팔다리 + 굵고
 # 2026-12-19 TK: 배경색 민트 → 따뜻한 크림색. 원고 프롬프트의 공통 캐릭터 문장(B안)
 BG_COLOR = "#F8F3ED"
 COMMON_CHAR = (
-    "Gamja-kun, a cute Korean blog mascot: a slightly tall oval potato body in warm golden ochre (#E3AF63) with a few thin, "
+    "Gamja-gun, a cute Korean blog mascot: a slightly tall oval potato body in warm golden ochre (#E3AF63) with a few thin, "
     "faint potato-eye marks, simple black dot eyes, small mouth, no nose. Thin stick-figure arms and legs like a stickman, "
     "small brown feet. Thick, clean, smooth dark-brown outline (#4A2C14), no wobbly or sketchy lines. Wears a yellow straw hat "
     "(#F3CF5E) with a navy band (#2F5E9E) and a small light-purple potato flower (#CDB6F0) on the band. Flat 2D cartoon, "
@@ -79,18 +79,18 @@ COMMON_CHAR = (
 DYNAMIC_RULE = "2026-12-19 TK: 정적인 장면 금지 → 공통 문장에 동작·효과선 규칙"
 
 
-# 2026-12-20 TK 확정: 표정 4장 틀 대신 '감자쿤이 그 글 속 장면을 사는' 장면 그림. 글마다 장면 수·순서가 다름.
-# 원고: [이미지:장면이름] 위치 | PROP: Scene: (영어 장면 설명). 배경이 생겨도 감자쿤 선·막대 팔다리는 기준 그림 그대로.
+# 2026-12-20 TK 확정: 표정 4장 틀 대신 '감자군이 그 글 속 장면을 사는' 장면 그림. 글마다 장면 수·순서가 다름.
+# 원고: [이미지:장면이름] 위치 | PROP: Scene: (영어 장면 설명). 배경이 생겨도 감자군 선·막대 팔다리는 기준 그림 그대로.
 SCENE_CHAR = (
-    "Gamja-kun, a cute Korean blog mascot, drawn exactly like the reference image: a slightly tall oval potato body in warm "
+    "Gamja-gun, a cute Korean blog mascot, drawn exactly like the reference image: a slightly tall oval potato body in warm "
     "golden ochre (#E3AF63) with a few thin faint potato-eye marks, simple black dot eyes, small mouth, no nose. His arms and "
     "legs are THIN SINGLE-LINE STICK-FIGURE limbs like a stickman (no chubby or rounded limbs), with small brown feet. "
-    "Gamja-kun has a THICK, bold, clean dark-brown outline (#4A2C14), clearly thicker than every other line in the picture. "
+    "Gamja-gun has a THICK, bold, clean dark-brown outline (#4A2C14), clearly thicker than every other line in the picture. "
     "He wears a yellow straw hat (#F3CF5E) with a navy band (#2F5E9E) and a small light-purple potato flower (#CDB6F0). "
 )
 SCENE_STYLE = (
     "Draw one small story scene, like a single panel of a cozy comic: a concrete place with a few simple props and furniture "
-    "in soft muted colors and thinner, lighter line work on a warm cream base (#F8F3ED), so Gamja-kun stands out. Other "
+    "in soft muted colors and thinner, lighter line work on a warm cream base (#F8F3ED), so Gamja-gun stands out. Other "
     "characters, if any, are plain potato people with different small accessories (no straw hat) and also stick-figure limbs. "
     "No text, letters or numbers anywhere (signs, papers and screens stay blank). Flat 2D cartoon, square 1:1. The scene "
     "fades softly into plain cream near all four edges; nothing touches the image border. "
@@ -130,7 +130,7 @@ THUMB_MIN, THUMB_MAX = 8, 12  # 썸네일 글자 수(띄어쓰기 포함, '/' �
 TAGS_MIN, TAGS_MAX = 5, 10
 SIGNALS = ["와..", "솔직히", "근데", "흠...", "게다가", "그렇다고", "개인적으로는"]
 DIALECT_PATTERNS = [r"드래요", r"드래\b", r"(^|\s)마카(\s|$)", r"우째", r"하이소", r"했드래", r"그래유", r"했슈"]
-SIGNOFF_PATTERNS = [r"감사합니다", r"고맙습니다", r"다음에\s*또", r"또\s*만나", r"구독", r"이웃\s*추가", r"좋은\s*하루", r"오늘도\s*감자쿤",
+SIGNOFF_PATTERNS = [r"감사합니다", r"고맙습니다", r"다음에\s*또", r"또\s*만나", r"구독", r"이웃\s*추가", r"좋은\s*하루", r"오늘도\s*감자군",
                     r"캐\s*온\s*경제", r"안녕히", r"그럼\s*이만", r"빠이", r"댓글\s*(남겨|부탁)", r"공감\s*부탁"]
 SOURCE_ORGS = ["국가데이터처", "통계청", "KOSIS", "한국은행", "ECOS", "금융감독원", "금융위원회", "고용노동부", "국세청", "기획재정부",
                "재정경제부", "국토교통부", "보건복지부", "한국부동산원", "인사혁신처", "국민연금", "건강보험", "중소벤처기업",
@@ -441,7 +441,7 @@ def _gamja_face(px: int):
     return face, mask
 
 
-# 2026-12-20 TK 확정: 표지 감자쿤은 박스 안 오른쪽 아래(예전 크기의 80%), 표정은 글 분위기에 맞춰 고름(원고 [표지표정]).
+# 2026-12-20 TK 확정: 표지 감자군은 박스 안 오른쪽 아래(예전 크기의 80%), 표정은 글 분위기에 맞춰 고름(원고 [표지표정]).
 COVER_FACES = {  # 표정 → (그림 파일, 얼굴 부분 자르기 범위 1024 기준)
     "놀람": ("1_놀람.jpg", (100, 0, 930, 640)),
     "계산기": ("3_계산기고민.jpg", (150, 120, 1020, 700)),
@@ -457,13 +457,13 @@ def cover_face_name(name: str) -> str:
 
 def make_thumbnail(lines: list[str], out_path: str, size: int = 1080, face: str = "") -> str:
     """썸네일 틀: 크림색 배경 + 두꺼운 검은 테두리 박스 + 박스 안 정중앙 검은 지마켓산스 제목.
-    2026-12-20 TK: 웃는 감자쿤이 놀리는 느낌 → 자리는 오른쪽 아래 그대로, 표정을 글마다 고르고 크기는 80%.
+    2026-12-20 TK: 웃는 감자군이 놀리는 느낌 → 자리는 오른쪽 아래 그대로, 표정을 글마다 고르고 크기는 80%.
     돈 안 드는 로컬 그림(이미 있는 캐릭터 표정 그림을 잘라 씀)."""
     from PIL import Image, ImageDraw
 
     img = Image.new("RGB", (size, size), BG_COLOR)
     d = ImageDraw.Draw(img)
-    lines = [ln for ln in lines if ln][:2] or ["감자쿤의 경제"]
+    lines = [ln for ln in lines if ln][:2] or ["감자군의 경제"]
     if len(lines) == 1 and len(lines[0]) > 7 and " " in lines[0]:  # 한 줄이 길면 띄어쓰기에서 두 줄로
         words = lines[0].split(" ")
         if re.fullmatch(r"[ㄷㅋㅠ?!;.~]+", words[-1]):
@@ -577,7 +577,7 @@ def _ai_character(expr: str, prop: str, out_path: str) -> bool:
     return True
 
 
-CHAR_SCALE = 0.70  # 2026-12-19 TK: 감자쿤이 화면을 꽉 채움 → 지금의 70% 크기로, 남는 곳은 크림 배경
+CHAR_SCALE = 0.70  # 2026-12-19 TK: 감자군이 화면을 꽉 채움 → 지금의 70% 크기로, 남는 곳은 크림 배경
 
 
 def shrink_to_canvas(img, scale: float = CHAR_SCALE):
@@ -660,7 +660,7 @@ def _para(b: dict) -> str:
 
 
 def build_final_html(raw: str, title: str, article_id: str, use_ai: bool = False, related: list | None = None) -> tuple[str, dict]:
-    """네이버 붙여넣기용 통글 HTML. 썸네일 → 본문(표 그림·감자쿤 4장이 표시 자리에) → 출처 목록 → 태그 메모."""
+    """네이버 붙여넣기용 통글 HTML. 썸네일 → 본문(표 그림·감자군 4장이 표시 자리에) → 출처 목록 → 태그 메모."""
     d = parse_draft(raw)
     info = prepare_images(article_id, raw, use_ai=use_ai)
     parts = [f'<p style="text-align:center;"><img class="seo-cover-img" src="{info["thumbnail"]}" alt="{html.escape(title)}" style="max-width:100%;"></p>']
@@ -686,7 +686,7 @@ def build_final_html(raw: str, title: str, article_id: str, use_ai: bool = False
             if src:
                 pad(SPACE_BLOCK)
                 if b["type"] == "img":
-                    parts.append(f'<p style="text-align:center;"><img src="{src["url"]}" alt="감자쿤 {html.escape(src["expr"])}" style="max-width:70%;"></p>')
+                    parts.append(f'<p style="text-align:center;"><img src="{src["url"]}" alt="감자군 {html.escape(src["expr"])}" style="max-width:70%;"></p>')
                 else:
                     parts.append(f'<p style="text-align:center;"><img src="{src["url"]}" alt="{html.escape(src["title"])}" style="max-width:100%;"></p>')
                 pad(SPACE_BLOCK)

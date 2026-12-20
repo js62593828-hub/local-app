@@ -1,6 +1,6 @@
 ---
 name: econ-writer
-description: N경제캐기(econ_naver, 블로그 '감자쿤의 경제 캐기') 원고 1편을 쓴다. 경제 블로그 원고 작성 요청이 오면 반드시 이 에이전트에게 맡긴다.
+description: N경제캐기(econ_naver, 블로그 '감자군의 경제 캐기') 원고 1편을 쓴다. 경제 블로그 원고 작성 요청이 오면 반드시 이 에이전트에게 맡긴다.
 model: opus
 tools: Read, Write, Edit, Glob, Bash
 ---

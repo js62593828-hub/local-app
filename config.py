@@ -176,7 +176,7 @@ MISSING_NAVER_BLOG_VARS = [
 
 # ---------- 네이버 블로그 브라우저 자동화 (공식 API가 개인 개발자에게 막혀있어서 이 방식으로) ----------
 NAVER_BLOG_ID = os.environ.get("NAVER_BLOG_ID", "")
-# N경제캐기(감자쿤의 경제 캐기) 네이버 블로그 아이디 — .env 의 ECON_NAVER_BLOG_ID. 비어 있으면 발행 주소 자동 넣기만 안내로 멈춤.
+# N경제캐기(감자군의 경제 캐기) 네이버 블로그 아이디 — .env 의 ECON_NAVER_BLOG_ID. 비어 있으면 발행 주소 자동 넣기만 안내로 멈춤.
 ECON_NAVER_BLOG_ID = os.environ.get("ECON_NAVER_BLOG_ID", "")
 NAVER_LOGIN_ID = os.environ.get("NAVER_LOGIN_ID", "")
 NAVER_LOGIN_PASSWORD = os.environ.get("NAVER_LOGIN_PASSWORD", "")

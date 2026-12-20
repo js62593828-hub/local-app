@@ -16,26 +16,26 @@
 - 이어갈 것: 앱 껐다 켜야 적용. 최종본 다시 만들기 필요 없음.
 
 **완료: local-app 용량 정리 + N경제캐기 12/21 그림 일괄 생성 (12/19, PC TK-X1e, 프로젝트 스레드, TK 승인)** — 약 5.8GB → 3.5GB.
-- 지움: 파이썬 캐시, 데스크피커 11/16·11/30기획·12/07·12/14 주 + 살림노트 12/14 주 상품 상세 이미지(shrink_detail --clean, 4,024개·600MB, 글자 자료 남음), 옛 데이터 백업 118개(파일별 최근 2개·최근 3일 치는 남김, 472MB), 감자쿤 후보 그림(26MB).
+- 지움: 파이썬 캐시, 데스크피커 11/16·11/30기획·12/07·12/14 주 + 살림노트 12/14 주 상품 상세 이미지(shrink_detail --clean, 4,024개·600MB, 글자 자료 남음), 옛 데이터 백업 118개(파일별 최근 2개·최근 3일 치는 남김, 472MB), 감자군 후보 그림(26MB).
 - 줄임: 데스크피커 12/21 주 상세 이미지 3,086장 1000px JPG(shrink_detail --go, 약 2GB → 0.3GB).
 - 그림: N경제캐기 12/21 주 ③~⑨·저녁 3편 40장 AI 생성(역동 프롬프트). ①·②는 TK가 앞서 만든 정적 그림 그대로.
 
 **완료: N경제캐기 12/21 주 원고 12편 앱 입력 + 크림 배경 + 그림 한 장씩 만들기 (12/19, PC TK-X1e, 프로젝트 스레드)**
 - 배경 민트 → 크림(#F8F3ED): static/econ/character 6장은 색만 바꿈(API 안 씀), 프롬프트(econ_screen.COMMON_CHAR·SCENE_PROMPT)·캐릭터 시트 문서도 크림.
 - 원고 12편(아침 9 + 저녁 후보 3): pipeline/econ_drafts/1221/*.md → 대기열 주차 2026-12-21 에 '직접추가'로 넣고 붙여넣기만 함. 그림·최종본은 안 만듦. 백업 *.backup_before_econ1221_*.json
-- 편집 화면 ② '감자쿤 그림': 칸마다 프롬프트·복사·'이 그림 만들기(유료 1장)' (route /article/<id>/econ-image/<n>). [편집메모] 표시 추가(최종본에 안 나감).
+- 편집 화면 ② '감자군 그림': 칸마다 프롬프트·복사·'이 그림 만들기(유료 1장)' (route /article/<id>/econ-image/<n>). [편집메모] 표시 추가(최종본에 안 나감).
 - 원고 검사 걸린 항목: 12편 모두 본문 1,500자 미만, '와..' 없음(문서 원고 그대로 넣음). ④⑤⑦⑨·저녁 3편은 발표 후 ⟦ ⟧ 숫자 교체 필요.
 - 이어갈 것: 앱 껐다 켜기 → TK가 그림 한 장씩 만들어 보고 피드백.
 
-**완료: 감자쿤 캐릭터 확정(B안) (12/19, PC TK-X1e, 프로젝트 스레드)** — ChatGPT 그림 API(image_gen, 유료, TK 요청)로 후보 8장 → TK가 B안 + 선 더 굵게 확정, 이어서 "삐뚤빼뚤 말고 매끈하게" → 굵고 매끈한 선으로 다시 그림 → 몸 감자 자국만 얇은 선으로(B_얇은자국, 최종). 졸라맨 막대 팔다리. static/econ/character 6장(기본·표정 5종) JPG 로 교체, 썸네일 구석 얼굴·AI 장면 프롬프트도 새 그림 기준. 후보·비교 그림은 static/econ/candidates/(git 밖).
+**완료: 감자군 캐릭터 확정(B안) (12/19, PC TK-X1e, 프로젝트 스레드)** — ChatGPT 그림 API(image_gen, 유료, TK 요청)로 후보 8장 → TK가 B안 + 선 더 굵게 확정, 이어서 "삐뚤빼뚤 말고 매끈하게" → 굵고 매끈한 선으로 다시 그림 → 몸 감자 자국만 얇은 선으로(B_얇은자국, 최종). 졸라맨 막대 팔다리. static/econ/character 6장(기본·표정 5종) JPG 로 교체, 썸네일 구석 얼굴·AI 장면 프롬프트도 새 그림 기준. 후보·비교 그림은 static/econ/candidates/(git 밖).
 
 **완료: N경제캐기 홈판 전략 확정 규칙 반영 (12/19, PC TK-X1e, 프로젝트 스레드)** — 규칙 tools/econ_rules.md(원고·제목/썸네일·소재/발행).
 - 검사(econ_screen.check_draft, tools/econ_check.py): 제목 앞 10자 안 타깃·돈 키워드·공식 꼬리, 본문 1,500~2,500자, 첫 세 문장 숫자, 출처 2회(2번째 문단 + [출처] 목록), 사투리·맺음 인사 없음, 표정 4장 자리(놀람 와.. 뒤·계산기 흠...·울음 게다가 뒤·흐뭇 개인적으로는 옆), 표 1개, [타깃]·[포맷]·[태그 5~10], 썸네일 8~12자, 폴더 검사 시 같은 타깃 연속.
-- 썸네일 틀 바꿈: 검정 테두리·회색 배경·빨간 글자 흰 외곽선·구석 감자쿤 얼굴. [표] 표시 → 표 그림 1장. 최종본 끝에 출처 목록. 샘플 원고 1,519자로 다시 씀(위반 0). 시험 데이터 지움.
+- 썸네일 틀 바꿈: 검정 테두리·회색 배경·빨간 글자 흰 외곽선·구석 감자군 얼굴. [표] 표시 → 표 그림 1장. 최종본 끝에 출처 목록. 샘플 원고 1,519자로 다시 씀(위반 0). 시험 데이터 지움.
 - 이어갈 것: 앱 껐다 켜기. 데이터랩은 2027-06-30 전에 NAVER API HUB 키로.
 
-**완료: 경제 블로그 'N경제캐기'(econ_naver, 감자쿤의 경제 캐기) 5번째 메뉴 추가 (12/19, PC TK-X1e, 프로젝트 스레드)** — 사이드바 N데스크피커 아래. 네이버·수동 붙여넣기, 같은 네이버 키워드 API·OpenAI 키 그대로(새 키 없음).
-- 새 파일: econ_screen.py(원고 표시 읽기·검사·썸네일·캐릭터 그림·최종본 HTML), tools/econ_rules.md(사투리 없음), tools/econ_check.py, tools/econ_sample_draft.md, .claude/agents/econ-writer.md, static/econ/character/(감자쿤 표정 6장), 빈 데이터 content_queue_econ_naver.json·articles_econ_naver.json
+**완료: 경제 블로그 'N경제캐기'(econ_naver, 감자군의 경제 캐기) 5번째 메뉴 추가 (12/19, PC TK-X1e, 프로젝트 스레드)** — 사이드바 N데스크피커 아래. 네이버·수동 붙여넣기, 같은 네이버 키워드 API·OpenAI 키 그대로(새 키 없음).
+- 새 파일: econ_screen.py(원고 표시 읽기·검사·썸네일·캐릭터 그림·최종본 HTML), tools/econ_rules.md(사투리 없음), tools/econ_check.py, tools/econ_sample_draft.md, .claude/agents/econ-writer.md, static/econ/character/(감자군 표정 6장), 빈 데이터 content_queue_econ_naver.json·articles_econ_naver.json
 - app.py: CHANNELS·MANUAL_KEYWORD_CHANNELS·ECON_CHANNEL, generate_final 에 econ 새 가지만(다른 채널 분기 그대로). 사이드바·index.html 목록에 추가.
 - 샘플 글로 추가→붙여넣기→최종본까지 시험 후 시험 데이터 지움. 캐릭터 그림은 기본 표정 그림을 씀(AI 그림은 use_ai=True, 유료라 안 씀).
 - 이어갈 것: 앱 껐다 켜기 → 블로그 주소 정해지면 CLAUDE.md 표에 적기 → 첫 글. 네이버에서 형광펜(background-color)이 붙여넣기 뒤 남는지 확인.
