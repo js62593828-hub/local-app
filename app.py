@@ -304,7 +304,7 @@ def is_ai_info_channel(channel_id: str | None = None) -> bool:
 
 
 # 주간 승인("/")을 주차 없이 열면 '다음 주'를 보여 주는 채널. 다른 채널은 이번 주 그대로.
-NEXT_WEEK_CHANNELS = ("naver_tips", "radar_naver")
+NEXT_WEEK_CHANNELS = ("naver_tips", "radar_naver", "econ_naver")  # 2026-12-20 TK: N경제캐기도 다음 주가 기본
 
 
 def _default_board_week(channel_id: str) -> str:
@@ -1695,18 +1695,24 @@ def _econ_fetch_rss() -> list[dict] | None:
     return items
 
 
+@app.route("/econ-url-autofill", methods=["POST"])
+def econ_url_autofill_all():
+    """대시보드 '발행 주소 자동 넣기': N경제캐기 글 전부(발행일이 지난 글 중 주소가 비었거나 글 번호 없는 글)."""
+    return econ_url_autofill(None)
+
+
 @app.route("/article/<article_id>/econ-url-autofill", methods=["POST"])
 def econ_url_autofill(article_id):
     """N경제캐기 '발행 주소 자동 넣기': 블로그 RSS 에서 제목이 정확히 같은 글을 찾아 이 글의 발행 주소 칸만 채운다."""
     if get_active_channel_id() != ECON_CHANNEL:
         return redirect(url_for("index"))
-    back = f"/article/{article_id}/final/naver"
+    back = f"/article/{article_id}/final/naver" if article_id else url_for("index")
     if not config.ECON_NAVER_BLOG_ID:
         return redirect(back + "?econ_msg=" + requests.utils.quote("블로그 아이디가 아직 없어요. .env 에 ECON_NAVER_BLOG_ID=아이디 를 넣고 앱을 껐다 켜 주세요."))
     rss = _econ_fetch_rss()
     if rss is None:
         return render_template("naver_url_autofill.html", rss_failed=True, rows=[], filled=0, back_url=back, only=True)
-    rows = _naver_autofill_plan(rss, channel_ids=(ECON_CHANNEL,), only_article_id=article_id)
+    rows = _naver_autofill_plan(rss, channel_ids=(ECON_CHANNEL,), only_article_id=article_id or None, date_fallback=_econ_plan_date)
     filled = 0
     todo = [r for r in rows if r["result"] == "채움"]
     if todo:
@@ -1723,7 +1729,7 @@ def econ_url_autofill(article_id):
             filled += 1
         if filled:
             _save_data_guarded(path, data)
-    return render_template("naver_url_autofill.html", rss_failed=False, rows=rows, filled=filled, back_url=back, only=True)
+    return render_template("naver_url_autofill.html", rss_failed=False, rows=rows, filled=filled, back_url=back, only=bool(article_id))
 
 
 @app.route("/article/<article_id>/econ-open-folder", methods=["POST"])
@@ -2811,7 +2817,7 @@ def _norm_title_for_match(title: str) -> str:
     return re.sub(r"[\W_]+", "", html.unescape(title or "")).lower()
 
 
-def _naver_autofill_plan(rss: list[dict], channel_ids=NAVER_AUTOFILL_CHANNELS, only_article_id: str | None = None, now: datetime | None = None) -> list[dict]:
+def _naver_autofill_plan(rss: list[dict], channel_ids=NAVER_AUTOFILL_CHANNELS, only_article_id: str | None = None, now: datetime | None = None, date_fallback=None) -> list[dict]:
     """
     채널별 데이터를 읽기만 해서 "무엇을 어떻게 채울지" 계획을 만듭니다 (저장은 안 함).
     대상: 네이버 발행 주소가 비었거나 글 주소가 아닌 글 중 발행(예약) 날짜가 오늘 이하인 글. 이미 글 번호가 있는 주소는 대상이 아닙니다.
@@ -2834,6 +2840,8 @@ def _naver_autofill_plan(rss: list[dict], channel_ids=NAVER_AUTOFILL_CHANNELS, o
             art = ch_articles.get(aid) or {}
             url = ((art.get("platform_published_url") or {}).get("naver") or "").strip()
             date = ((art.get("platform_published_at") or {}).get("naver") or "").strip()
+            if not date and date_fallback:  # N경제캐기만: 저장된 발행일이 없으면 원고 편집메모의 발행 예정일(다른 채널은 None 이라 그대로)
+                date = date_fallback(art, it) or ""
             if _is_naver_post_url(url) or not date:
                 continue  # 이미 올바른 글 주소가 있거나, 발행(예약) 날짜가 없는 글은 대상이 아닙니다
             title = ((art.get("platform_title") or {}).get("naver") or "").strip()
@@ -7779,7 +7787,26 @@ def _final_board_url(item: dict):
 
 
 # 최종본 맨 위 날짜·주소 칸 기본값(화면 입력칸에만, 저장은 사용자가 [저장]을 눌렀을 때만) — N살림노트·N데스크피커만
-FINAL_PUB_DEFAULT_BLOG = {"naver_tips": "https://blog.naver.com/beafather/", "radar_naver": "https://blog.naver.com/guardradar/"}
+FINAL_PUB_DEFAULT_BLOG = {"naver_tips": "https://blog.naver.com/beafather/", "radar_naver": "https://blog.naver.com/guardradar/",
+                          "econ_naver": "https://blog.naver.com/gamja36524/"}
+
+
+def _econ_plan_date(article: dict, item: dict) -> str:
+    """N경제캐기: 원고 편집메모의 '발행 월 12/21 06:30' 에서 날짜(YYYY-MM-DD). 연도는 대기열 주차에서. 못 찾으면 ""."""
+    raw = (article.get("platform_raw") or {}).get("naver") or ""
+    for n in econ_screen.parse_draft(raw).get("notes", []):
+        m = re.search(r"발행\s*[월화수목금토일]?\s*(\d{1,2})/(\d{1,2})", n)
+        if m:
+            week = str((item or {}).get("week") or "")
+            year = int(week[:4]) if re.match(r"\d{4}", week) else datetime.now().year
+            mo, dd = int(m.group(1)), int(m.group(2))
+            if week[5:7] == "12" and mo == 1:
+                year += 1
+            try:
+                return datetime(year, mo, dd).strftime("%Y-%m-%d")
+            except ValueError:
+                return ""
+    return ""
 
 
 def _final_pub_defaults(article: dict, item: dict, channel_id: str, platform: str):
@@ -7794,6 +7821,8 @@ def _final_pub_defaults(article: dict, item: dict, channel_id: str, platform: st
             date = datetime.strptime(plan_date, "%Y-%m-%d").strftime("%Y-%m-%d")
         except ValueError:
             date = ""
+        if not date and channel_id == ECON_CHANNEL:
+            date = _econ_plan_date(article, item)
     url = "" if (article.get("platform_published_url") or {}).get("naver") else FINAL_PUB_DEFAULT_BLOG[channel_id]
     return {"date": date, "url": url}
 

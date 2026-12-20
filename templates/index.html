@@ -313,6 +313,11 @@
   </form>
   <span class="sub" style="margin-left:6px;">대상 주차: {{ weekly_plan_range }}</span>
   {% endif %}
+  {% if active_channel_id == 'econ_naver' %}
+  <form method="POST" action="/econ-url-autofill" style="display:inline-block; margin-left:8px;" onsubmit="return confirm('N경제캐기 글 중 발행일이 지났는데 글 주소가 비었거나 블로그 첫 화면 주소로 저장된 글을, 블로그(gamja36524) RSS 에서 제목이 같은 글을 찾아 채웁니다. 계속할까요?');">
+    <button class="btn secondary" type="submit" style="margin-left:0;" title="공개된 gamja36524 글의 주소를 RSS 에서 찾아 채워요">🔗 발행 주소 자동 넣기</button>
+  </form>
+  {% endif %}
   {% if active_channel_id == 'radar_naver' %}
   <form method="POST" action="/radar-url-autofill" style="display:inline-block; margin-left:8px;">
     <button class="btn secondary" type="submit" style="margin-left:0;" title="공개된 guardradar 글의 주소를 RSS 에서 찾아 보여 줍니다. 목록을 확인하고 저장 버튼을 눌러야만 저장돼요">🔗 글 주소 자동 채우기</button>
