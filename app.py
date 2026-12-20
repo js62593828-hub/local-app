@@ -1732,6 +1732,24 @@ def econ_url_autofill(article_id):
     return render_template("naver_url_autofill.html", rss_failed=False, rows=rows, filled=filled, back_url=back, only=bool(article_id))
 
 
+def _econ_large_icons(folder: str) -> None:
+    """방금 연 탐색기 창을 '큰 아이콘' 보기로 바꾼다(2026-12-20 TK). 창이 뜰 때까지 몇 초 기다리는 PowerShell 을 따로 띄워 앱은 바로 돌아옴.
+    실패해도 폴더는 그대로 열려 있으니 조용히 넘어감."""
+    import subprocess
+    target = os.path.normcase(os.path.abspath(folder)).replace("'", "''")
+    ps = (
+        "$t='" + target + "';$sh=New-Object -ComObject Shell.Application;"
+        "for($i=0;$i -lt 40;$i++){Start-Sleep -Milliseconds 250;"
+        "foreach($w in $sh.Windows()){try{$p=$w.Document.Folder.Self.Path}catch{continue};"
+        "if($p -and ($p.ToLower() -eq $t.ToLower())){$w.Document.CurrentViewMode=1;$w.Document.IconSize=96;exit}}}"
+    )
+    try:
+        subprocess.Popen(["powershell", "-NoProfile", "-WindowStyle", "Hidden", "-Command", ps],
+                         creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+    except OSError:
+        pass
+
+
 @app.route("/article/<article_id>/econ-open-folder", methods=["POST"])
 def econ_open_folder(article_id):
     """N경제캐기 '그림 폴더 열기': 그 글 그림 폴더(static/generated/경제캐기/<글 id>)를 탐색기로 연다."""
@@ -1746,6 +1764,7 @@ def econ_open_folder(article_id):
     else:
         try:
             os.startfile(folder)
+            _econ_large_icons(folder)
         except OSError as e:
             msg = "폴더를 열지 못했어요: " + str(e)
     return redirect(f"/article/{article_id}/final/naver" + ("?econ_msg=" + requests.utils.quote(msg) if msg else ""))

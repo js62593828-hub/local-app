@@ -378,6 +378,24 @@ def _check_image_places(blocks: list[dict]) -> list[str]:
 
 
 # ---------------------------------------------------------------- 그림
+def _write_hidden(path: str, text: str) -> None:
+    """앱만 쓰는 표시 파일(.ai 표시·images.json)은 숨김 파일로 둔다(2026-12-20 TK: 그림 폴더를 열면 그림만 보이게).
+    숨김 파일은 윈도우에서 'w' 로 다시 열 수 없어서 지우고 새로 만든다."""
+    if os.path.exists(path):
+        os.remove(path)
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(text)
+    _hide(path)
+
+
+def _hide(path: str) -> None:
+    try:
+        import ctypes
+        ctypes.windll.kernel32.SetFileAttributesW(str(path), 0x02)  # FILE_ATTRIBUTE_HIDDEN
+    except Exception:
+        pass
+
+
 def _out_dir(article_id: str) -> tuple[str, str]:
     rel = f"{OUT_ROOT_REL}/{article_id}"
     return os.path.join(BASE_DIR, *rel.split("/")), "/" + rel
@@ -566,8 +584,7 @@ def prepare_images(article_id: str, raw: str, use_ai: bool = False, redo: bool =
                 if not done:
                     shutil.copyfile(os.path.join(CHAR_DIR, EXPRESSIONS.get(b["expr"], "0_기본.jpg")), path)
             info["images"].append({"url": f"{url_dir}/{fname}", "expr": b["expr"], "scene": b["scene"], "prop": b["prop"]})
-    with open(os.path.join(out_dir, "images.json"), "w", encoding="utf-8") as f:
-        json.dump(info, f, ensure_ascii=False, indent=1)
+    _write_hidden(os.path.join(out_dir, "images.json"), json.dumps(info, ensure_ascii=False, indent=1))
     return info
 
 
@@ -694,7 +711,7 @@ def generate_one(article_id: str, raw: str, n: int) -> tuple[bool, str]:
         return False, f"그림을 만들지 못했어요: {e}"
     if not ok:
         return False, "OpenAI 키가 없어 그림을 만들지 않았어요(목업 모드)"
-    open(path + ".ai", "w").close()
+    _write_hidden(path + ".ai", "")
     return True, f"{n}번 그림({im['expr']})을 만들었어요"
 
 
