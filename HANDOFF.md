@@ -1,3 +1,8 @@
+## 이어갈 것 (2026-12-21, 12/28 주 보충 2번째 기획 끝, 확정 전)
+- 완료: 신호 2차(pipeline/stage_w1228_sig2/signals.md·reserve_table.md, 통과 15: 예비 7 + 새 8, [④] 아이스팩버리기) → weekly_plan 2번째 → pipeline/stage_w1228_run2/report.md (8편). 확정(--finalize)·앱 넣기·코드 수정 안 함. 첫 폴더 stage_w1228_run·stage_w1228_sig 그대로.
+- 실행 명령: python pipeline/stage_w1228_sig2/measure.py ; python tools/weekly_plan.py --week 2026-12-28 --seeds pipeline/final/seeds_20261228b.txt --skip pipeline/final/skip_20261228b.txt --must pipeline/final/must_20261228b.txt --theme-cap 2 --out pipeline/stage_w1228_run2
+- 결정 필요: 대기열 예비와 같은 7개(수도계량기동파·바르는곰팡이제거제·옷장DIY·책상정리·아로마캔들·대게손질·1인용전기요)는 신호 통과인데 계획표에서 '중복'으로 빠짐(기존 예비 항목을 쓰면 됨). 제목 숫자 확인: 놀이방매트 '4cm·2cm', 창문단열필름 '30분'. 합치기(add_from_plan)는 가능(경고 0), 합치면 29편, 12/28·29일 6편씩 몰림.
+
 ## 이어갈 것 (2026-12-21, 주간 기획 12/28 주 N살림노트: 계획 만들기 끝, 확정 전)
 - 완료: 신호 재기(pipeline/stage_w1228_sig/signals.md, 통과 4: 수도계량기동파①·카본히터③·발히터②·공기청정기필터③) → weekly_plan 1회 → pipeline/stage_w1228_run/report.md (21편, 통과 17·기준 밖 4). 4·5번 표: pipeline/stage_w1228_sig/tables_4_5.md. 확정(--finalize)·앱 넣기는 안 함.
 - 실행 명령: python tools/weekly_plan.py --week 2026-12-28 --seeds pipeline/final/seeds_20261228.txt --skip pipeline/final/skip_20261228.txt --must pipeline/final/must_20261228.txt --theme-cap 2 --out pipeline/stage_w1228_run
