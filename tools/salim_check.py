@@ -274,7 +274,7 @@ def check_file(path, links_by_kw, info=None):
     res = []   # (항목, 결과문자열, 위반여부)
 
     def add(item, msg, ok):
-        res.append((item, msg, not ok))
+        res.append((item, msg, ok if ok == "warn" else not ok))
 
     m = re.match(r"(\d+)_(\d{4})_(\d{4})_([ABC])_(.+)\.md$", name)
     typ = m.group(4) if m else "?"
@@ -372,7 +372,10 @@ def check_file(path, links_by_kw, info=None):
 
     # 4) 태그
     tags = re.findall(r"#\S+", tag_line)
-    add("태그 수", "%d개 (10~12)" % len(tags), tag_line.startswith("태그:") and 10 <= len(tags) <= 12)
+    # 12/19 결정: 태그는 핵심 3개까지(1~3개). 블로그 이름 태그 금지. (태그규칙 V3.0)
+    add("태그 수", "%d개 (1~3)" % len(tags), tag_line.startswith("태그:") and 1 <= len(tags) <= 3)
+    blog_tags = [t for t in tags if "살림노트" in t]
+    add("태그 블로그 이름", ("있음: " + " ".join(blog_tags)) if blog_tags else "없음", not blog_tags)
 
     # 5) 피할 표현 (본문+메타 전체, 제목 포함)
     allt = title + "\n" + "\n".join(content) + "\n" + "\n".join(greet) + "\n" + tag_line + "\n" + meta
@@ -476,7 +479,9 @@ def check_file(path, links_by_kw, info=None):
     miss = [n_ for n_ in META_NAMES if (n_ + ":") not in meta]
     add("메타 항목 이름", "모두 있음" if not miss else "없음: " + ", ".join(miss), not miss)
 
-    # 13) 표지 1줄·2줄
+    # 13) 표지 1줄·2줄 (제목클릭규칙 V2.3 3-1장)
+    #   1줄 = [ ] 정확히 1쌍, 공백 뺀 5~9자, 말이 끝나는 한마디(끝이 ? 까요 셨죠 면? 이면 ✖, ~면·~라면 ⚠)
+    #   2줄 = [ ] 없음(있으면 ✖), 공백 뺀 8~13자(아니면 ⚠)
     for key in ("표지 1줄", "표지 2줄"):
         mm = re.search(r"^" + re.escape(key) + r":\s*(.*)$", meta, flags=re.M)
         if not mm:
@@ -485,8 +490,25 @@ def check_file(path, links_by_kw, info=None):
         val = mm.group(1).strip()
         br = len(re.findall(r"\[[^\]]+\]", val))
         plain = re.sub(r"[\[\]]", "", val)
-        ok = len(plain) <= 12 and br == 1
-        add(key, "'%s' 길이 %d(≤12, 대괄호 뺀 글자)·대괄호 %d개(1)" % (val, len(plain), br), ok)
+        n = len(plain.replace(" ", ""))
+        if key == "표지 1줄":
+            end_bad = plain.endswith(("?", "까요", "셨죠", "면?"))
+            end_warn = (not end_bad) and plain.endswith("면")
+            ok = br == 1 and 5 <= n <= 9 and not end_bad
+            msg = "'%s' 공백 뺀 %d자(5~9)·대괄호 %d쌍(1)%s" % (
+                val, n, br, " · 끝이 질문형" if end_bad else "")
+            if ok and end_warn:
+                add(key, msg + " · 말이 안 끝남(~면)", "warn")
+            else:
+                add(key, msg, ok)
+        else:
+            msg = "'%s' 공백 뺀 %d자(8~13)·대괄호 %d쌍(0)" % (val, n, br)
+            if br != 0:
+                add(key, msg, False)
+            elif not 8 <= n <= 13:
+                add(key, msg, "warn")
+            else:
+                add(key, msg, True)
 
     # 14) 본문 이미지 alt
     ai = meta.find("본문 이미지 alt 텍스트 제안:")
@@ -561,10 +583,13 @@ def main():
         print("| 항목 | 결과 | 판정 |")
         print("|---|---|---|")
         for item, msg, viol in res:
-            print("| %s | %s | %s |" % (item, msg.replace("|", "/"), "✖" if viol else "✔"))
-        viols = [(i, m) for i, m, v in res if v]
+            print("| %s | %s | %s |" % (item, msg.replace("|", "/"), "⚠" if viol == "warn" else ("✖" if viol else "✔")))
+        viols = [(i, m) for i, m, v in res if v is True]
         for i, m in viols:
             print("✖ %s: %s" % (i, m))
+        for i, m, v in res:
+            if v == "warn":
+                print("⚠ %s: %s" % (i, m))
         summary.append((name, len(viols)))
     print("\n### 요약")
     print("| 파일 | 위반(✖) |")
