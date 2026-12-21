@@ -1,3 +1,7 @@
+## 진행 중 (2026-12-21, 살림노트 합친 작업: A 원고 규칙 반영 → B 12/28 주 22편 확정·미리 보기)
+- A 끝: 제목클릭규칙 V2.3(1-1·3-1)·원고지침 AB·C·원고작업지시 점검 줄 반영, 백업 *.backup_before_title_cover_20261221.md. B 는 edits_20261228.json 만들기 → finalize → 대기열 예비 6개 재배치 미리 보기 → 카테고리 → push_plan 미리 보기에서 멈춤. --apply 는 사용자가 '넣어' 한 뒤에만.
+- 실행 명령: python tools/weekly_plan.py --finalize --week 2026-12-28 --edits pipeline/final/edits_20261228.json --out pipeline/stage_w1228_run ; python tools/push_plan.py --plan pipeline/final/plan_20261228.json --categories pipeline/final/categories_20261228.json
+
 ## 이어갈 것 (2026-12-21, 12/28 주 보충 2번째 기획 끝, 확정 전)
 - 완료: 신호 2차(pipeline/stage_w1228_sig2/signals.md·reserve_table.md, 통과 15: 예비 7 + 새 8, [④] 아이스팩버리기) → weekly_plan 2번째 → pipeline/stage_w1228_run2/report.md (8편). 확정(--finalize)·앱 넣기·코드 수정 안 함. 첫 폴더 stage_w1228_run·stage_w1228_sig 그대로.
 - 실행 명령: python pipeline/stage_w1228_sig2/measure.py ; python tools/weekly_plan.py --week 2026-12-28 --seeds pipeline/final/seeds_20261228b.txt --skip pipeline/final/skip_20261228b.txt --must pipeline/final/must_20261228b.txt --theme-cap 2 --out pipeline/stage_w1228_run2
