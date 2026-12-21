@@ -1,3 +1,9 @@
+## 진행 중 (2026-12-21, 살림노트 12/28 주 원고 전체)
+- 단계: 1·2단계 끝(제품 수 3건 2→1, 확정 목록·보충 파일 만듦). 다음 3단계 준비표 → 4단계 21편 쓰기(발행 순서) → 검사 → 앱 넣기 → 예약표·이번 주 기록.
+- 어디까지: 원고 0편. 확정 목록(Claude outputs/weekly_final_2026-12-28.md)에서 대기열 5편(옷장DIY·바르는곰팡이제거제·책상정리·1인용전기요·수도계량기동파)+새해달력 빠짐 → 보충 파일 weekly_final_2026-12-28_보충_대기열5편.md. 원고 폴더 pipeline/salim_drafts/2026-12-28/
+- 실행 명령: python -X utf8 -c "import sys; sys.path.insert(0,'.'); import app; print(app.app.test_client().post('/export-weekly-final', data={'week':'2026-12-28'}).status_code)" (flask 때문에 -I 쓰지 말 것) ; python tools/salim_check.py --week 2026-12-28 ; python -X utf8 tools/salim_import.py --week 2026-12-28 --stage final --out <임시폴더> → --stage text --apply → --stage images --apply → --stage final --apply --allow-rss
+- 백업: content_queue_naver_tips.json.backup_before_제품수맞추기_20261221.json
+
 
 ## 이어갈 것 (2026-12-21, 살림노트 12/28 주 제품 확정·링크·글 연결 끝, 원고 쓰기 전)
 - 완료: 제품 13개 확정(approved.json), 링크 발급 13개(links.json, 계정 997658497773120 확인), 자료 수집(research/<id>.md 에 '제목이 묻는 정보' 단락), 대기열 연결(제품 있는 글 9편: 단열커튼·인덕션냄비·창문단열필름·공기청정기필터·발히터·1인용전기요(이월 글, 수동 연결)·펫매트·카본히터·놀이방매트두께). 제목 2개 바꿈(발히터·카본히터, 본문 개요도 새로 씀). 분말소화기는 유형 A·제품 필요 없음. 놀이방매트는 리포소홈에 두께가 없어 룸인어스 폴더매트 제로(상세 17번 이미지 '4cm')로 정함.
