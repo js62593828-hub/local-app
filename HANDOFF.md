@@ -1,7 +1,6 @@
-## 이어갈 것 (2026-12-21, 살림노트 12/28 주 22편 확정 — 앱 넣기 미리 보기에서 멈춤, '넣어' 기다림)
-- 완료: A 원고 규칙(제목클릭규칙 V2.3·원고지침 AB·C·원고작업지시 점검 줄, 백업 *.backup_before_title_cover_20261221.md, 커밋 bf1bf19). B 확정: pipeline/final/{edits,plan,categories}_20261228.json(+outline_redo_20261228.json), 키워드 연근→연근보관·놀이방매트→놀이방매트두께는 확정 뒤 계획 파일에서 글자만 바꿈, C 9편 유형 C 강제(categories types). 대기열 6개 재배치 미리 보기: pipeline/queue_move_1228/move.py.
-- 실행 명령(이미 함): python tools/weekly_plan.py --finalize --week 2026-12-28 --edits pipeline/final/edits_20261228.json --out pipeline/stage_w1228_run ; python tools/push_plan.py --plan pipeline/final/plan_20261228.json --categories pipeline/final/categories_20261228.json (미리 보기만) ; python -X utf8 pipeline/queue_move_1228/move.py preview
-- '넣어' 뒤: python tools/push_plan.py --plan pipeline/final/plan_20261228.json --categories pipeline/final/categories_20261228.json --apply ; python -X utf8 pipeline/queue_move_1228/move.py apply (백업·시각 표 12/28 주 추가). 그 뒤 항목 수(22)·백업 파일 이름 보고. 제품 링크는 이번에 안 붙임.
+## 이어갈 것 (2026-12-21, 살림노트 12/28 주 22편 앱에 넣음)
+- 완료: push_plan --apply 16편 + queue_move_1228 apply 6편(week→2026-12-28, 유형·product_need 반영, 12/28 주 시각 표 추가). 대기열 22편(12/28~1/3), 백업 content_queue/articles_naver_tips.backup_before_w1228_push_20261221_1118.json(넣기 전 원본), push_plan 백업 backup/content_queue_naver_tips.backup_before_push_plan_20261221_111806.json. 되돌리기: python tools/push_plan.py --undo(16편).
+- 다음: 원고 쓰기(12/28 주 22편, 새해달력은 원고·최종본 있음 — 시각 07:00 으로 바뀌어 최종본은 앱 넣기 때 다시 만듦, 원고 파일 이름 02_1228_1200_C 는 그대로). 제품 링크는 아직 안 붙임. 원고작업지시 표는 12/28 주 표 추가됨.
 
 ## 이어갈 것 (2026-12-21, 12/28 주 보충 2번째 기획 끝, 확정 전)
 - 완료: 신호 2차(pipeline/stage_w1228_sig2/signals.md·reserve_table.md, 통과 15: 예비 7 + 새 8, [④] 아이스팩버리기) → weekly_plan 2번째 → pipeline/stage_w1228_run2/report.md (8편). 확정(--finalize)·앱 넣기·코드 수정 안 함. 첫 폴더 stage_w1228_run·stage_w1228_sig 그대로.
