@@ -576,7 +576,8 @@ def _sort_by_publish_date(items: list[dict], articles_data: dict | None = None) 
 
 
 def _salim_sections(items: list[dict], articles_data: dict | None = None) -> list[dict]:
-    """N살림노트 대시보드 묶음(표시만): 이미 정렬된 글 중 날짜 있는 글을 묶고, 날짜 없는 글(예비 등)은 같은 묶음이어도 빼서 맨 뒤에 따로 묶는다.
+    """N살림노트 대시보드 묶음(표시만): 이미 정렬된 글 중 날짜 있는 글은 '바로 붙어 있는 같은 시드'만 한 묶음(떨어진 같은 시드는
+    각자 자기 날짜 자리, 2026-12-21 — 날짜·시각순이 깨지지 않게). 날짜 없는 글(예비 등)은 같은 묶음이어도 빼서 맨 뒤에 시드별로 묶는다.
     날짜 판단은 정렬·카드와 같은 salim_upload.publish_slot."""
     articles_data = articles_data or {}
     table = salim_upload.load_time_table()
@@ -584,7 +585,7 @@ def _salim_sections(items: list[dict], articles_data: dict | None = None) -> lis
     for it in items:
         ok = salim_upload.publish_slot(it, articles_data.get(it.get("id")) or {}, table)["ok"]
         (dated if ok else undated).append(it)
-    return group_by_cluster_by_seed(dated) + group_by_cluster_by_seed(undated)
+    return group_by_cluster(dated) + group_by_cluster_by_seed(undated)
 
 
 def _sort_radar_by_publish(items: list[dict], articles_data: dict, queue: list) -> list[dict]:
@@ -1045,7 +1046,7 @@ def index():
 
     approved_count = sum(1 for i in week_items if i["approved"])
     if active_channel_id == "naver_tips":
-        # 화면 표시 순서만 (N살림노트 전용): 발행일 → 그날 시각(카드와 같은 값, 없으면 그날 뒤) → plan 파일 순서. 묶음은 그 안 가장 이른 글 자리.
+        # 화면 표시 순서만 (N살림노트 전용): 발행일 → 그날 시각(카드와 같은 값, 없으면 그날 뒤) → plan 파일 순서. 묶음은 바로 붙은 같은 시드만(12/21).
         # 날짜 없는 글은 묶음에서 빼서 맨 뒤(2026-12-19). 승인 묶음 앞으로 올리기는 하지 않습니다. 파일은 바꾸지 않습니다.
         week_items = _sort_by_publish_date(week_items, articles_data)
         sections = _salim_sections(week_items, articles_data)

@@ -36,10 +36,28 @@ class T(unittest.TestCase):
         self.assertEqual([salim_upload.publish_slot(i, {}, (BY_KW, BY_DAY))["hm"] for i in items], ["19:00", "07:00", "15:00", "11:00"])
 
     def test_old_week_and_tail(self):
-        # 옛 시각 주도 그 주 시각 순, 시각 없는 글은 그날 맨 뒤, 날짜 없는 글은 맨 뒤, 묶음은 가장 이른 글 자리
+        # 옛 시각 주도 그 주 시각 순, 시각 없는 글은 그날 맨 뒤, 날짜 없는 글은 맨 뒤.
+        # 떨어진 같은 시드(y 12/14, 가 12/21)는 각자 자기 날짜 자리(12/21 변경 — 예전엔 가가 y 옆으로 끌려옴)
         items = [_it("예비", ""), _it("z", "2026-12-14"), _it("시각없음", "2026-12-14"), _it("y", "2026-12-14", seed="S"),
                  _it("x", "2026-12-14"), _it("가", "2026-12-21", seed="S")]
-        self.assertEqual(self._order(items), ["x", "y", "가", "z", "시각없음", "예비"])
+        self.assertEqual(self._order(items), ["x", "y", "z", "시각없음", "가", "예비"])
+
+    def test_same_seed_apart_two_sections(self):
+        # 같은 시드 글이 12/28 11:00 과 12/31 15:00 에 있으면 두 묶음으로 따로, 순서는 날짜·시각순(12/28 주 한라봉·레드향)
+        table = ({("12/28", "한라봉제철"): "11:00", ("12/28", "단열커튼"): "15:00", ("12/31", "레드향제철"): "15:00",
+                  ("12/31", "발히터"): "11:00"}, {})
+        salim_upload.load_time_table = lambda *a, **k: table
+        items = [_it("레드향제철", "2026-12-31", seed="한라봉"), _it("단열커튼", "2026-12-28"),
+                 _it("한라봉제철", "2026-12-28", seed="한라봉"), _it("발히터", "2026-12-31")]
+        secs = A._salim_sections(A._sort_by_publish_date(items, {}), {})
+        self.assertEqual([(s["seed"], [e["keyword"] for e in s["entries"]]) for s in secs],
+                         [("한라봉", ["한라봉제철"]), (None, ["단열커튼"]), (None, ["발히터"]), ("한라봉", ["레드향제철"])])
+
+    def test_adjacent_same_seed_one_section(self):
+        # 바로 붙어 있는 같은 시드는 지금처럼 한 묶음
+        items = [_it("y", "2026-12-14", seed="S"), _it("x", "2026-12-14", seed="S"), _it("z", "2026-12-14")]
+        secs = A._salim_sections(A._sort_by_publish_date(items, {}), {})
+        self.assertEqual([[e["keyword"] for e in s["entries"]] for s in secs], [["x", "y"], ["z"]])
 
     def test_undated_leaves_cluster(self):
         # 날짜 없는 글은 같은 묶음이어도 맨 뒤(예비끼리는 다시 묶음)
