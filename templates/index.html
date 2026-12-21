@@ -423,6 +423,7 @@
           {{ item.keyword }}
           <button type="button" class="kw-copy-btn" onclick="copyKeyword(this)" data-keyword="{{ item.keyword }}" title="이 키워드만 복사">📋</button>
           {% if item_titles and item_titles.get(item.id) %}<div style="font-size:13px; color:#9ca3af; margin:2px 0 2px;" title="블로그 제목">📝 {{ item_titles.get(item.id) }}</div>{% endif %}
+          {% if econ_sched and econ_sched.get(item.id) %}{% set es = econ_sched.get(item.id) %}<form method="POST" action="/econ-schedule/{{ item.id }}" style="display:inline-flex; gap:4px; align-items:center; margin:2px 0;" title="발행 날짜·시간 바꾸기 — 저장하면 이름·순서·최종본 날짜가 같이 바뀝니다">🕒 <input type="date" name="date" value="{{ es.date }}" style="font-size:12px; padding:1px 3px; background:#111; color:#eee; border:1px solid #333; border-radius:4px;"> <input type="time" name="time" value="{{ es.time }}" style="font-size:12px; padding:1px 3px; background:#111; color:#eee; border:1px solid #333; border-radius:4px;"> <button type="submit" class="kw-copy-btn" style="font-size:12px;">시간 저장</button></form>{% endif %}
           {% if item.manually_added and item.source != 'target_keywords' %}
           <span class="manual-badge" title="네이버 API가 아니라 직접 추가한 키워드입니다">✎ 직접추가</span>
           {% endif %}

@@ -1133,7 +1133,7 @@ def index():
             review_ids = {i["id"] for i in week_items if tkf.is_review_item(i, "ssansegae", current_week)}
 
     # 2026-12-20 TK: N경제캐기 대시보드에 키워드 옆 블로그 제목(원고 제목)도 보이게
-    item_titles = {}
+    item_titles, econ_sched = {}, {}
     if active_channel_id == ECON_CHANNEL:
         for i in week_items:
             try:
@@ -1142,6 +1142,7 @@ def index():
                 t = ""
             if t:
                 item_titles[i["id"]] = t
+        econ_sched = _econ_schedule_map(week_items)
     naver_mode = "목(mock) 모드 — 가짜 데이터 사용 중" if config.USE_MOCK else "실제 네이버 API 연동 중"
     if config.USE_MOCK and config.MISSING_NAVER_VARS:
         naver_mode += f" (비어있는 값: {', '.join(config.MISSING_NAVER_VARS)})"
@@ -1172,6 +1173,7 @@ def index():
         seed_summary=seed_summary,
         blog_ov=blog_ov,
         item_titles=item_titles,
+        econ_sched=econ_sched,
         blog_pair_note=blog_pair_note,
         pair_meta=pair_meta,
         planned_line=planned_line,
@@ -1798,6 +1800,77 @@ def _econ_final_info(article_id: str, article: dict, item: dict | None) -> dict:
         "tags": d["meta"]["태그"], "files": [{"name": f, "url": f"{url_dir}/{f}"} for f in files],
         "related": _econ_related(article_id), "blog_id": config.ECON_NAVER_BLOG_ID,
     }
+
+
+_ECON_KW_RE = re.compile(r"^(\S+)\s+[월화수목금토일]\s+\d{1,2}/\d{1,2}(?:\s+\d{1,2}:\d{2})?\s+(.*)$")
+
+
+def _econ_item_when(item: dict, article: dict) -> tuple[str, str]:
+    """(YYYY-MM-DD, HH:MM) — 원고 편집메모의 발행 줄 기준, 없으면 ("", "")."""
+    raw = (article.get("platform_raw") or {}).get("naver") or ""
+    got = econ_screen.read_publish_note(raw)
+    if not got:
+        return "", ""
+    date = _econ_plan_date(article, item)
+    return date, got[2]
+
+
+def _econ_schedule_map(week_items: list) -> dict:
+    arts = load_articles()
+    out = {}
+    for i in week_items:
+        if str(i.get("keyword", "")).startswith("(보관)"):
+            continue
+        d, t = _econ_item_when(i, arts.get(i["id"], {}))
+        out[i["id"]] = {"date": d, "time": t}
+    return out
+
+
+def _econ_sort_week(queue: list, week: str) -> list:
+    """그 주 글을 발행 날짜·시간 순서로(보관 글은 맨 아래). 다른 주 글은 그대로."""
+    arts = load_articles()
+    wk = [i for i in queue if i.get("week") == week]
+    rest = [i for i in queue if i.get("week") != week]
+    def key(i):
+        if str(i.get("keyword", "")).startswith("(보관)"):
+            return (1, "9999", "99:99")
+        art = arts.get(i["id"], {})
+        url = (art.get("platform_published_url") or {}).get("naver") or ""
+        if re.search(r"/\d{6,}$", url):  # 이미 발행된 글은 실제 발행일 기준
+            return (0, str((art.get("platform_published_at") or {}).get("naver") or "")[:10], "00:00")
+        d, t = _econ_item_when(i, art)
+        return (0, d or "9999", t or "99:99")
+    wk.sort(key=key)
+    return rest + wk
+
+
+@app.route("/econ-schedule/<article_id>", methods=["POST"])
+def econ_schedule(article_id):
+    """N경제캐기 대시보드: 글 발행 날짜·시간 바꾸기 → 원고 편집메모 발행 줄 + 키워드 이름 + 목록 순서."""
+    if get_active_channel_id() != ECON_CHANNEL:
+        return redirect(url_for("index"))
+    date = request.form.get("date", "").strip()
+    hhmm = request.form.get("time", "").strip()
+    queue = load_queue()
+    item = next((i for i in queue if i["id"] == article_id), None)
+    if not item or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", date) or not re.fullmatch(r"\d{1,2}:\d{2}", hhmm):
+        return redirect(url_for("index", week=(item or {}).get("week")))
+    hhmm = "%02d:%s" % (int(hhmm.split(":")[0]), hhmm.split(":")[1])
+    article = get_article(article_id)
+    raw = (article.get("platform_raw") or {}).get("naver") or ""
+    if raw:
+        article["platform_raw"]["naver"] = econ_screen.set_publish_note(raw, date, hhmm)
+        set_article(article_id, article)
+    label = econ_screen.publish_label(date, hhmm)
+    m = _ECON_KW_RE.match(item.get("keyword", ""))
+    if m:
+        new_kw = f"{m.group(1)} {label} {m.group(2)}"
+        if item.get("cluster_seed") == item.get("keyword"):
+            item["cluster_seed"] = new_kw
+        item["keyword"] = new_kw
+    queue = _econ_sort_week(queue, item.get("week"))
+    save_queue(queue)
+    return redirect(url_for("index", week=item.get("week")) + f"#kw-row-{article_id}")
 
 
 @app.route("/article/<article_id>/econ-cover", methods=["POST"])

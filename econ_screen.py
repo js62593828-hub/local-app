@@ -815,3 +815,32 @@ def remake_cover(article_id: str, raw: str) -> str:
     path = os.path.join(out_dir, "00_썸네일.jpg")
     make_thumbnail(d["thumbnail"], path, face=d["meta"].get("표지표정", ""))
     return path
+
+# 2026-12-21 TK: 대시보드에서 글마다 발행 날짜·시간을 바꿈 → 원고 편집메모의 '발행 요일 M/D HH:MM' 줄을 고친다.
+_PUB_RE = re.compile(r"발행\s*[월화수목금토일]?\s*\d{1,2}/\d{1,2}(?:\s*\d{1,2}:\d{2})?(?:\s*\([^)]*\))?")
+WEEKDAYS = "월화수목금토일"
+
+
+def publish_label(date_str: str, hhmm: str) -> str:
+    """'2026-12-22', '12:10' → '화 12/22 12:10'"""
+    from datetime import datetime as _dt
+    d = _dt.strptime(date_str, "%Y-%m-%d")
+    return f"{WEEKDAYS[d.weekday()]} {d.month}/{d.day} {hhmm}"
+
+
+def set_publish_note(raw: str, date_str: str, hhmm: str) -> str:
+    new = "발행 " + publish_label(date_str, hhmm)
+    text = (raw or "").replace("\r\n", "\n")
+    head, sep, note = text.partition("[편집메모]")
+    if sep and _PUB_RE.search(note):
+        return head + sep + _PUB_RE.sub(new, note, count=1)
+    if sep:
+        return head + sep + "\n" + new + note if not note.startswith("\n") else head + sep + "\n" + new + note
+    return text.rstrip("\n") + "\n\n[편집메모]\n" + new + "\n"
+
+
+def read_publish_note(raw: str):
+    """원고 편집메모의 발행 줄 → (M, D, 'HH:MM' 또는 '')"""
+    note = (raw or "").partition("[편집메모]")[2]
+    m = re.search(r"발행\s*[월화수목금토일]?\s*(\d{1,2})/(\d{1,2})(?:\s*(\d{1,2}:\d{2}))?", note)
+    return (int(m.group(1)), int(m.group(2)), m.group(3) or "") if m else None
