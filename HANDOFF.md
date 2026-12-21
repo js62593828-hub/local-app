@@ -1,3 +1,9 @@
+
+## 이어갈 것 (2026-12-21, 살림노트 12/28 주 제품 확정·링크·글 연결 끝, 원고 쓰기 전)
+- 완료: 제품 13개 확정(approved.json), 링크 발급 13개(links.json, 계정 997658497773120 확인), 자료 수집(research/<id>.md 에 '제목이 묻는 정보' 단락), 대기열 연결(제품 있는 글 9편: 단열커튼·인덕션냄비·창문단열필름·공기청정기필터·발히터·1인용전기요(이월 글, 수동 연결)·펫매트·카본히터·놀이방매트두께). 제목 2개 바꿈(발히터·카본히터, 본문 개요도 새로 씀). 분말소화기는 유형 A·제품 필요 없음. 놀이방매트는 리포소홈에 두께가 없어 룸인어스 폴더매트 제로(상세 17번 이미지 '4cm')로 정함.
+- 다음: 원고 쓰기(전용 writer). 제품 연결 칸 수(product_need.count)가 실제 제품 수와 다른 글(단열커튼·공기청정기필터·놀이방매트두께는 2→제품 1개)은 쓰기 전에 확인.
+- 실행 명령: python tools/issue_links.py --run pipeline/candidates_run/20261228_naver_tips --execute ; python tools/collect_research.py --run 20261228_naver_tips --ids <상품id> --no-gif (-I 쓰지 말 것) ; python tools/push_plan.py --init-products pipeline/final/products_20261228.json --plan pipeline/final/plan_20261228.json ; python tools/push_plan.py --products pipeline/final/products_20261228.json --products-txt pipeline/final/products_20261228.txt ; python tools/push_plan.py --products pipeline/final/products_20261228.json --update-products [--apply]
+- 백업: content_queue_naver_tips.backup_before_w1228_link_20261221_1309.json, articles_naver_tips.backup_before_w1228_link_20261221_1309.json, backup/content_queue_naver_tips.backup_before_update_products_20261221_132852.json
 ## 이어갈 것 (2026-12-21, 살림노트 12/28 주 제품 후보 수집 끝, 고르기 전)
 - 완료: 검색어 시트 pipeline/final/product_search_20261228.tsv(17줄) → product_candidates.py 실행 → pipeline/candidates_run/20261228_naver_tips/ (summary.md·candidates.json·img). 링크 발급·자료 수집·대기열 수정·앱 넣기는 안 함.
 - 다음: 사용자가 앱 /product-check 화면에서 줄마다 고른다. 리뷰 30개 미만인 추천·후보가 있어 확인 필요(분말소화기 3.3kg·놀이방매트 2cm·공기청정기 필터 등).
