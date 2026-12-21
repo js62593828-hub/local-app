@@ -1,3 +1,8 @@
+## 이어갈 것 (2026-12-21, 살림노트 12/28 주 제품 후보 수집 끝, 고르기 전)
+- 완료: 검색어 시트 pipeline/final/product_search_20261228.tsv(17줄) → product_candidates.py 실행 → pipeline/candidates_run/20261228_naver_tips/ (summary.md·candidates.json·img). 링크 발급·자료 수집·대기열 수정·앱 넣기는 안 함.
+- 다음: 사용자가 앱 /product-check 화면에서 줄마다 고른다. 리뷰 30개 미만인 추천·후보가 있어 확인 필요(분말소화기 3.3kg·놀이방매트 2cm·공기청정기 필터 등).
+- 실행 명령: python tools/product_candidates.py --channel naver_tips --sheet pipeline/final/product_search_20261228.tsv --extra 2 --week 2026-12-28
+
 ## 이어갈 것 (2026-12-21, 살림노트 12/28 주 22편 앱에 넣음)
 - 완료: push_plan --apply 16편 + queue_move_1228 apply 6편(week→2026-12-28, 유형·product_need 반영, 12/28 주 시각 표 추가). 대기열 22편(12/28~1/3), 백업 content_queue/articles_naver_tips.backup_before_w1228_push_20261221_1118.json(넣기 전 원본), push_plan 백업 backup/content_queue_naver_tips.backup_before_push_plan_20261221_111806.json. 되돌리기: python tools/push_plan.py --undo(16편).
 - 다음: 원고 쓰기(12/28 주 22편, 새해달력은 원고·최종본 있음 — 시각 07:00 으로 바뀌어 최종본은 앱 넣기 때 다시 만듦, 원고 파일 이름 02_1228_1200_C 는 그대로). 제품 링크는 아직 안 붙임. 원고작업지시 표는 12/28 주 표 추가됨.
