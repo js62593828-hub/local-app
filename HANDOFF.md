@@ -1,4 +1,10 @@
-## 진행 중 (2026-12-21, 살림노트 12/28 주 원고 전체)
+## 이어갈 것 (2026-12-21, 살림노트 12/28 주 원고 22편 앱 넣기까지 끝)
+- 완료: 원고 22편(pipeline/salim_drafts/2026-12-28) 검사·앱 넣기(text·images·final, 22편 모두 오류 0, 새해달력만 --force --only 01). 예약표·이번 주 기록: Claude outputs/살림노트_20261228/. 다른 채널 파일 해시 전후 같음.
+- 남은 일: 사용자 확인 — 검사 도구의 표지 2줄 [ ] 요구가 새 규칙(2줄은 [ ] 없음)과 충돌(22편 전부 ✖ 1건), 제품 자료 부족 글의 제품 교체 여부. 네이버 발행은 사람이 함.
+- 백업(데이터): content_queue_naver_tips/articles_naver_tips.backup_before_salim_import_{text,images,final}_20261221_*.json
+- 실행 명령: python -X utf8 tools/salim_import.py --week 2026-12-28 --stage text|images|final --apply [--allow-rss] (새해달력은 --only 01 --force)
+
+## 완료 (2026-12-21, 살림노트 12/28 주 원고 전체 — 앱 넣기까지 끝)
 - 단계: 1·2단계 끝(제품 수 3건 2→1, 확정 목록·보충 파일 만듦). 다음 3단계 준비표 → 4단계 21편 쓰기(발행 순서) → 검사 → 앱 넣기 → 예약표·이번 주 기록.
 - 어디까지: 원고 22편 모두 씀(02~22, 16번 분량 보강; 검사 ✖ 는 표지 2줄[ ] 충돌·새해달력/1인용전기요 C링크 예비표 건만 남음). 다음 = 앱 넣기(미리 보기 → text → images → final).
 - (이전 기록) 원고 0편. 확정 목록(Claude outputs/weekly_final_2026-12-28.md)에서 대기열 5편(옷장DIY·바르는곰팡이제거제·책상정리·1인용전기요·수도계량기동파)+새해달력 빠짐 → 보충 파일 weekly_final_2026-12-28_보충_대기열5편.md. 원고 폴더 pipeline/salim_drafts/2026-12-28/
