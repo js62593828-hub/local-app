@@ -1144,6 +1144,11 @@ def index():
             if t:
                 item_titles[i["id"]] = t
         econ_sched = _econ_schedule_map(week_items)
+        _v, _arts = _econ_views(), load_articles()
+        for i in week_items:
+            u = ((_arts.get(i["id"], {}).get("platform_published_url") or {}).get("naver") or "")
+            if _is_naver_post_url(u):
+                econ_sched.setdefault(i["id"], {"date": "", "time": ""})["views"] = _v.get(u, "")
     naver_mode = "목(mock) 모드 — 가짜 데이터 사용 중" if config.USE_MOCK else "실제 네이버 API 연동 중"
     if config.USE_MOCK and config.MISSING_NAVER_VARS:
         naver_mode += f" (비어있는 값: {', '.join(config.MISSING_NAVER_VARS)})"
@@ -1695,9 +1700,15 @@ def _econ_related(article_id: str) -> list[dict]:
     saved = [by_url[u] for u in picks.get(article_id, []) if u in by_url]
     if len(saved) >= min(ECON_RELATED_MAX, len(posts)):
         return saved[:ECON_RELATED_MAX]
+    # 2026-12-22 TK: 맨 위 1편 = 조회수 1위(기간 제한 없음, TK가 대시보드에 적은 값), 나머지 = 최근 2주 글 무작위
+    views = _econ_views()
+    chosen = []
+    ranked = sorted((p for p in posts if views.get(p["url"], 0) > 0), key=lambda p: views[p["url"]], reverse=True)
+    if ranked:
+        chosen.append(ranked[0])
     cutoff = datetime.now() - timedelta(days=ECON_RELATED_DAYS)
-    recent = [p for p in posts if p["published_dt"] >= cutoff]
-    chosen = random.sample(recent, min(ECON_RELATED_MAX, len(recent)))
+    recent = [p for p in posts if p["published_dt"] >= cutoff and p not in chosen]
+    chosen += random.sample(recent, min(ECON_RELATED_MAX - len(chosen), len(recent)))
     for p in posts:  # 2주 안 글이 모자라면 최근 글로 채움
         if len(chosen) >= ECON_RELATED_MAX:
             break
@@ -1709,6 +1720,32 @@ def _econ_related(article_id: str) -> list[dict]:
     except OSError:
         pass
     return chosen
+
+
+ECON_VIEWS_FILE = "econ_views.json"  # {발행 주소: 조회수} — TK가 대시보드에서 직접 적음(네이버에서 가져오지 않음)
+
+
+def _econ_views() -> dict:
+    try:
+        return json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), ECON_VIEWS_FILE), encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+
+
+@app.route("/econ-views/<article_id>", methods=["POST"])
+def econ_views_save(article_id):
+    """N경제캐기 대시보드: 발행된 글 조회수를 직접 적어 저장('같이 보면 좋은 글' 맨 위 1편 고르는 데 씀)."""
+    article = get_article(article_id)
+    url = ((article.get("platform_published_url") or {}).get("naver") or "").strip()
+    q = next((i for i in load_queue() if i["id"] == article_id), {})
+    try:
+        n = int(re.sub(r"[^\d]", "", request.form.get("views", "")) or 0)
+    except ValueError:
+        n = 0
+    if url and _is_naver_post_url(url):
+        v = _econ_views(); v[url] = n
+        json.dump(v, open(os.path.join(os.path.dirname(os.path.abspath(__file__)), ECON_VIEWS_FILE), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    return redirect(url_for("index", week=q.get("week")) + f"#kw-row-{article_id}")
 
 
 _ECON_RSS_CACHE = {"at": 0.0, "items": None}
