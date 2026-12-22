@@ -1675,12 +1675,40 @@ def edit_article(article_id):
 ECON_RELATED_MAX = 3
 
 
+ECON_RELATED_PICKS = "econ_related_picks.json"  # 2026-12-22 TK: 글마다 뽑힌 '같이 보면 좋은 글'(다시 열어도 같게)
+ECON_RELATED_DAYS = 14
+
+
 def _econ_related(article_id: str) -> list[dict]:
-    """N경제캐기 '같이 보면 좋은 글': 같은 블로그에서 이미 공개된(주소 있음) 다른 글 중 최근 것부터 최대 3편."""
+    """N경제캐기 '같이 보면 좋은 글': 이미 공개된(주소 있음) 다른 글 중 최근 2주 안 글에서 무작위 최대 3편.
+    한 번 뽑으면 econ_related_picks.json 에 저장해 다시 열거나 최종본을 다시 만들어도 같은 글. 2주 안 글이 모자라면 최근 글로 채움."""
+    import random
     posts = _public_posts(ECON_CHANNEL, "naver", datetime.now(), exclude_id=article_id)
     posts = [p for p in posts if _is_naver_post_url(p["url"])]
     posts.sort(key=lambda p: p["published_dt"], reverse=True)
-    return posts[:ECON_RELATED_MAX]
+    by_url = {p["url"]: p for p in posts}
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), ECON_RELATED_PICKS)
+    try:
+        picks = json.load(open(path, encoding="utf-8"))
+    except (OSError, ValueError):
+        picks = {}
+    saved = [by_url[u] for u in picks.get(article_id, []) if u in by_url]
+    if len(saved) >= min(ECON_RELATED_MAX, len(posts)):
+        return saved[:ECON_RELATED_MAX]
+    cutoff = datetime.now() - timedelta(days=ECON_RELATED_DAYS)
+    recent = [p for p in posts if p["published_dt"] >= cutoff]
+    chosen = random.sample(recent, min(ECON_RELATED_MAX, len(recent)))
+    for p in posts:  # 2주 안 글이 모자라면 최근 글로 채움
+        if len(chosen) >= ECON_RELATED_MAX:
+            break
+        if p not in chosen:
+            chosen.append(p)
+    picks[article_id] = [p["url"] for p in chosen]
+    try:
+        json.dump(picks, open(path, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    except OSError:
+        pass
+    return chosen
 
 
 _ECON_RSS_CACHE = {"at": 0.0, "items": None}
