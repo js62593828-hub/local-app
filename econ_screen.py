@@ -611,7 +611,7 @@ def prepare_images(article_id: str, raw: str, use_ai: bool = False, redo: bool =
     out_dir, url_dir = _out_dir(article_id)
     os.makedirs(out_dir, exist_ok=True)
     info = {"folder": out_dir, "thumbnail": "", "images": [], "tables": [], "ai_used": 0}
-    make_thumbnail(d["thumbnail"], os.path.join(out_dir, "00_썸네일.jpg"), face=d["meta"].get("표지표정", ""))
+    make_thumbnail(d["thumbnail"], os.path.join(out_dir, "00_썸네일.jpg"), face=d["meta"].get("표지표정", ""), char_img=_cover_char(out_dir))
     info["thumbnail"] = f"{url_dir}/00_썸네일.jpg"
     order = 0
     for b in d["blocks"]:
@@ -813,13 +813,22 @@ def set_cover_face(raw: str, face: str) -> str:
     return "\n".join(lines)
 
 
+COVER_CHAR_FILE = "_표지감자군.png"  # 2026-12-22 TK 확정: 본문 장면에서 딴 감자군(있으면 표지에 이걸 씀, 없으면 표정 그림)
+
+
+def _cover_char(out_dir: str):
+    from PIL import Image
+    p = os.path.join(out_dir, COVER_CHAR_FILE)
+    return Image.open(p) if os.path.exists(p) else None
+
+
 def remake_cover(article_id: str, raw: str) -> str:
     """표지(00_썸네일.jpg)만 지금 원고의 [썸네일] 문구로 다시 그린다(로컬, 0원). 최종본은 같은 파일을 쓰므로 바로 바뀜."""
     d = parse_draft(raw)
     out_dir, _ = _out_dir(article_id)
     os.makedirs(out_dir, exist_ok=True)
     path = os.path.join(out_dir, "00_썸네일.jpg")
-    make_thumbnail(d["thumbnail"], path, face=d["meta"].get("표지표정", ""))
+    make_thumbnail(d["thumbnail"], path, face=d["meta"].get("표지표정", ""), char_img=_cover_char(out_dir))
     return path
 
 # 2026-12-21 TK: 대시보드에서 글마다 발행 날짜·시간을 바꿈 → 원고 편집메모의 '발행 요일 M/D HH:MM' 줄을 고친다.
