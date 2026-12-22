@@ -95,12 +95,35 @@ SCENE_STYLE = (
     "No text, letters or numbers anywhere (signs, papers and screens stay blank). Flat 2D cartoon, square 1:1. The scene "
     "fades softly into plain cream near all four edges; nothing touches the image border. "
 )
+# 2026-12-22 TK: 아내·여자친구·신부 등 여자 감자는 확정 조연 '감자양'으로(기준 그림 static/econ/character/yang_base.jpg).
+YANG_DESC = (
+    "Any wife, bride, girlfriend or female partner in the scene is Gamja-yang, the confirmed supporting character shown on "
+    "the RIGHT of the reference image: the same potato body shape and stick-figure limbs as Gamja-gun but slightly smaller "
+    "and one shade lighter ochre (#EEC685), two short eyelashes on each eye, strong pink blush, and a big red ribbon bow "
+    "hairpin (#EF4F64) on the upper right of her head. No hat, no flower hairpin, no pink bow. "
+)
+YANG_WORDS = re.compile(r"\b(wife|bride|girlfriend|fiancee|fiancée|female partner|Gamja-yang|newlywed|couple|mom|mother)\b", re.I)
+YANG_REF = os.path.join(CHAR_DIR, "_ref_gun_yang.png")
+
+
+def _yang_ref() -> str:
+    """감자군(왼쪽)+감자양(오른쪽) 기준 그림 한 장(편집 API 는 그림 1장만 받음). 없으면 만든다."""
+    from PIL import Image
+    if not os.path.exists(YANG_REF):
+        a = Image.open(os.path.join(CHAR_DIR, "0_기본.jpg")).convert("RGB").resize((512, 512))
+        b = Image.open(os.path.join(CHAR_DIR, "yang_base.jpg")).convert("RGB").resize((512, 512))
+        c = Image.new("RGB", (1024, 512), BG_COLOR); c.paste(a, (0, 0)); c.paste(b, (512, 0))
+        sq = Image.new("RGB", (1024, 1024), BG_COLOR); sq.paste(c, (0, 256)); sq.save(YANG_REF)
+    return YANG_REF
+
+
 SCENE_SCALE = 0.86  # 장면 그림은 배경이 있어 70%보다 덜 줄임
 
 
 def full_prompt(expr: str, prop: str) -> str:
     if (prop or "").strip().startswith("Scene:"):
-        return SCENE_CHAR + SCENE_STYLE + prop.strip()
+        yang = YANG_DESC if YANG_WORDS.search(prop) else ""
+        return SCENE_CHAR + SCENE_STYLE + yang + prop.strip()
     """그림 1장의 전체 프롬프트. 원고에 'Expression: … Pose and props: …' 가 있으면 공통 캐릭터 문장 + 그 문장,
     아니면 장면 틀(SCENE_PROMPT)에 표정 문장과 소품을 넣는다."""
     if "Expression:" in (prop or "") or "Pose and props:" in (prop or ""):
@@ -575,6 +598,9 @@ def _ai_character(expr: str, prop: str, out_path: str) -> bool:
         return False
     ref = os.path.join(CHAR_DIR, "0_기본.jpg")
     prompt = full_prompt(expr, prop)
+    if YANG_DESC in prompt:  # 감자양이 나오는 장면은 감자군+감자양 기준 그림을 같이 넣음
+        ref = _yang_ref()
+        prompt = prompt.replace("drawn exactly like the reference image", "drawn exactly like the LEFT character of the reference image")
     imgs = image_gen._call_gpt_image_edit(ref, prompt, n=1, size="1024x1024", quality="medium")
     if not imgs:
         return False

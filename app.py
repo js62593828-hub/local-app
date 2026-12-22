@@ -1803,6 +1803,16 @@ def _econ_final_info(article_id: str, article: dict, item: dict | None) -> dict:
     }
 
 
+def _econ_bust_cache(html_text: str) -> str:
+    def rep(m):
+        url = m.group(2).split("?")[0]
+        path = os.path.join(os.path.dirname(os.path.abspath(__file__)), url.lstrip("/").replace("/", os.sep)) if url.startswith("/static/") else ""
+        if path and os.path.exists(path):
+            return f'{m.group(1)}{url}?v={int(os.path.getmtime(path))}"'
+        return m.group(0)
+    return re.sub(r'(src=")(/static/generated/[^"]+)"', rep, html_text or "")
+
+
 _ECON_KW_RE = re.compile(r"^(\S+)\s+[월화수목금토일]\s+\d{1,2}/\d{1,2}(?:\s+\d{1,2}:\d{2})?\s+(.*)$")
 
 
@@ -7962,6 +7972,8 @@ def view_final(article_id, platform):
         return redirect(url_for("edit_article", article_id=article_id))
 
     content = article["platform_final"][platform]
+    if get_active_channel_id() == ECON_CHANNEL:  # 2026-12-22: 표지·그림을 다시 만들면 같은 파일 이름이라 브라우저가 옛 그림을 보여 줌 → 파일 수정 시각을 붙임
+        content = _econ_bust_cache(content)
     # (radar169_nv75off_20261027) 네이버용 75% 파일로 바꿔 보여 주던 _nv75_preview 호출은 껐습니다 — 원본 사진을 그대로 보여 줍니다.
     pending_links = len(set(re.findall(r"\{\{LINK:(.*?)\}\}", content))) if "{{LINK:" in content else 0
     # 꿀팁 채널의 "내 숍 추천 글" 연결 결과(표) — 복사·발행되는 사본(outgoing_content)에서는 못 찾은 줄이 빠집니다.
