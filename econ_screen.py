@@ -455,7 +455,7 @@ def cover_face_name(name: str) -> str:
     return name if name in COVER_FACES else COVER_FACE_DEFAULT
 
 
-def make_thumbnail(lines: list[str], out_path: str, size: int = 1080, face: str = "") -> str:
+def make_thumbnail(lines: list[str], out_path: str, size: int = 1080, face: str = "", char_img=None) -> str:
     """썸네일 틀: 크림색 배경 + 두꺼운 검은 테두리 박스 + 박스 안 정중앙 검은 지마켓산스 제목.
     2026-12-20 TK: 웃는 감자군이 놀리는 느낌 → 자리는 오른쪽 아래 그대로, 표정을 글마다 고르고 크기는 80%.
     돈 안 드는 로컬 그림(이미 있는 캐릭터 표정 그림을 잘라 씀)."""
@@ -476,14 +476,20 @@ def make_thumbnail(lines: list[str], out_path: str, size: int = 1080, face: str 
     box = [inset, inset, size - inset, size - inset]
     d.rectangle(box, outline="#111111", width=line_w)
     # 2026-12-20 TK: 빼꼼은 별로 → 박스 안 오른쪽 아래 전신으로 되돌리고 크기는 예전(24%)의 80%. 표정은 글 분위기대로.
-    fname = COVER_FACES[cover_face_name(face)][0]
     px = int(size * 0.24 * 0.8)
-    pic = Image.open(os.path.join(CHAR_DIR, fname)).convert("RGB").resize((px, px), Image.LANCZOS)
-    ref = pic.getpixel((2, 2))
-    mask = Image.new("L", pic.size, 0)
-    mask.putdata([0 if sum((c[i] - ref[i]) ** 2 for i in range(3)) < 22 ** 2 else 255 for c in pic.getdata()])
     mm = inset + line_w + int(size * 0.01)
-    img.paste(pic, (size - px - mm, size - px - mm), mask)
+    if char_img is not None:  # 2026-12-22 시안: 본문 장면 그림에서 딴 감자군(투명 배경 RGBA)을 같은 자리·크기 안에 맞춰 넣음
+        c = char_img.convert("RGBA")
+        k = min(px * 0.9 / c.width, px * 0.95 / c.height)
+        c = c.resize((max(1, int(c.width * k)), max(1, int(c.height * k))), Image.LANCZOS)
+        img.paste(c, (size - mm - c.width, size - mm - c.height), c)
+    else:
+        fname = COVER_FACES[cover_face_name(face)][0]
+        pic = Image.open(os.path.join(CHAR_DIR, fname)).convert("RGB").resize((px, px), Image.LANCZOS)
+        ref = pic.getpixel((2, 2))
+        mask = Image.new("L", pic.size, 0)
+        mask.putdata([0 if sum((c[i] - ref[i]) ** 2 for i in range(3)) < 22 ** 2 else 255 for c in pic.getdata()])
+        img.paste(pic, (size - px - mm, size - px - mm), mask)
     # 제목: 박스 안 세로·가로 정중앙(실제 글자 잉크 범위 기준)
     bw, bh = box[2] - box[0], box[3] - box[1]
     max_w = bw - int(size * 0.12)
