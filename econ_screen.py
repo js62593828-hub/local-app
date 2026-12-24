@@ -349,8 +349,8 @@ def check_draft(title: str, raw: str) -> list[str]:
         probs.append("마지막 문장이 '~지 않을까' 여운·질문이 아님")
 
     # 표정 그림 4장 + 자리
-    if not 3 <= len(d["images"]) <= 6:  # 2026-12-20: 장면 그림은 글마다 3~6장
-        probs.append(f"그림 {len(d['images'])}장 (3~6장)")
+    if not 2 <= len(d["images"]) <= 6:  # 2026-12-24: 12/28 주부터 글마다 2~4장(원고대로), 최대 6장
+        probs.append(f"그림 {len(d['images'])}장 (2~6장)")
     for im in d["images"]:
         if (im.get("prop") or "").strip().startswith("Scene:"):
             continue
