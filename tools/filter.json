@@ -531,15 +531,15 @@
    "당근",
    "중고나라"
   ],
-  "per_day": 4,
-  "per_week": 28,
+  "per_day": 3,
+  "per_week": 21,
   "ab_day": {
    "A": 1,
-   "B": 3
+   "B": 2
   },
   "ab_week": {
    "A": 7,
-   "B": 21
+   "B": 14
   },
   "theme_cap": 4,
   "_theme_cap_note": "같은 갈래 주 4편 이하(theme_cap). 큰 카테고리 비중(category_range)은 강제하지 않고 report.md 에 범위 밖이면 경고만 한다.",

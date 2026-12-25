@@ -3,7 +3,7 @@
 
 사용: python -X utf8 tools/radar_import.py pipeline/radar_drafts/<주 시작일> [--apply] [--update]
 - 기본은 미리보기(아무것도 고치지 않음). --apply 일 때만 articles_radar_naver.json 에 쓴다(쓰기 전 백업 + SHA-256 기록).
-- 원고 파일 이름: <MMDD>_<순번 1~4>_<A|B|E>_<짧은이름>.md  (순번 1 = A, 순번 2~4 = B 또는 E). 폴더 이름 = 주 시작일(YYYY-MM-DD).
+- 원고 파일 이름: <MMDD>_<순번 1~4>_<A|B|E>_<짧은이름>.md  (순번 1 = A, 순번 2~4 = B 또는 E. 2027-01-04 주부터 하루 3편이라 순번 1~3). 폴더 이름 = 주 시작일(YYYY-MM-DD).
 - 파일 안: 본문(1줄 [플랫폼:네이버], 2줄 제목: …) → "[메모]" 한 줄 → 메모.
 - 짝짓기: 본문 2번째 줄 '제목:' 값 = 대기열 항목의 제목(plan.final_title)과 정확히 같은 항목.
 - 넣는 곳: 화면에서 손으로 붙일 때(app.py paste_content / save_metadata)와 같은 칸
@@ -30,6 +30,7 @@ import radar_check as rc  # noqa: E402
 
 QUEUE = os.path.join(ROOT, "content_queue_radar_naver.json")
 ARTICLES = os.path.join(ROOT, "articles_radar_naver.json")
+DAY3_FROM = date(2027, 1, 4)  # 이 주부터 하루 3편(순번 1~3). 그 전 주 폴더는 1~4 그대로
 NAME_RX = re.compile(r"^(\d{4})_([1-4])_([ABE])_(.+)\.md$")
 SUMMARY_HEADING_RX = re.compile(r"^##[ \t]+바쁜[ \t]*분을[ \t]*위한[ \t]*3줄[ \t]*요약[ \t]*$", re.M)
 
@@ -51,6 +52,8 @@ def check_name(fn, week_start):
     errs, warns = [], []
     if (seq == 1) != (ab == "A"):
         errs.append(f"순번 {seq} 과 {ab} 가 안 맞아요(순번 1 = A, 순번 2~4 = B 또는 E)")
+    if week_start and week_start >= DAY3_FROM and seq > 3:
+        errs.append(f"순번 {seq} 은 쓸 수 없어요(2027-01-04 주부터 하루 3편, 순번 1~3)")
     if week_start:
         try:
             d = date(week_start.year, int(mmdd[:2]), int(mmdd[2:]))

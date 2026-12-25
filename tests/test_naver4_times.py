@@ -37,6 +37,13 @@ class T(unittest.TestCase):
             self.assertEqual(got[0]["when"], f"{head} 07:00")
             self.assertIn("그날 3번째 글 · 기본 시간표", got[2]["note"])
 
+    def test_radar_three_per_day_from_1228(self):
+        q = _radar_queue("2026-12-28")
+        q[1]["approved"] = False            # 승인 해제한 글은 순서에서 빠짐
+        q[3]["plan"]["type"] = "A"          # 틀 A 가 1번째
+        got = {it["id"]: radar_screen.publish_info({}, it, q)["time"] for it in q}
+        self.assertEqual(got, {"R4": "07:00", "R1": "13:00", "R3": "19:00", "R2": ""})
+
     def test_radar_old_week_unchanged(self):
         q = _radar_queue(OLD_DAY)
         self.assertEqual([radar_screen.publish_info({}, it, q)["time"] for it in q], ["07:00", "12:00", "20:00", ""])

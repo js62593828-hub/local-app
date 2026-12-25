@@ -921,6 +921,9 @@ def _auto_cover(raw, memo, item, pdir):
 # 2026-12-21 전 날짜의 옛 시간표: 그날 1·2·3번째 글. 열쇠는 '주말인가'.
 # 2026-12-21 주부터는 naver_publish_times(살림노트와 공용, 매일 07:00·11:00·15:00·19:00)를 씁니다.
 PUBLISH_TIMES = {False: ("07:00", "12:00", "20:00"), True: ("09:30", "14:00", "20:30")}
+# 2026-12-28 부터 N데스크피커만 하루 3편(12/25 사용자 요청). 살림노트 공용 시간표(naver_publish_times)는 그대로 둔다.
+RADAR3_FROM = "2026-12-28"
+RADAR3_TIMES = ("07:00", "13:00", "19:00")
 
 
 def day_order(item, queue):
@@ -929,6 +932,11 @@ def day_order(item, queue):
     date, kw = plan.get("publish_date"), (item or {}).get("keyword")
     if not date:
         return 0
+    if str(date)[:10] >= RADAR3_FROM:  # 다른 주에서 옮겨 온 글도 섞이므로 plan 파일 대신 대기열의 승인된 글만, 틀 A 먼저
+        day = [q for q in queue or [] if (q.get("plan") or {}).get("publish_date") == date and q.get("approved", True)]
+        day.sort(key=lambda q: (q.get("plan") or {}).get("type") != "A")
+        ids = [q.get("id") for q in day]
+        return ids.index(item.get("id")) + 1 if item.get("id") in ids else 0
     data = _read_json(plan["plan_file"]) if plan.get("plan_file") else None
     names = [p.get("keyword") for p in (data or {}).get("plans") or [] if p.get("publish_date") == date]
     if kw not in names:
@@ -946,13 +954,14 @@ def publish_info(article, item, queue):
     except ValueError:
         return {"when": "", "time": saved, "saved": bool(saved), "note": "발행 날짜가 없어요 — 날짜 칸에 넣고 저장하세요"}
     order = day_order(item, queue)
-    table = naver_publish_times.times_for(date) or PUBLISH_TIMES[d.weekday() >= 5]
+    radar3 = date >= RADAR3_FROM
+    table = RADAR3_TIMES if radar3 else naver_publish_times.times_for(date) or PUBLISH_TIMES[d.weekday() >= 5]
     time = saved or (table[order - 1] if 1 <= order <= len(table) else "")
     when = f"{d.month}/{d.day}({'월화수목금토일'[d.weekday()]}) {time or '시각 미정'}"
     if saved:
         note = "직접 저장한 시각이에요"
     elif time:
-        note = f"그날 {order}번째 글 · 기본 시간표(살림노트와 같음)의 시각이에요. 네이버 예약은 직접 걸어 주세요"
+        note = f"그날 {order}번째 글 · 기본 시간표({'하루 3편' if radar3 else '살림노트와 같음'})의 시각이에요. 네이버 예약은 직접 걸어 주세요"
     else:
         note = "기본 시각을 정할 수 없어요 — 아래 칸에 직접 넣고 저장하세요"
     return {"when": when, "time": time, "saved": bool(saved), "note": note}
