@@ -796,6 +796,11 @@ def theme_min_of(th):
     return int((RK.get("theme_min_by") or {}).get(th, RK.get("theme_min", 2)))
 
 
+def theme_cap_of(th):
+    """갈래 주간 상한. theme_cap_by 에 적은 갈래는 그 값, 나머지는 theme_cap."""
+    return int((RK.get("theme_cap_by") or {}).get(th, RK["theme_cap"]))
+
+
 def stage_titles_gate(rows, led):
     """라운드: 점수 높은 후보를 (갈래·씨앗·A:B 한도를 지키며) 골라 제목을 받고, 관문을 통과하면 승인. 모자라면 다음 라운드로 예비를 채운다."""
     cache = jload(D / "titles_cache.json", {}) or {}
@@ -829,7 +834,7 @@ def stage_titles_gate(rows, led):
             if pn and pn in by_nk:                                   # 겹치는 짝이 아직 결과가 안 났거나 승인됐으면 이번엔 건너뜀
                 if pn not in done or by_nk[pn]["status"] == "승인":
                     continue
-            if pth.get(r["theme"], 0) >= RK["theme_cap"] or psd.get(r["seed"], 0) >= RK["per_seed_week_max"]:
+            if pth.get(r["theme"], 0) >= theme_cap_of(r["theme"]) or psd.get(r["seed"], 0) >= RK["per_seed_week_max"]:
                 continue
             if min_phase and pth.get(r["theme"], 0) >= theme_min_of(r["theme"]):
                 continue
@@ -883,8 +888,8 @@ def stage_titles_gate(rows, led):
                 if hit:
                     why = f"같은 주 제목 겹침({hit['title'][:24]})"
             if not why:
-                if th_n.get(r["theme"], 0) >= RK["theme_cap"]:
-                    why = f"갈래 주간 상한({RK['theme_cap']}편)"
+                if th_n.get(r["theme"], 0) >= theme_cap_of(r["theme"]):
+                    why = f"갈래 주간 상한({theme_cap_of(r['theme'])}편)"
                 elif ab_n[r["type"]] >= need[r["type"]]:
                     why = f"A:B 비율(틀 {r['type']} {need[r['type']]}편 가득)"
                 elif seed_n.get(r["seed"], 0) >= RK["per_seed_week_max"]:
@@ -1161,7 +1166,7 @@ def build_outputs(rows, approved, held, short, perf, perf_note, seeds_info, drop
     L = []
     if th_short:
         L.append("# ⚠ " + " · ".join(f"갈래 부족: {th} {n}편" for th, n in th_short.items()))
-        L.append(f"(갈래마다 최소 {RK.get('theme_min', 2)}편 기준 — 위 갈래는 그만큼 못 채움. 숫자는 모자란 편수)")
+        L.append(f"(갈래마다 정한 최소 편수 기준(아래 갈래별 편수 표) — 위 갈래는 그만큼 못 채움. 숫자는 모자란 편수)")
         L.append("")
     cat_warn = []                                      # 큰 카테고리 비중(강제하지 않고 경고만)
     for cat, ths in (RK.get("category_groups") or {}).items():
@@ -1176,7 +1181,7 @@ def build_outputs(rows, approved, held, short, perf, perf_note, seeds_info, drop
         L.append("")
     if shortage:
         miss = ([f"틀 A {short['A']}편"] if short["A"] else []) + ([f"틀 B {short['B']}편"] if short["B"] else [])
-        open_th = [f"{th}({th_cnt[th]}/{RK['theme_cap']})" for th in RK["theme_order"] if th_cnt[th] < RK["theme_cap"]]
+        open_th = [f"{th}({th_cnt[th]}/{theme_cap_of(th)})" for th in RK["theme_order"] if th_cnt[th] < theme_cap_of(th)]
         L.append(f"# ⚠ 부족 {shortage}편 — {' · '.join(miss)}")
         L.append(f"모자란 편수: {shortage}편 / 아직 자리가 남은 갈래(승인 편수/상한): {', '.join(open_th)}. 승인 가능한 후보와 예비가 바닥남(보류 사유는 아래 목록).")
         L.append("")
@@ -1211,7 +1216,7 @@ def build_outputs(rows, approved, held, short, perf, perf_note, seeds_info, drop
     L.append("| 갈래 | 승인 편수 | 최소 | 상한 |")
     L.append("|---|---|---|---|")
     for th in RK["theme_order"]:
-        L.append(f"| {th} | {th_cnt[th]} | {theme_min_of(th)} | {RK['theme_cap']} |")
+        L.append(f"| {th} | {th_cnt[th]} | {theme_min_of(th)} | {theme_cap_of(th)} |")
     L.append("")
     L.append("## 후보 출처별 수")
     L.append(f"모델명 출처(use_model_source): {'켬' if RK.get('use_model_source', True) else '끔'} · 파일 {RK.get('model_source')}")
