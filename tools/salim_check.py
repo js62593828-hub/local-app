@@ -214,7 +214,7 @@ def body_parts(body):
     return title, rest, greet, tag_line
 
 
-NOT_EXP_LINE = ("분량", "공백 제외", "굵게", "구매를", "자료에", "경험 문장에", "피할 표현", "실제 경험")
+NOT_EXP_LINE = ("분량", "공백 제외", "굵게", "구매를", "자료에", "경험 문장에", "피할 표현", "실제 경험", "경험 문장 0개", "지어낸 경험")
 
 
 def experience_sentences(text):
