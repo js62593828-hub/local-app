@@ -423,11 +423,12 @@
           {{ item.keyword }}
           <button type="button" class="kw-copy-btn" onclick="copyKeyword(this)" data-keyword="{{ item.keyword }}" title="이 키워드만 복사">📋</button>
           {% if item_titles and item_titles.get(item.id) %}<div style="font-size:13px; color:#9ca3af; margin:2px 0 2px;" title="블로그 제목">📝 {{ item_titles.get(item.id) }}</div>{% endif %}
-          {% if econ_sched and econ_sched.get(item.id) %}{% set es = econ_sched.get(item.id) %}<form method="POST" action="/econ-schedule/{{ item.id }}" style="display:inline-flex; gap:4px; align-items:center; margin:2px 0;" title="발행 날짜·시간 바꾸기 — 저장하면 이름·순서·최종본 날짜가 같이 바뀝니다">🕒 <input type="date" name="date" value="{{ es.date }}" style="font-size:12px; padding:1px 3px; background:#111; color:#eee; border:1px solid #333; border-radius:4px;"> <input type="time" name="time" value="{{ es.time }}" style="font-size:12px; padding:1px 3px; background:#111; color:#eee; border:1px solid #333; border-radius:4px;"> <button type="submit" class="kw-copy-btn" style="font-size:12px;">시간 저장</button></form>{% endif %}
+          {% if econ_sched and econ_sched.get(item.id) %}{% set es = econ_sched.get(item.id) %}<form method="POST" action="/econ-schedule/{{ item.id }}" style="display:inline-flex; gap:4px; align-items:center; margin:2px 0;" title="발행 날짜·시간 바꾸기 — 저장하면 이름·순서·최종본 날짜가 같이 바뀝니다">🕒 <input type="date" name="date" value="{{ es.date }}" class="econ-date-pick" onclick="try{this.showPicker()}catch(e){}" style="font-size:12px; padding:1px 3px; background:#111; color:#eee; border:1px solid #333; border-radius:4px; color-scheme:dark; cursor:pointer;"> <input type="text" name="time" value="{{ es.time }}" class="econ-time-pick" placeholder="시간 선택" autocomplete="off" readonly onclick="econTimeOpen(this)" style="font-size:12px; padding:1px 3px; width:62px; background:#111; color:#eee; border:1px solid #333; border-radius:4px; cursor:pointer; text-align:center;"> <button type="submit" class="kw-copy-btn" style="font-size:12px;">시간 저장</button></form>{% endif %}
           {% if econ_sched and econ_sched.get(item.id) and 'views' in econ_sched.get(item.id) %}<form method="POST" action="/econ-views/{{ item.id }}" style="display:inline-flex; gap:4px; align-items:center; margin:2px 0 2px 8px;" title="네이버 통계에서 본 조회수를 적어 두면 '같이 보면 좋은 글' 맨 위 1편을 조회수 1위 글로 골라요">👁 <input type="text" name="views" value="{{ econ_sched.get(item.id).views }}" placeholder="조회수" style="width:70px; font-size:12px; padding:1px 3px; background:#111; color:#eee; border:1px solid #333; border-radius:4px;"> <button type="submit" class="kw-copy-btn" style="font-size:12px;">조회수 저장</button></form>{% endif %}
           {% if item.manually_added and item.source != 'target_keywords' %}
           <span class="manual-badge" title="네이버 API가 아니라 직접 추가한 키워드입니다">✎ 직접추가</span>
-          {% endif %}
+          {% endif %}{% if home_feed_ids and item.id in home_feed_ids %}
+          <span class="home-feed-badge" style="display:inline-block; margin-left:4px; padding:1px 7px; border-radius:10px; background:#3b1d2a; color:#f9a8d4; border:1px solid #831843; font-size:11px; font-weight:600; vertical-align:middle; white-space:nowrap;" title="네이버 홈판용 글 — 표지는 글자 없는 사진">🏠 홈판용</span>{% endif %}
           {% if item.source == 'target_keywords' %}
           <span class="target-badge" title="🎯 타깃 키워드 발굴 화면에서 승인한 키워드입니다">🎯</span>
           {% endif %}
@@ -771,6 +772,33 @@ function setPlannedType(badge, value, review) {
     })
     .catch(() => plannedToast('유형 저장에 실패했습니다. 원래 유형을 유지합니다.'));
 }
+</script>
+
+<!-- 2026-12-26 N경제캐기 발행 시간 고르기 표 (TK 요청) -->
+<div id="econ-time-pop" style="display:none; position:absolute; z-index:9999; background:#1b1b1b; border:1px solid #444; border-radius:6px; padding:6px; max-height:260px; overflow-y:auto; width:150px; box-shadow:0 4px 14px rgba(0,0,0,.5); font-size:12px;"></div>
+<script>
+(function(){
+  var pop=document.getElementById('econ-time-pop'), cur=null;
+  function btn(v,hl){return '<button type="button" data-v="'+v+'" style="display:inline-block; width:62px; margin:2px; padding:3px 0; background:'+(hl?'#2f5e9e':'#2a2a2a')+'; color:#eee; border:1px solid #444; border-radius:4px; cursor:pointer;">'+v+'</button>';}
+  var fav=['07:00','12:10','18:10','20:30'], h='<div style="color:#aaa; margin:2px;">자주 쓰는 시간</div>';
+  fav.forEach(function(v){h+=btn(v,true);});
+  h+='<div style="color:#aaa; margin:6px 2px 2px;">다른 시간 (10분 단위)</div>';
+  for(var i=0;i<24;i++){for(var m=0;m<60;m+=10){var v=(i<10?'0':'')+i+':'+(m<10?'0':'')+m; h+=btn(v,false);}}
+  h+='<div style="margin:6px 2px 2px;"><button type="button" data-v="__type" style="width:128px; padding:3px 0; background:#2a2a2a; color:#ccc; border:1px solid #444; border-radius:4px; cursor:pointer;">직접 입력</button></div>';
+  pop.innerHTML=h;
+  window.econTimeOpen=function(el){
+    cur=el; var r=el.getBoundingClientRect();
+    pop.style.left=(r.left+window.scrollX)+'px'; pop.style.top=(r.bottom+window.scrollY+2)+'px'; pop.style.display='block';
+    var sel=pop.querySelector('[data-v="'+el.value+'"]:not([style*="2f5e9e"])'); if(sel){pop.scrollTop=sel.offsetTop-pop.offsetTop-110;} else pop.scrollTop=0;
+  };
+  pop.addEventListener('click',function(e){
+    var v=e.target.getAttribute('data-v'); if(!v||!cur) return;
+    if(v==='__type'){var s=prompt('시간을 입력하세요 (예: 09:45)',cur.value||''); if(s&&/^\d{1,2}:\d{2}$/.test(s.trim())) cur.value=s.trim(); else if(s) alert('예: 09:45 처럼 입력해 주세요');}
+    else cur.value=v;
+    pop.style.display='none';
+  });
+  document.addEventListener('click',function(e){ if(pop.style.display==='block' && e.target!==cur && !pop.contains(e.target)) pop.style.display='none'; });
+})();
 </script>
 </body>
 </html>
