@@ -744,7 +744,7 @@ def build_final_html(raw: str, title: str, article_id: str, use_ai: bool = False
 
 
 # ---------------------------------------------------------------- 편집 화면: 그림 칸 목록·1장씩 만들기
-TABLE_SLOTS = ("표", "계급도")  # 이 이름으로 시작하는 그림 칸 = 받은 표 그림(AI 로 만들지 않음, 최종본에서 폭 100%)
+TABLE_SLOTS = ("표", "계급도", "티어표")  # 이 이름으로 시작하는 그림 칸 = 받은 표 그림(AI 로 만들지 않음, 최종본에서 폭 100%)
 
 
 def _image_files(d: dict) -> list[str]:
