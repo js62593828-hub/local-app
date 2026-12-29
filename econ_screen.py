@@ -717,7 +717,10 @@ def build_final_html(raw: str, title: str, article_id: str, use_ai: bool = False
             src = next(imgs, None) if b["type"] == "img" else next(tabs, None)
             if src:
                 pad(SPACE_BLOCK)
-                if b["type"] == "img":
+                if b["type"] == "img" and src["expr"].startswith(TABLE_SLOTS):
+                    # 2026-12-29: 따로 만든 표·계급도 그림을 [이미지:표]/[이미지:계급도] 칸에 그대로 넣은 경우 — 표처럼 꽉 차게
+                    parts.append(f'<p style="text-align:center;"><img src="{src["url"]}" alt="{html.escape(src["expr"])}" style="max-width:100%;"></p>')
+                elif b["type"] == "img":
                     parts.append(f'<p style="text-align:center;"><img src="{src["url"]}" alt="감자군 {html.escape(src["expr"])}" style="max-width:70%;"></p>')
                 else:
                     parts.append(f'<p style="text-align:center;"><img src="{src["url"]}" alt="{html.escape(src["title"])}" style="max-width:100%;"></p>')
@@ -741,6 +744,9 @@ def build_final_html(raw: str, title: str, article_id: str, use_ai: bool = False
 
 
 # ---------------------------------------------------------------- 편집 화면: 그림 칸 목록·1장씩 만들기
+TABLE_SLOTS = ("표", "계급도")  # 이 이름으로 시작하는 그림 칸 = 받은 표 그림(AI 로 만들지 않음, 최종본에서 폭 100%)
+
+
 def _image_files(d: dict) -> list[str]:
     """prepare_images 와 같은 규칙의 캐릭터 그림 파일 이름(글 순서 번호)."""
     names, order = [], 0
@@ -779,6 +785,8 @@ def generate_one(article_id: str, raw: str, n: int) -> tuple[bool, str]:
     if not (1 <= n <= len(d["images"])):
         return False, "그림 칸 번호가 없어요"
     im, fname = d["images"][n - 1], files[n - 1]
+    if im["expr"].startswith(TABLE_SLOTS):
+        return False, f"{n}번은 받은 표 그림 칸이라 새로 만들지 않아요"
     out_dir, _ = _out_dir(article_id)
     os.makedirs(out_dir, exist_ok=True)
     path = os.path.join(out_dir, fname)
